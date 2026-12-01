@@ -1,0 +1,2770 @@
+[
+ {
+  "name": "8250_mtk.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 56,
+  "depends": "",
+  "evidence": "gold:target:8250_mtk; gold:kernel_device_modules-6.6/drivers/tty/serial/8250/8250_mtk.c; gold:kernel_device_modules-6.6/drivers/tty/serial/8250/8250_m"
+ },
+ {
+  "name": "CPU_DVFS.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 95,
+  "depends": "aee_aed,mtk_tinysys_ipi,mcupm,mtk_ppm_v3",
+  "evidence": "gold:target:CPU_DVFS; gold:text:CPU_DVFS"
+ },
+ {
+  "name": "Upower.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 21,
+  "depends": "mediatek_static_power",
+  "evidence": "gold:target:Upower; gold:text:Upower"
+ },
+ {
+  "name": "adapter_class.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 19,
+  "depends": "",
+  "evidence": "gold:target:adapter_class; gold:kernel_device_modules-6.6/drivers/power/supply/adapter_class.h; gold:kernel_device_modules-6.6/drivers/power/supply/ad"
+ },
+ {
+  "name": "adaptive-ts.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 61,
+  "depends": "mtk_disp_notify,opsMediator",
+  "evidence": ""
+ },
+ {
+  "name": "aee_aed.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 127,
+  "depends": "mrdump",
+  "evidence": "gold:target:aee_aed; gold:text:aee_aed"
+ },
+ {
+  "name": "aee_hangdet.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 61,
+  "depends": "mrdump",
+  "evidence": "gold:target:aee_hangdet; gold:text:aee_hangdet"
+ },
+ {
+  "name": "aee_rs.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 22,
+  "depends": "mediatek-drm,aee_aed",
+  "evidence": "gold:target:aee_rs; gold:kernel_device_modules-6.6/drivers/misc/mediatek/aee/aed/aee_rs.c; gold:text:aee_rs"
+ },
+ {
+  "name": "archcounter_timesync.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 9,
+  "depends": "",
+  "evidence": "gold:target:archcounter_timesync; gold:kernel_device_modules-6.6/drivers/misc/mediatek/cam_timesync/archcounter_timesync.c; gold:kernel_device_modules"
+ },
+ {
+  "name": "arm_dsu_pmu.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 38,
+  "depends": "",
+  "evidence": "gold:text:arm_dsu_pmu"
+ },
+ {
+  "name": "asix.ko",
+  "status": "gki",
+  "partition": "vendor",
+  "n_undefined": 78,
+  "depends": "",
+  "evidence": "generic-linux-module"
+ },
+ {
+  "name": "atf_logger.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 40,
+  "depends": "",
+  "evidence": "gold:target:atf_logger; gold:text:atf_logger"
+ },
+ {
+  "name": "aw862xx_haptic.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 95,
+  "depends": "",
+  "evidence": ""
+ },
+ {
+  "name": "ax88179_178a.ko",
+  "status": "gki",
+  "partition": "vendor",
+  "n_undefined": 52,
+  "depends": "",
+  "evidence": "generic-linux-module"
+ },
+ {
+  "name": "blocktag.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 75,
+  "depends": "mrdump",
+  "evidence": "gold:target:blocktag; gold:dir:kernel_device_modules-6.6/drivers/misc/mediatek/blocktag; gold:text:blocktag"
+ },
+ {
+  "name": "bootprof.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 38,
+  "depends": "",
+  "evidence": "gold:target:bootprof; gold:kernel_device_modules-6.6/drivers/misc/mediatek/mtprof/bootprof.c; gold:text:bootprof"
+ },
+ {
+  "name": "bt_drv_connac1x.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 108,
+  "depends": "wmt_drv",
+  "evidence": "gold:text:bt_drv_connac1x"
+ },
+ {
+  "name": "btif_drv.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 85,
+  "depends": "",
+  "evidence": "gold:target:btif_drv; gold:text:btif_drv"
+ },
+ {
+  "name": "c2k_usb.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 62,
+  "depends": "ccci_md_all",
+  "evidence": "gold:target:c2k_usb; gold:dir:kernel_device_modules-6.6/drivers/misc/mediatek/usb/c2k_usb; gold:text:c2k_usb"
+ },
+ {
+  "name": "cache-parity.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 52,
+  "depends": "mrdump,aee_aed,log_store",
+  "evidence": "gold:target:cache-parity; gold:kernel_device_modules-6.6/drivers/misc/mediatek/sda/cache-parity.c; gold:text:cache-parity"
+ },
+ {
+  "name": "cam_qos.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 25,
+  "depends": "mtk-icc-core",
+  "evidence": "gold:target:cam_qos; gold:kernel_device_modules-6.6/drivers/misc/mediatek/cameraisp/src/isp_3/inc/cam_qos.h; gold:kernel_device_modules-6.6/drivers/mi"
+ },
+ {
+  "name": "camera_dip_isp6s.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 104,
+  "depends": "cmdq_helper_inf,mtk-smi,mtk-cmdq-drv-ext",
+  "evidence": "gold:target:camera_dip_isp6s; gold:text:camera_dip_isp6s"
+ },
+ {
+  "name": "camera_dpe_isp60.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 132,
+  "depends": "mtk-cmdq-drv-ext,mtk-smi",
+  "evidence": "gold:target:camera_dpe_isp60; gold:text:camera_dpe_isp60"
+ },
+ {
+  "name": "camera_eeprom.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 44,
+  "depends": "",
+  "evidence": "gold:target:camera_eeprom; gold:text:camera_eeprom"
+ },
+ {
+  "name": "camera_fdvt_isp51.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 111,
+  "depends": "cmdq-sec-drv,mtk-cmdq-drv-ext,mtk-smi,mtk_sec_heap,system_heap",
+  "evidence": "gold:target:camera_fdvt_isp51; gold:text:camera_fdvt_isp51"
+ },
+ {
+  "name": "camera_isp.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 96,
+  "depends": "archcounter_timesync,mtk-smi-dbg,cam_qos",
+  "evidence": "gold:target:camera_isp; gold:kernel_device_modules-6.6/drivers/misc/mediatek/cameraisp/src/isp_3/inc/camera_isp.h; gold:kernel_device_modules-6.6/driv"
+ },
+ {
+  "name": "camera_mem.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 60,
+  "depends": "mtk-smi,mtk_sec_heap",
+  "evidence": "gold:target:camera_mem; gold:kernel_device_modules-6.6/drivers/misc/mediatek/camera_mem/camera_mem.h; gold:kernel_device_modules-6.6/drivers/misc/medi"
+ },
+ {
+  "name": "camera_mfb_isp6s.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 116,
+  "depends": "mtk-smi,mtk-cmdq-drv-ext,mtk-icc-core",
+  "evidence": "gold:target:camera_mfb_isp6s; gold:text:camera_mfb_isp6s"
+ },
+ {
+  "name": "camera_rsc_isp60.ko",
+  "status": "missing",
+  "partition": "vendor",
+  "n_undefined": 100,
+  "depends": "mtk-cmdq-drv-ext,mtk-smi,irq-dbg",
+  "evidence": ""
+ },
+ {
+  "name": "ccci_auxadc.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 9,
+  "depends": "ccci_util_lib",
+  "evidence": "gold:target:ccci_auxadc; gold:kernel_device_modules-6.6/drivers/misc/mediatek/eccci/ccci_auxadc.c; gold:kernel_device_modules-6.6/drivers/misc/mediate"
+ },
+ {
+  "name": "ccci_ccif.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 77,
+  "depends": "ccci_md_all,ccci_util_lib,irq-dbg",
+  "evidence": "gold:target:ccci_ccif; gold:text:ccci_ccif"
+ },
+ {
+  "name": "ccci_dpmaif.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 145,
+  "depends": "ccmni,mtk-dvfsrc,ccci_md_all,ccci_ccif,irq-dbg,mrdump,ccci_util_lib,ae",
+  "evidence": "gold:target:ccci_dpmaif; gold:text:ccci_dpmaif"
+ },
+ {
+  "name": "ccci_fsm_scp.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 40,
+  "depends": "scp,ccci_md_all,mtk_tinysys_ipi,ccci_util_lib",
+  "evidence": "gold:target:ccci_fsm_scp; gold:text:ccci_fsm_scp"
+ },
+ {
+  "name": "ccci_md_all.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 199,
+  "depends": "mtk_pbm,emi,transsion_tranlog,emi-mpu,ccci_util_lib,mediatek-drm,ccci_",
+  "evidence": "gold:target:ccci_md_all; gold:text:ccci_md_all"
+ },
+ {
+  "name": "ccci_md_clk.ko",
+  "status": "missing",
+  "partition": "vendor",
+  "n_undefined": 7,
+  "depends": "ccci_util_lib",
+  "evidence": ""
+ },
+ {
+  "name": "ccci_rtc.ko",
+  "status": "missing",
+  "partition": "vendor",
+  "n_undefined": 9,
+  "depends": "ccci_util_lib",
+  "evidence": ""
+ },
+ {
+  "name": "ccci_util_lib.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 79,
+  "depends": "mrdump,aee_aed",
+  "evidence": "gold:target:ccci_util_lib; gold:text:ccci_util_lib"
+ },
+ {
+  "name": "ccmni.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 70,
+  "depends": "rps_perf",
+  "evidence": "gold:target:ccmni; gold:kernel_device_modules-6.6/drivers/misc/mediatek/ccmni/ccmni.c; gold:kernel_device_modules-6.6/drivers/misc/mediatek/ccmni/ccmn"
+ },
+ {
+  "name": "ccu_isp6s.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 116,
+  "depends": "mtk-icc-core",
+  "evidence": "gold:target:ccu_isp6s; gold:text:ccu_isp6s"
+ },
+ {
+  "name": "cfg80211.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 185,
+  "depends": "",
+  "evidence": "gold:kernel_device_modules-6.6/drivers/staging/wlan-ng/cfg80211.c; gold:kernel_device_modules-6.6/drivers/net/wireless/quantenna/qtnfmac/cfg80211.c; g"
+ },
+ {
+  "name": "charger_class.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 20,
+  "depends": "",
+  "evidence": "gold:target:charger_class; gold:kernel_device_modules-6.6/drivers/power/supply/charger_class.h; gold:kernel_device_modules-6.6/drivers/power/supply/ch"
+ },
+ {
+  "name": "clk-bringup.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 15,
+  "depends": "",
+  "evidence": "gold:target:clk-bringup; gold:kernel_device_modules-6.6/drivers/clk/mediatek/clk-bringup.c; gold:text:clk-bringup"
+ },
+ {
+  "name": "clk-chk-mt6833.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 17,
+  "depends": "clk-common,device-apc-common",
+  "evidence": "gold:target:clk-chk-mt6833; gold:text:clk-chk-mt6833"
+ },
+ {
+  "name": "clk-common.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 107,
+  "depends": "aee_aed",
+  "evidence": "gold:target:clk-common; gold:text:clk-common"
+ },
+ {
+  "name": "clk-dbg-mt6833.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 6,
+  "depends": "clk-common",
+  "evidence": "gold:target:clk-dbg-mt6833; gold:text:clk-dbg-mt6833"
+ },
+ {
+  "name": "clk-disable-unused.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 17,
+  "depends": "",
+  "evidence": "gold:target:clk-disable-unused; gold:kernel_device_modules-6.6/drivers/clk/mediatek/clk-disable-unused.c; gold:text:clk-disable-unused"
+ },
+ {
+  "name": "clk-fmeter-mt6833.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 18,
+  "depends": "clk-common",
+  "evidence": "gold:target:clk-fmeter-mt6833; gold:kernel_device_modules-6.6/drivers/clk/mediatek/clk-fmeter-mt6833.c; gold:text:clk-fmeter-mt6833"
+ },
+ {
+  "name": "clk-mt6833-audiosys.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 6,
+  "depends": "clk-common",
+  "evidence": "gold:target:clk-mt6833-audiosys; gold:kernel_device_modules-6.6/drivers/clk/mediatek/clk-mt6833-audiosys.c; gold:text:clk-mt6833-audiosys"
+ },
+ {
+  "name": "clk-mt6833-bus.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 6,
+  "depends": "clk-common",
+  "evidence": "gold:target:clk-mt6833-bus; gold:kernel_device_modules-6.6/drivers/clk/mediatek/clk-mt6833-bus.c; gold:text:clk-mt6833-bus"
+ },
+ {
+  "name": "clk-mt6833-cam.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 6,
+  "depends": "clk-common",
+  "evidence": "gold:target:clk-mt6833-cam; gold:kernel_device_modules-6.6/drivers/clk/mediatek/clk-mt6833-cam.c; gold:text:clk-mt6833-cam"
+ },
+ {
+  "name": "clk-mt6833-i2c.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 6,
+  "depends": "clk-common",
+  "evidence": "gold:target:clk-mt6833-i2c; gold:kernel_device_modules-6.6/drivers/clk/mediatek/clk-mt6833-i2c.c; gold:text:clk-mt6833-i2c"
+ },
+ {
+  "name": "clk-mt6833-img.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 6,
+  "depends": "clk-common",
+  "evidence": "gold:target:clk-mt6833-img; gold:kernel_device_modules-6.6/drivers/clk/mediatek/clk-mt6833-img.c; gold:text:clk-mt6833-img"
+ },
+ {
+  "name": "clk-mt6833-mfgcfg.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 6,
+  "depends": "clk-common",
+  "evidence": "gold:target:clk-mt6833-mfgcfg; gold:kernel_device_modules-6.6/drivers/clk/mediatek/clk-mt6833-mfgcfg.c; gold:text:clk-mt6833-mfgcfg"
+ },
+ {
+  "name": "clk-mt6833-mmsys.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 6,
+  "depends": "clk-common",
+  "evidence": "gold:target:clk-mt6833-mmsys; gold:kernel_device_modules-6.6/drivers/clk/mediatek/clk-mt6833-mmsys.c; gold:text:clk-mt6833-mmsys"
+ },
+ {
+  "name": "clk-mt6833-vcodec.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 6,
+  "depends": "clk-common",
+  "evidence": "gold:target:clk-mt6833-vcodec; gold:kernel_device_modules-6.6/drivers/clk/mediatek/clk-mt6833-vcodec.c; gold:text:clk-mt6833-vcodec"
+ },
+ {
+  "name": "clk-mt6833.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 23,
+  "depends": "clk-common",
+  "evidence": "gold:target:clk-mt6833; gold:kernel_device_modules-6.6/drivers/clk/mediatek/clk-mt6833.c; gold:text:clk-mt6833"
+ },
+ {
+  "name": "clkbuf.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 55,
+  "depends": "",
+  "evidence": "gold:target:clkbuf; gold:dir:kernel_device_modules-6.6/drivers/misc/mediatek/clkbuf; gold:text:clkbuf"
+ },
+ {
+  "name": "cmdq-bdg-mailbox.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 36,
+  "depends": "mmprofile,spi_slave",
+  "evidence": "gold:target:cmdq-bdg-mailbox; gold:kernel_device_modules-6.6/drivers/misc/mediatek/cmdq/bridge/cmdq-bdg-mailbox.c; gold:text:cmdq-bdg-mailbox"
+ },
+ {
+  "name": "cmdq-bdg-test.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 37,
+  "depends": "mtk-cmdq-drv-ext,cmdq-bdg-mailbox",
+  "evidence": "gold:target:cmdq-bdg-test; gold:kernel_device_modules-6.6/drivers/misc/mediatek/cmdq/bridge/cmdq-bdg-test.c; gold:text:cmdq-bdg-test"
+ },
+ {
+  "name": "cmdq-platform-mt6833.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 1,
+  "depends": "mtk-cmdq-drv-ext",
+  "evidence": "gold:target:cmdq-platform-mt6833; gold:kernel_device_modules-6.6/drivers/misc/mediatek/cmdq/mailbox/cmdq-platform-mt6833.c; gold:text:cmdq-platform-mt"
+ },
+ {
+  "name": "cmdq-sec-drv.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 105,
+  "depends": "mtk-cmdq-drv-ext,mmprofile,aee_aed,gz_tz_system",
+  "evidence": "gold:target:cmdq-sec-drv; gold:text:cmdq-sec-drv"
+ },
+ {
+  "name": "cmdq-test.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 119,
+  "depends": "mtk-cmdq-drv-ext,cmdq-sec-drv",
+  "evidence": "gold:target:cmdq-test; gold:kernel_device_modules-6.6/drivers/misc/mediatek/cmdq/mailbox/cmdq-test.c; gold:text:cmdq-test"
+ },
+ {
+  "name": "cmdq_helper_inf.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 6,
+  "depends": "mtk-cmdq-drv-ext",
+  "evidence": "gold:target:cmdq_helper_inf; gold:kernel_device_modules-6.6/drivers/misc/mediatek/mdp/cmdq_helper_inf.c; gold:text:cmdq_helper_inf"
+ },
+ {
+  "name": "connadp.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 28,
+  "depends": "",
+  "evidence": "gold:text:connadp"
+ },
+ {
+  "name": "connfem.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 54,
+  "depends": "",
+  "evidence": "gold:vendor/mediatek/kernel_modules/connectivity/connfem/include/connfem.h; gold:text:connfem"
+ },
+ {
+  "name": "cpufreq_sugov_ext.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 107,
+  "depends": "Upower,thermal_interface",
+  "evidence": "gold:target:cpufreq_sugov_ext; gold:text:cpufreq_sugov_ext"
+ },
+ {
+  "name": "cpuqos_v3.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 62,
+  "depends": "",
+  "evidence": "gold:target:cpuqos_v3; gold:kernel_device_modules-6.6/drivers/misc/mediatek/cache-auditor/cpuqos_v3/cpuqos_v3.h; gold:dir:kernel_device_modules-6.6/dr"
+ },
+ {
+  "name": "cqhci.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 42,
+  "depends": "blocktag",
+  "evidence": "gold:target:cqhci; gold:text:cqhci"
+ },
+ {
+  "name": "dbgtop-drm.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 12,
+  "depends": "",
+  "evidence": "gold:target:dbgtop-drm; gold:kernel_device_modules-6.6/drivers/misc/mediatek/sda/dbgtop-drm.c; gold:text:dbgtop-drm"
+ },
+ {
+  "name": "defrag_gc_ko.ko",
+  "status": "old419",
+  "partition": "vendor",
+  "n_undefined": 39,
+  "depends": "",
+  "evidence": "vermagic=4.19.191"
+ },
+ {
+  "name": "dev_gc.ko",
+  "status": "old419",
+  "partition": "vendor",
+  "n_undefined": 35,
+  "depends": "",
+  "evidence": "vermagic=4.19.191"
+ },
+ {
+  "name": "device-apc-common.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 44,
+  "depends": "aee_aed,log_store",
+  "evidence": "gold:target:device-apc-common; gold:text:device-apc-common"
+ },
+ {
+  "name": "device-apc-mt6833.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 11,
+  "depends": "device-apc-common",
+  "evidence": "gold:target:device-apc-mt6833; gold:text:device-apc-mt6833"
+ },
+ {
+  "name": "devmpu.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 15,
+  "depends": "aee_aed,log_store",
+  "evidence": "gold:target:devmpu; gold:kernel_device_modules-6.6/drivers/soc/mediatek/devmpu/devmpu.h; gold:kernel_device_modules-6.6/drivers/soc/mediatek/devmpu/de"
+ },
+ {
+  "name": "emi-mpu-test.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 22,
+  "depends": "emi-mpu",
+  "evidence": "gold:target:emi-mpu-test; gold:kernel_device_modules-6.6/drivers/memory/mediatek/emi-mpu-test.c; gold:kernel_device_modules-6.6/drivers/memory/mediate"
+ },
+ {
+  "name": "emi-mpu.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 40,
+  "depends": "aee_aed,log_store",
+  "evidence": "gold:target:emi-mpu; gold:kernel_device_modules-6.6/drivers/memory/mediatek/emi-mpu.c; gold:kernel_device_modules-6.6/drivers/memory/mediatek/emi_lega"
+ },
+ {
+  "name": "emi.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 40,
+  "depends": "emi-mpu",
+  "evidence": "gold:target:emi; gold:kernel_device_modules-6.6/include/soc/mediatek/emi.h; gold:text:emi"
+ },
+ {
+  "name": "et5904.ko",
+  "status": "gki",
+  "partition": "vendor_boot",
+  "n_undefined": 23,
+  "depends": "",
+  "evidence": "generic-linux-module"
+ },
+ {
+  "name": "extcon-mtk-usb.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 61,
+  "depends": "tcpc_class,tran_otg",
+  "evidence": "gold:target:extcon-mtk-usb; gold:kernel_device_modules-6.6/drivers/misc/mediatek/extcon/extcon-mtk-usb.h; gold:kernel_device_modules-6.6/drivers/misc/"
+ },
+ {
+  "name": "extdev_io_class.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 26,
+  "depends": "",
+  "evidence": "gold:target:extdev_io_class; gold:kernel_device_modules-6.6/drivers/misc/mediatek/subpmic/extdev_io_class.c; gold:kernel_device_modules-6.6/include/li"
+ },
+ {
+  "name": "fhctl.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 55,
+  "depends": "gpueb,mtk_tinysys_ipi,mcupm,aee_aed,clk-common",
+  "evidence": "gold:target:fhctl; gold:text:fhctl"
+ },
+ {
+  "name": "flashlight.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 58,
+  "depends": "mtk_battery_oc_throttling,mtk_bp_thl,mtk_low_battery_throttling,mtk_pb",
+  "evidence": "gold:target:flashlight; gold:kernel_device_modules-6.6/drivers/misc/mediatek/flashlight/flashlight.h; gold:dir:kernel_device_modules-6.6/drivers/misc/"
+ },
+ {
+  "name": "flashlights-aw36515.ko",
+  "status": "missing",
+  "partition": "vendor",
+  "n_undefined": 35,
+  "depends": "flashlight",
+  "evidence": ""
+ },
+ {
+  "name": "fmradio_drv_mt6631.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 97,
+  "depends": "wmt_drv",
+  "evidence": "gold:text:fmradio_drv_mt6631"
+ },
+ {
+  "name": "focaltech_noflash_common.ko",
+  "status": "ref612",
+  "partition": "vendor_boot",
+  "n_undefined": 97,
+  "depends": "adaptive-ts",
+  "evidence": "6.12:text:focaltech_noflash"
+ },
+ {
+  "name": "fpsgo.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 57,
+  "depends": "mtk_fpsgo",
+  "evidence": "gold:target:fpsgo; gold:text:fpsgo"
+ },
+ {
+  "name": "ft8726_fhdp_dsi_vdo_tm_tm_lh8n.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 35,
+  "depends": "mtk_panel_ext,mediatek-drm,opsMediator,tran_drm_panel_i2c",
+  "evidence": ""
+ },
+ {
+  "name": "ged.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 204,
+  "depends": "sspm,mtk_gpu_qos,mtk_gpu_hal,mediatek-drm,system_heap,gpueb,mtk_tinysy",
+  "evidence": "gold:target:ged; gold:kernel_device_modules-6.6/drivers/gpu/mediatek/ged/include/ged.h; gold:kernel_device_modules-6.6/drivers/gpu/mediatek/ged/src/ge"
+ },
+ {
+  "name": "gps_drv_stp.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 77,
+  "depends": "wmt_drv",
+  "evidence": "gold:text:gps_drv_stp"
+ },
+ {
+  "name": "gpueb.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 71,
+  "depends": "mtk-mbox,mtk_tinysys_ipi",
+  "evidence": "gold:target:gpueb; gold:kernel_device_modules-6.6/drivers/gpu/mediatek/gpueb/gpueb.c; gold:dir:kernel_device_modules-6.6/drivers/gpu/mediatek/gpueb; g"
+ },
+ {
+  "name": "gz_ipc_mod.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 85,
+  "depends": "gz_trusty_mod",
+  "evidence": "gold:target:gz_ipc_mod; gold:text:gz_ipc_mod"
+ },
+ {
+  "name": "gz_irq_mod.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 44,
+  "depends": "gz_trusty_mod",
+  "evidence": "gold:target:gz_irq_mod; gold:text:gz_irq_mod"
+ },
+ {
+  "name": "gz_log_mod.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 45,
+  "depends": "gz_trusty_mod,mrdump",
+  "evidence": "gold:target:gz_log_mod; gold:text:gz_log_mod"
+ },
+ {
+  "name": "gz_main_mod.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 74,
+  "depends": "gz_tz_system,trusted_mem,mtk_sec_heap,gz_trusty_mod,gz_ipc_mod",
+  "evidence": "gold:target:gz_main_mod; gold:text:gz_main_mod"
+ },
+ {
+  "name": "gz_trusty_mod.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 61,
+  "depends": "",
+  "evidence": "gold:target:gz_trusty_mod; gold:text:gz_trusty_mod"
+ },
+ {
+  "name": "gz_tz_system.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 51,
+  "depends": "gz_ipc_mod,gz_trusty_mod,mcDrvModule",
+  "evidence": "gold:target:gz_tz_system; gold:text:gz_tz_system"
+ },
+ {
+  "name": "gz_virtio_mod.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 60,
+  "depends": "gz_trusty_mod",
+  "evidence": "gold:target:gz_virtio_mod; gold:text:gz_virtio_mod"
+ },
+ {
+  "name": "hf_manager.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 64,
+  "depends": "",
+  "evidence": "gold:target:hf_manager; gold:kernel_device_modules-6.6/drivers/misc/mediatek/sensor/2.0/core/hf_manager.c; gold:kernel_device_modules-6.6/drivers/misc"
+ },
+ {
+  "name": "hl7138.ko",
+  "status": "ref612",
+  "partition": "vendor_boot",
+  "n_undefined": 53,
+  "depends": "charger_class",
+  "evidence": "6.12:drivers/power/supply/hl7138.c; 6.12:text:hl7138"
+ },
+ {
+  "name": "i2c-mt65xx.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 47,
+  "depends": "",
+  "evidence": "gold:target:i2c-mt65xx; gold:kernel_device_modules-6.6/drivers/i2c/busses/i2c-mt65xx.c; gold:text:i2c-mt65xx"
+ },
+ {
+  "name": "ili7807s_fhdp_dsi_vdo_txd_boe_lh8n.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 36,
+  "depends": "mtk_panel_ext,mediatek-drm,opsMediator,tran_drm_panel_i2c",
+  "evidence": ""
+ },
+ {
+  "name": "ilitek_common.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 106,
+  "depends": "opsMediator,adaptive-ts",
+  "evidence": "gold:text:ilitek"
+ },
+ {
+  "name": "imgsensor_isp6s.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 128,
+  "depends": "clk-common,trancam_driver_elapsedtime",
+  "evidence": "gold:target:imgsensor_isp6s; gold:text:imgsensor_isp6s"
+ },
+ {
+  "name": "iommu_debug.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 44,
+  "depends": "aee_aed",
+  "evidence": "gold:target:iommu_debug; gold:kernel_device_modules-6.6/drivers/misc/mediatek/iommu/iommu_debug.c; gold:kernel_device_modules-6.6/drivers/misc/mediate"
+ },
+ {
+  "name": "iommu_gz.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 27,
+  "depends": "gz_tz_system,mtk-smi",
+  "evidence": "gold:target:iommu_gz; gold:text:iommu_gz"
+ },
+ {
+  "name": "iommu_secure.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 7,
+  "depends": "",
+  "evidence": "gold:target:iommu_secure; gold:kernel_device_modules-6.6/drivers/misc/mediatek/iommu/iommu_secure.c; gold:kernel_device_modules-6.6/drivers/misc/media"
+ },
+ {
+  "name": "iommu_test.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 0,
+  "depends": "",
+  "evidence": "gold:target:iommu_test; gold:kernel_device_modules-6.6/drivers/misc/mediatek/iommu/iommu_test.c; gold:text:iommu_test"
+ },
+ {
+  "name": "irq-dbg.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 9,
+  "depends": "",
+  "evidence": "gold:target:irq-dbg; gold:kernel_device_modules-6.6/drivers/misc/mediatek/sda/irq-dbg.c; gold:text:irq-dbg"
+ },
+ {
+  "name": "isee.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 132,
+  "depends": "bootprof",
+  "evidence": "gold:target:isee; gold:text:isee"
+ },
+ {
+  "name": "kfifo_buf.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 18,
+  "depends": "",
+  "evidence": "gold:text:kfifo_buf"
+ },
+ {
+  "name": "leds-aw22xxx.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 48,
+  "depends": "",
+  "evidence": ""
+ },
+ {
+  "name": "leds-mtk-disp.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 19,
+  "depends": "leds-mtk,mediatek-drm,rt4831a_drv,mtk_panel_ext",
+  "evidence": "gold:target:leds-mtk-disp; gold:kernel_device_modules-6.6/drivers/leds/leds-mtk-disp.c; gold:text:leds-mtk-disp"
+ },
+ {
+  "name": "leds-mtk-pwm.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 14,
+  "depends": "leds-mtk,mediatek-drm",
+  "evidence": "gold:target:leds-mtk-pwm; gold:kernel_device_modules-6.6/drivers/leds/leds-mtk-pwm.c; gold:text:leds-mtk-pwm"
+ },
+ {
+  "name": "leds-mtk.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 30,
+  "depends": "",
+  "evidence": "gold:target:leds-mtk; gold:kernel_device_modules-6.6/drivers/leds/leds-mtk.c; gold:kernel_device_modules-6.6/drivers/leds/leds-mtk.h; gold:text:leds-m"
+ },
+ {
+  "name": "load_track.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 23,
+  "depends": "",
+  "evidence": "gold:target:load_track; gold:kernel_device_modules-6.6/drivers/misc/mediatek/performance/include/load_track.h; gold:kernel_device_modules-6.6/drivers/"
+ },
+ {
+  "name": "log_store.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 53,
+  "depends": "",
+  "evidence": "gold:target:log_store; gold:kernel_device_modules-6.6/drivers/misc/mediatek/log_store/log_store.c; gold:dir:kernel_device_modules-6.6/drivers/misc/med"
+ },
+ {
+  "name": "look_around.ko",
+  "status": "missing",
+  "partition": "vendor",
+  "n_undefined": 23,
+  "depends": "transsion_tranlog",
+  "evidence": ""
+ },
+ {
+  "name": "mac80211.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 310,
+  "depends": "cfg80211",
+  "evidence": "gold:text:mac80211"
+ },
+ {
+  "name": "main2af.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 51,
+  "depends": "trancam_driver_elapsedtime",
+  "evidence": "gold:target:main2af; gold:text:main2af"
+ },
+ {
+  "name": "main3af.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 45,
+  "depends": "trancam_driver_elapsedtime",
+  "evidence": "gold:target:main3af; gold:text:main3af"
+ },
+ {
+  "name": "mainaf.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 53,
+  "depends": "trancam_driver_elapsedtime",
+  "evidence": "gold:target:mainaf; gold:text:mainaf"
+ },
+ {
+  "name": "mali_kbase_mt6833.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 370,
+  "depends": "sspm,mtk_gpu_qos,mtk_gpufreq_wrapper,mtk_gpu_hal,mrdump,ged",
+  "evidence": "gold:target:mali_kbase; gold:vendor/mediatek/kernel_modules/gpu/gpu_mali/mali_avalon/mali-r46p0/drivers/gpu/arm/midgard/mali_kbase.h; gold:vendor/medi"
+ },
+ {
+  "name": "mali_mgm_mt6833.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 23,
+  "depends": "",
+  "evidence": "gold:text:mali_mgm"
+ },
+ {
+  "name": "mali_prot_alloc_mt6833.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 18,
+  "depends": "",
+  "evidence": "gold:text:mali_prot_alloc"
+ },
+ {
+  "name": "mcDrvModule.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 129,
+  "depends": "",
+  "evidence": "gold:target:mcDrvModule; gold:text:mcDrvModule"
+ },
+ {
+  "name": "mcupm.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 65,
+  "depends": "emi-mpu,mtk_tinysys_ipi,mtk-mbox",
+  "evidence": "gold:target:mcupm; gold:dir:kernel_device_modules-6.6/drivers/misc/mediatek/mcupm; gold:text:mcupm"
+ },
+ {
+  "name": "mddp.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 101,
+  "depends": "ccci_md_all",
+  "evidence": "gold:target:mddp; gold:vendor/mediatek/kernel_modules/connectivity/wlan/core/gen4m/include/mgmt/mddp.h; gold:vendor/mediatek/kernel_modules/connectivi"
+ },
+ {
+  "name": "mdp_drv_mt6833.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 230,
+  "depends": "mtk-icc-core,mmprofile,cmdq_helper_inf,mtk-cmdq-drv-ext,cmdq-sec-drv,m",
+  "evidence": "gold:text:mdp_drv"
+ },
+ {
+  "name": "mediatek-drm.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 492,
+  "depends": "spi_slave,clkbuf,mtk-cmdq-drv-ext,mmqos-common,mtk-icc-core,focaltech_",
+  "evidence": "gold:target:mediatek-drm; gold:text:mediatek-drm"
+ },
+ {
+  "name": "mediatek_eem.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 60,
+  "depends": "CPU_DVFS,Upower,mtk_tinysys_ipi,mtk_picachu,mcupm,thermal_monitor",
+  "evidence": "gold:target:mediatek_eem; gold:text:mediatek_eem"
+ },
+ {
+  "name": "mediatek_static_power.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 23,
+  "depends": "",
+  "evidence": "gold:target:mediatek_static_power; gold:text:mediatek_static_power"
+ },
+ {
+  "name": "memory-amms.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 15,
+  "depends": "",
+  "evidence": "gold:target:memory-amms; gold:kernel_device_modules-6.6/drivers/misc/mediatek/memory-amms/memory-amms.h; gold:kernel_device_modules-6.6/drivers/misc/m"
+ },
+ {
+  "name": "met.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 166,
+  "depends": "mtk_printk_ctrl,mcupm,sspm,mtk_tinysys_ipi",
+  "evidence": "gold:target:met; gold:text:met"
+ },
+ {
+  "name": "met_backlight_api.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 5,
+  "depends": "met,leds-mtk",
+  "evidence": "gold:target:met_backlight_api; gold:vendor/mediatek/kernel_modules/met_drv_v3/default/met_api/met_backlight_api/met_backlight_api.c; gold:vendor/media"
+ },
+ {
+  "name": "met_emi_api.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 10,
+  "depends": "met,mtk-dvfsrc-helper,mtk_dramc",
+  "evidence": "gold:target:met_emi_api; gold:vendor/mediatek/kernel_modules/met_drv_v3/default/met_api/met_emi_api/met_emi_api.c; gold:vendor/mediatek/kernel_modules"
+ },
+ {
+  "name": "met_gpu_adv_api.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 9,
+  "depends": "met,mtk_gpu_hal",
+  "evidence": "gold:target:met_gpu_adv_api; gold:vendor/mediatek/kernel_modules/met_drv_v3/default/met_api/met_gpu_adv_api/met_gpu_adv_api.c; gold:vendor/mediatek/ke"
+ },
+ {
+  "name": "met_gpu_api.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 19,
+  "depends": "met,mtk_gpu_hal",
+  "evidence": "gold:target:met_gpu_api; gold:vendor/mediatek/kernel_modules/met_drv_v3/default/met_api/met_gpu_api/met_gpu_api.c; gold:vendor/mediatek/kernel_modules"
+ },
+ {
+  "name": "met_ipi_api.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 15,
+  "depends": "met,mtk_tinysys_ipi",
+  "evidence": "gold:target:met_ipi_api; gold:vendor/mediatek/kernel_modules/met_drv_v3/default/met_api/met_ipi_api/met_ipi_api.c; gold:vendor/mediatek/kernel_modules"
+ },
+ {
+  "name": "met_mcupm_api.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 13,
+  "depends": "met,mcupm",
+  "evidence": "gold:target:met_mcupm_api; gold:vendor/mediatek/kernel_modules/met_drv_v3/default/met_api/met_mcupm_api/met_mcupm_api.c; gold:vendor/mediatek/kernel_m"
+ },
+ {
+  "name": "met_scmi_api.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 8,
+  "depends": "met",
+  "evidence": "gold:target:met_scmi_api; gold:vendor/mediatek/kernel_modules/met_drv_v3/default/met_api/met_scmi_api/met_scmi_api.c; gold:vendor/mediatek/kernel_modu"
+ },
+ {
+  "name": "met_sspm_api.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 14,
+  "depends": "met,sspm",
+  "evidence": "gold:target:met_sspm_api; gold:vendor/mediatek/kernel_modules/met_drv_v3/default/met_api/met_sspm_api/met_sspm_api.c; gold:vendor/mediatek/kernel_modu"
+ },
+ {
+  "name": "met_vcore_api.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 15,
+  "depends": "met,mtk-dvfsrc-helper",
+  "evidence": "gold:target:met_vcore_api; gold:vendor/mediatek/kernel_modules/met_drv_v3/default/met_api/met_vcore_api/met_vcore_api.c; gold:vendor/mediatek/kernel_m"
+ },
+ {
+  "name": "meta.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 71,
+  "depends": "bootprof",
+  "evidence": "gold:text:meta"
+ },
+ {
+  "name": "mkp.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 82,
+  "depends": "",
+  "evidence": "gold:target:mkp; gold:kernel_device_modules-6.6/drivers/misc/mediatek/pkvm_mkp/mkp.h; gold:kernel_device_modules-6.6/drivers/misc/mediatek/mkp/mkp.h; "
+ },
+ {
+  "name": "mmprofile.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 43,
+  "depends": "aee_aed",
+  "evidence": "gold:target:mmprofile; gold:kernel_device_modules-6.6/drivers/misc/mediatek/mmp/mmprofile.h; gold:kernel_device_modules-6.6/drivers/misc/mediatek/mmp/"
+ },
+ {
+  "name": "mmqos-common.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 69,
+  "depends": "mtk-mmdvfs-debug,mtk-smi,mtk-mmdvfs,mtk-icc-core,mtk_dramc",
+  "evidence": "gold:target:mmqos-common; gold:text:mmqos-common"
+ },
+ {
+  "name": "mmqos-mt6833.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 4,
+  "depends": "mmqos-common",
+  "evidence": "gold:target:mmqos-mt6833; gold:kernel_device_modules-6.6/drivers/interconnect/mediatek/mmqos-mt6833.c; gold:text:mmqos-mt6833"
+ },
+ {
+  "name": "monitor_hang.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 75,
+  "depends": "mrdump,tnek",
+  "evidence": "gold:target:monitor_hang; gold:dir:kernel_device_modules-6.6/drivers/misc/mediatek/monitor_hang; gold:text:monitor_hang"
+ },
+ {
+  "name": "mrdump.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 93,
+  "depends": "log_store",
+  "evidence": "gold:target:mrdump; gold:kernel_device_modules-6.6/drivers/misc/mediatek/include/mt-plat/mrdump.h; gold:dir:kernel_device_modules-6.6/drivers/misc/med"
+ },
+ {
+  "name": "mt6315-regulator.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 22,
+  "depends": "",
+  "evidence": "gold:target:mt6315-regulator; gold:kernel_device_modules-6.6/drivers/regulator/mt6315-regulator.c; gold:kernel_device_modules-6.6/include/linux/regula"
+ },
+ {
+  "name": "mt6359p-accdet.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 74,
+  "depends": "",
+  "evidence": "gold:target:mt6359p-accdet; gold:kernel_device_modules-6.6/sound/soc/codecs/mt6359p-accdet.c; gold:kernel_device_modules-6.6/sound/soc/codecs/mt6359p-"
+ },
+ {
+  "name": "mt6359p-regulator.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 35,
+  "depends": "",
+  "evidence": "gold:target:mt6359p-regulator; gold:kernel_device_modules-6.6/drivers/regulator/mt6359p-regulator.c; gold:kernel_device_modules-6.6/include/linux/regu"
+ },
+ {
+  "name": "mt6359p_battery.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 119,
+  "depends": "tran_auto_test,tran_common_class,pmic_lbat_service,mtk_charger_framewo",
+  "evidence": "gold:target:mt6359p_battery; gold:text:mt6359p_battery"
+ },
+ {
+  "name": "mt635x-auxadc.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 34,
+  "depends": "",
+  "evidence": "gold:target:mt635x-auxadc; gold:kernel_device_modules-6.6/drivers/iio/adc/mt635x-auxadc.c; gold:kernel_device_modules-6.6/include/dt-bindings/iio/mt63"
+ },
+ {
+  "name": "mt6360-adc.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 36,
+  "depends": "kfifo_buf",
+  "evidence": "gold:target:mt6360-adc; gold:kernel_device_modules-6.6/drivers/iio/adc/mt6360-adc.c; gold:text:mt6360-adc"
+ },
+ {
+  "name": "mt6360-core.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 15,
+  "depends": "",
+  "evidence": "gold:target:mt6360-core; gold:kernel_device_modules-6.6/drivers/mfd/mt6360-core.c; gold:text:mt6360-core"
+ },
+ {
+  "name": "mt6360-regulator.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 31,
+  "depends": "",
+  "evidence": "gold:target:mt6360-regulator; gold:kernel_device_modules-6.6/drivers/regulator/mt6360-regulator.c; gold:text:mt6360-regulator"
+ },
+ {
+  "name": "mt6360_pmu_chg.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 90,
+  "depends": "charger_class,tran_common_class",
+  "evidence": "gold:target:mt6360_pmu_chg; gold:kernel_device_modules-6.6/drivers/power/supply/mt6360_pmu_chg.c; gold:kernel_device_modules-6.6/drivers/power/supply/"
+ },
+ {
+  "name": "mt6397.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 33,
+  "depends": "",
+  "evidence": "gold:target:mt6397; gold:text:mt6397"
+ },
+ {
+  "name": "mt63xx-debug.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 16,
+  "depends": "",
+  "evidence": "gold:target:mt63xx-debug; gold:kernel_device_modules-6.6/drivers/mfd/mt63xx-debug.c; gold:text:mt63xx-debug"
+ },
+ {
+  "name": "mt6577_auxadc.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 46,
+  "depends": "",
+  "evidence": "gold:target:mt6577_auxadc; gold:kernel_device_modules-6.6/drivers/iio/adc/mt6577_auxadc.c; gold:text:mt6577_auxadc"
+ },
+ {
+  "name": "mt6833-mt6359p.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 49,
+  "depends": "snd-soc-fs1599,mtk-sp-spk-amp,snd-soc-mt6359,snd-soc-mt6833-afe,mt6359",
+  "evidence": "gold:target:mt6833-mt6359p; gold:kernel_device_modules-6.6/sound/soc/mediatek/mt6833/mt6833-mt6359p.c; gold:text:mt6833-mt6359p"
+ },
+ {
+  "name": "mt6833_dcm.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 12,
+  "depends": "mtk_dcm",
+  "evidence": "gold:target:mt6833_dcm; gold:text:mt6833_dcm"
+ },
+ {
+  "name": "mtk-afe-external.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 6,
+  "depends": "",
+  "evidence": "gold:text:afe-external"
+ },
+ {
+  "name": "mtk-btcvsd.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 45,
+  "depends": "",
+  "evidence": "gold:text:btcvsd"
+ },
+ {
+  "name": "mtk-cmdq-drv-ext.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 129,
+  "depends": "device-apc-common,mtk-smi-dbg,aee_aed,mmprofile,iommu_debug,irq-dbg",
+  "evidence": "gold:text:cmdq-drv-ext"
+ },
+ {
+  "name": "mtk-composite.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 25,
+  "depends": "",
+  "evidence": "gold:text:composite"
+ },
+ {
+  "name": "mtk-cqdma.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 64,
+  "depends": "",
+  "evidence": "gold:text:cqdma"
+ },
+ {
+  "name": "mtk-dvfsrc-devfreq.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 17,
+  "depends": "mtk-dvfsrc",
+  "evidence": "gold:text:dvfsrc-devfreq"
+ },
+ {
+  "name": "mtk-dvfsrc-helper.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 59,
+  "depends": "mtk-dvfsrc,aee_aed,mtk_dramc",
+  "evidence": "gold:target:dvfsrc-helper; gold:kernel_device_modules-6.6/drivers/misc/mediatek/dvfsrc/dvfsrc-helper.c; gold:kernel_device_modules-6.6/drivers/misc/me"
+ },
+ {
+  "name": "mtk-dvfsrc-regulator.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 17,
+  "depends": "mtk-dvfsrc",
+  "evidence": "gold:text:dvfsrc-regulator"
+ },
+ {
+  "name": "mtk-dvfsrc-start.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 5,
+  "depends": "",
+  "evidence": "gold:text:dvfsrc-start"
+ },
+ {
+  "name": "mtk-dvfsrc.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 54,
+  "depends": "mtk-scpsys",
+  "evidence": "gold:dir:kernel_device_modules-6.6/drivers/misc/mediatek/dvfsrc; gold:text:dvfsrc"
+ },
+ {
+  "name": "mtk-emi.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 21,
+  "depends": "mtk-dvfsrc",
+  "evidence": "gold:target:emi; gold:kernel_device_modules-6.6/include/soc/mediatek/emi.h; gold:text:emi"
+ },
+ {
+  "name": "mtk-icc-core.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 52,
+  "depends": "",
+  "evidence": "gold:text:icc-core"
+ },
+ {
+  "name": "mtk-kpd.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 37,
+  "depends": "",
+  "evidence": "gold:text:kpd"
+ },
+ {
+  "name": "mtk-lpm-dbg-common-v1.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 115,
+  "depends": "mediatek-drm,mtk-cmdq-drv-ext,mtk-lpm",
+  "evidence": "gold:text:lpm-dbg-common-v1"
+ },
+ {
+  "name": "mtk-lpm-dbg-mt6833.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 44,
+  "depends": "mtk-lpm-dbg-common-v1,mtk-lpm",
+  "evidence": "gold:text:lpm-dbg-mt6833"
+ },
+ {
+  "name": "mtk-lpm-plat-v1.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 66,
+  "depends": "mtk-lpm-dbg-common-v1,mtk-lpm,mcupm",
+  "evidence": "gold:text:lpm-plat-v1"
+ },
+ {
+  "name": "mtk-lpm.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 86,
+  "depends": "",
+  "evidence": "gold:kernel_device_modules-6.6/drivers/misc/mediatek/lpm_legacy/inc/lpm.h; gold:kernel_device_modules-6.6/drivers/misc/mediatek/lpm/inc/lpm.h; gold:di"
+ },
+ {
+  "name": "mtk-mbox.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 18,
+  "depends": "",
+  "evidence": "gold:kernel_device_modules-6.6/include/trace/events/mbox.h; gold:text:mbox"
+ },
+ {
+  "name": "mtk-mmc-autok.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 16,
+  "depends": "",
+  "evidence": ""
+ },
+ {
+  "name": "mtk-mmc-dbg.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 44,
+  "depends": "mrdump,blocktag,pinctrl-mtk-common-v2_debug",
+  "evidence": "gold:text:mmc-dbg"
+ },
+ {
+  "name": "mtk-mmc.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 134,
+  "depends": "blocktag,cqhci,mtk-mmc-dbg,mtk-mmc-autok,mtk-dvfsrc,rpmb-mtk,sd_tray",
+  "evidence": "gold:kernel_device_modules-6.6/drivers/net/ethernet/stmicro/stmmac/mmc.h; gold:dir:kernel_device_modules-6.6/drivers/mmc; gold:text:mmc"
+ },
+ {
+  "name": "mtk-mmdvfs-debug.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 10,
+  "depends": "",
+  "evidence": "gold:text:mmdvfs-debug"
+ },
+ {
+  "name": "mtk-mmdvfs.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 42,
+  "depends": "mtk-smi-dbg,mmprofile",
+  "evidence": "gold:dir:kernel_device_modules-6.6/drivers/misc/mediatek/mmdvfs; gold:text:mmdvfs"
+ },
+ {
+  "name": "mtk-mml-legacy.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 208,
+  "depends": "mmprofile,mtk-cmdq-drv-ext,system_heap,mtk_sync,mtk-icc-core,mtk-smi",
+  "evidence": "gold:text:mml-legacy"
+ },
+ {
+  "name": "mtk-pm-domain-disable-unused.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 3,
+  "depends": "",
+  "evidence": "gold:target:mtk-pm-domain-disable-unused; gold:kernel_device_modules-6.6/drivers/soc/mediatek/mtk-pm-domain-disable-unused.c; gold:text:mtk-pm-domain-"
+ },
+ {
+  "name": "mtk-pmic-keys.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 25,
+  "depends": "",
+  "evidence": "gold:target:mtk-pmic-keys; gold:kernel_device_modules-6.6/drivers/input/keyboard/mtk-pmic-keys.c; gold:text:mtk-pmic-keys"
+ },
+ {
+  "name": "mtk-pmic-wrap.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 33,
+  "depends": "",
+  "evidence": "gold:target:mtk-pmic-wrap; gold:kernel_device_modules-6.6/drivers/soc/mediatek/mtk-pmic-wrap.c; gold:text:mtk-pmic-wrap"
+ },
+ {
+  "name": "mtk-pwm.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 33,
+  "depends": "",
+  "evidence": "gold:target:mtk-pwm; gold:text:mtk-pwm"
+ },
+ {
+  "name": "mtk-scp-vow.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 7,
+  "depends": "mtk-afe-external,mtk-vow,scp",
+  "evidence": "gold:target:mtk-scp-vow; gold:kernel_device_modules-6.6/sound/soc/mediatek/vow/mtk-scp-vow.c; gold:kernel_device_modules-6.6/sound/soc/mediatek/vow/mt"
+ },
+ {
+  "name": "mtk-scpsys-bringup.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 12,
+  "depends": "",
+  "evidence": "gold:target:mtk-scpsys-bringup; gold:kernel_device_modules-6.6/drivers/soc/mediatek/mtk-scpsys-bringup.c; gold:text:mtk-scpsys-bringup"
+ },
+ {
+  "name": "mtk-scpsys-mt6833.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 7,
+  "depends": "mtk-scpsys",
+  "evidence": "gold:target:mtk-scpsys-mt6833; gold:kernel_device_modules-6.6/drivers/soc/mediatek/mtk-scpsys-mt6833.c; gold:text:mtk-scpsys-mt6833"
+ },
+ {
+  "name": "mtk-scpsys.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 48,
+  "depends": "",
+  "evidence": "gold:target:mtk-scpsys; gold:kernel_device_modules-6.6/drivers/soc/mediatek/mtk-scpsys.c; gold:kernel_device_modules-6.6/drivers/soc/mediatek/mtk-scps"
+ },
+ {
+  "name": "mtk-smi-dbg.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 40,
+  "depends": "mtk-smi,emi",
+  "evidence": "gold:target:mtk-smi-dbg; gold:kernel_device_modules-6.6/drivers/misc/mediatek/smi/mtk-smi-dbg.h; gold:kernel_device_modules-6.6/drivers/misc/mediatek/"
+ },
+ {
+  "name": "mtk-smi.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 54,
+  "depends": "aee_aed",
+  "evidence": "gold:target:mtk-smi; gold:kernel_device_modules-6.6/drivers/memory/mtk-smi.c; gold:text:mtk-smi"
+ },
+ {
+  "name": "mtk-socinfo.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 8,
+  "depends": "",
+  "evidence": "gold:target:mtk-socinfo; gold:kernel_device_modules-6.6/drivers/soc/mediatek/mtk-socinfo.c; gold:text:mtk-socinfo"
+ },
+ {
+  "name": "mtk-sp-spk-amp.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 12,
+  "depends": "snd-soc-rt5509",
+  "evidence": "gold:target:mtk-sp-spk-amp; gold:kernel_device_modules-6.6/sound/soc/mediatek/common/mtk-sp-spk-amp.c; gold:kernel_device_modules-6.6/sound/soc/mediat"
+ },
+ {
+  "name": "mtk-spmi-pmic.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 30,
+  "depends": "regmap-spmi",
+  "evidence": "gold:target:mtk-spmi-pmic; gold:kernel_device_modules-6.6/drivers/mfd/mtk-spmi-pmic.c; gold:text:mtk-spmi-pmic"
+ },
+ {
+  "name": "mtk-uart-apdma.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 59,
+  "depends": "",
+  "evidence": "gold:target:mtk-uart-apdma; gold:kernel_device_modules-6.6/drivers/dma/mediatek/mtk-uart-apdma.h; gold:kernel_device_modules-6.6/drivers/dma/mediatek/"
+ },
+ {
+  "name": "mtk-vcodec-common.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 55,
+  "depends": "aee_aed",
+  "evidence": "gold:target:mtk-vcodec-common; gold:text:mtk-vcodec-common"
+ },
+ {
+  "name": "mtk-vcodec-dec-v1.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 184,
+  "depends": "iommu_debug,mtk-smi,mtk_sec_heap,mtk-vcodec-common,iommu_gz,mtk-icc-co",
+  "evidence": "gold:text:mtk-vcodec-dec"
+ },
+ {
+  "name": "mtk-vcodec-enc-v1.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 166,
+  "depends": "mtk-vcodec-common,iommu_debug,mtk-smi,mtk_sec_heap,iommu_gz,mtk-icc-co",
+  "evidence": "gold:text:mtk-vcodec-enc"
+ },
+ {
+  "name": "mtk-vcu.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 129,
+  "depends": "mtk-cmdq-drv-ext,mtk_sec_heap,mtk-vcodec-common,cmdq-sec-drv,iommu_gz,",
+  "evidence": "gold:target:mtk-vcu; gold:dir:kernel_device_modules-6.6/drivers/media/platform/mtk-vcu; gold:text:mtk-vcu"
+ },
+ {
+  "name": "mtk-vow.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 57,
+  "depends": "scp,mtk_tinysys_ipi",
+  "evidence": "gold:target:mtk-vow; gold:text:mtk-vow"
+ },
+ {
+  "name": "mtk_battery_oc_throttling.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 35,
+  "depends": "",
+  "evidence": "gold:text:battery_oc_throttling"
+ },
+ {
+  "name": "mtk_bp_thl.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 28,
+  "depends": "",
+  "evidence": "gold:text:bp_thl"
+ },
+ {
+  "name": "mtk_charger_algorithm_class.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 19,
+  "depends": "",
+  "evidence": "gold:text:charger_algorithm_class"
+ },
+ {
+  "name": "mtk_charger_framework.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 167,
+  "depends": "tran_chg,mtk_charger_algorithm_class,tran_common_class,charger_class,a",
+  "evidence": "gold:text:charger_framework"
+ },
+ {
+  "name": "mtk_chg_type_det.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 58,
+  "depends": "tran_common_class,tcpc_class",
+  "evidence": "gold:text:chg_type_det"
+ },
+ {
+  "name": "mtk_cm_mgr.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 43,
+  "depends": "sspm,mtk_disp_notify,mtk_tinysys_ipi",
+  "evidence": "gold:dir:kernel_device_modules-6.6/drivers/misc/mediatek/cm_mgr; gold:text:cm_mgr"
+ },
+ {
+  "name": "mtk_cm_mgr_mt6833.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 63,
+  "depends": "mtk_cm_mgr,mtk_dramc,mtk-dvfsrc",
+  "evidence": "gold:text:cm_mgr_mt6833"
+ },
+ {
+  "name": "mtk_core_ctl.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 88,
+  "depends": "cpufreq_sugov_ext,scheduler,thermal_interface",
+  "evidence": "gold:target:core_ctl; gold:kernel_device_modules-6.6/drivers/misc/mediatek/sched/core_ctl/core_ctl.c; gold:kernel_device_modules-6.6/drivers/misc/medi"
+ },
+ {
+  "name": "mtk_cpu_power_throttling.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 21,
+  "depends": "mtk_battery_oc_throttling,mtk_low_battery_throttling",
+  "evidence": "gold:text:cpu_power_throttling"
+ },
+ {
+  "name": "mtk_cpuhp.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 32,
+  "depends": "",
+  "evidence": "gold:text:cpuhp"
+ },
+ {
+  "name": "mtk_dcm.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 10,
+  "depends": "",
+  "evidence": "gold:dir:kernel_device_modules-6.6/drivers/misc/mediatek/dcm; gold:text:dcm"
+ },
+ {
+  "name": "mtk_disp_notify.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 4,
+  "depends": "",
+  "evidence": "gold:text:disp_notify"
+ },
+ {
+  "name": "mtk_disp_sec.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 33,
+  "depends": "mediatek-drm,mtk-cmdq-drv-ext,mtk_sec_heap,cmdq-sec-drv",
+  "evidence": "gold:text:disp_sec"
+ },
+ {
+  "name": "mtk_dramc.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 22,
+  "depends": "",
+  "evidence": "gold:target:dramc; gold:kernel_device_modules-6.6/drivers/memory/mediatek/dramc.c; gold:kernel_device_modules-6.6/include/soc/mediatek/dramc.h; gold:t"
+ },
+ {
+  "name": "mtk_dynamic_loading_throttling.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 42,
+  "depends": "mtk_low_battery_throttling",
+  "evidence": "gold:text:dynamic_loading_throttling"
+ },
+ {
+  "name": "mtk_fpsgo.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 158,
+  "depends": "mtk_perf_ioctl,ged,thermal_interface,mtk-dvfsrc,mtk_cm_mgr,cpufreq_sug",
+  "evidence": "gold:target:fpsgo; gold:text:fpsgo"
+ },
+ {
+  "name": "mtk_gpu_hal.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 10,
+  "depends": "",
+  "evidence": "gold:text:gpu_hal"
+ },
+ {
+  "name": "mtk_gpu_qos.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 31,
+  "depends": "mtk_qos,mtk_gpu_hal,mtk_gpufreq_wrapper",
+  "evidence": "gold:text:gpu_qos"
+ },
+ {
+  "name": "mtk_gpufreq_mt6833.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 57,
+  "depends": "mtk_gpufreq_wrapper,clk-common,mediatek_static_power,mtk_gpu_hal,mrdum",
+  "evidence": "gold:target:gpufreq_mt6833; gold:kernel_device_modules-6.6/drivers/gpu/mediatek/gpufreq/v2_legacy/gpufreq_mt6833.c; gold:kernel_device_modules-6.6/dri"
+ },
+ {
+  "name": "mtk_gpufreq_wrapper.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 62,
+  "depends": "mtk_gpu_hal,gpueb,mtk_tinysys_ipi,mtk_battery_oc_throttling,mtk_bp_thl",
+  "evidence": "gold:text:gpufreq_wrapper"
+ },
+ {
+  "name": "mtk_heap_debug.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 79,
+  "depends": "system_heap,monitor_hang,mrdump,mtk_sec_heap",
+  "evidence": "gold:text:heap_debug"
+ },
+ {
+  "name": "mtk_iommu.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 111,
+  "depends": "iommu_secure,iommu_debug,mtk-smi-dbg",
+  "evidence": "gold:dir:kernel_device_modules-6.6/drivers/misc/mediatek/iommu; gold:text:iommu"
+ },
+ {
+  "name": "mtk_jpeg.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 113,
+  "depends": "mtk-smi,mtk-icc-core",
+  "evidence": "gold:dir:kernel_device_modules-6.6/drivers/misc/mediatek/jpeg; gold:text:jpeg"
+ },
+ {
+  "name": "mtk_low_battery_throttling.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 14,
+  "depends": "pmic_lbat_service",
+  "evidence": "gold:text:low_battery_throttling"
+ },
+ {
+  "name": "mtk_md_power_throttling.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 9,
+  "depends": "ccci_md_all,mtk_battery_oc_throttling,mtk_low_battery_throttling",
+  "evidence": "gold:text:md_power_throttling"
+ },
+ {
+  "name": "mtk_mdpm.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 29,
+  "depends": "",
+  "evidence": "gold:dir:kernel_device_modules-6.6/drivers/misc/mediatek/mdpm; gold:text:mdpm"
+ },
+ {
+  "name": "mtk_mm_heap.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 1,
+  "depends": "",
+  "evidence": ""
+ },
+ {
+  "name": "mtk_panel_ext.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 6,
+  "depends": "",
+  "evidence": "gold:target:mtk_panel_ext; gold:kernel_device_modules-6.6/drivers/gpu/drm/mediatek/mediatek_v2/mtk_panel_ext.h; gold:kernel_device_modules-6.6/drivers"
+ },
+ {
+  "name": "mtk_pbm.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 62,
+  "depends": "mtk_mdpm,mtk_dynamic_loading_throttling",
+  "evidence": "gold:target:mtk_pbm; gold:kernel_device_modules-6.6/drivers/misc/mediatek/pbm/mtk_pbm.h; gold:kernel_device_modules-6.6/drivers/misc/mediatek/pbm/mtk_"
+ },
+ {
+  "name": "mtk_pd_adapter.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 38,
+  "depends": "tcpc_class,adapter_class",
+  "evidence": "gold:target:mtk_pd_adapter; gold:kernel_device_modules-6.6/drivers/power/supply/mtk_pd_adapter.c; gold:text:mtk_pd_adapter"
+ },
+ {
+  "name": "mtk_pd_charging.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 47,
+  "depends": "charger_class,adapter_class,mtk_charger_framework,mtk_charger_algorith",
+  "evidence": "gold:target:mtk_pd_charging; gold:text:mtk_pd_charging"
+ },
+ {
+  "name": "mtk_pep20.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 51,
+  "depends": "tran_common_class,charger_class,mtk_charger_framework,mtk_charger_algo",
+  "evidence": "gold:target:mtk_pep20; gold:text:mtk_pep20"
+ },
+ {
+  "name": "mtk_pep50.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 114,
+  "depends": "charger_class,adapter_class,tran_common_class,mtk_charger_framework,mt",
+  "evidence": "gold:target:mtk_pep50; gold:text:mtk_pep50"
+ },
+ {
+  "name": "mtk_perf_common.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 89,
+  "depends": "mtk_gpu_hal,blocktag,CPU_DVFS,mtk_qos,mtk_dramc,mtk-dvfsrc-helper",
+  "evidence": "gold:text:mtk_perf"
+ },
+ {
+  "name": "mtk_perf_ioctl.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 37,
+  "depends": "cpuqos_v3,mtk_core_ctl,scheduler",
+  "evidence": "gold:target:mtk_perf_ioctl; gold:text:mtk_perf_ioctl"
+ },
+ {
+  "name": "mtk_picachu.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 21,
+  "depends": "aee_aed",
+  "evidence": "gold:target:mtk_picachu; gold:kernel_device_modules-6.6/drivers/misc/mediatek/eem_v2/plat_k6853/mtk_picachu.c; gold:kernel_device_modules-6.6/drivers/"
+ },
+ {
+  "name": "mtk_ppm_v3.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 95,
+  "depends": "mediatek_static_power,Upower,mtk_cpuhp,mtk_disp_notify,mtk_low_battery",
+  "evidence": "gold:target:mtk_ppm_v3; gold:text:mtk_ppm_v3"
+ },
+ {
+  "name": "mtk_printk_ctrl.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 26,
+  "depends": "",
+  "evidence": "gold:target:mtk_printk_ctrl; gold:kernel_device_modules-6.6/drivers/misc/mediatek/include/mt-plat/mtk_printk_ctrl.h; gold:kernel_device_modules-6.6/dr"
+ },
+ {
+  "name": "mtk_qos.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 41,
+  "depends": "sspm,mtk_tinysys_ipi,mmqos-common,emi,mtk_dramc",
+  "evidence": "gold:target:mtk_qos; gold:text:mtk_qos"
+ },
+ {
+  "name": "mtk_rpmsg_mbox.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 14,
+  "depends": "mtk-mbox",
+  "evidence": "gold:target:mtk_rpmsg_mbox; gold:kernel_device_modules-6.6/drivers/rpmsg/mtk_rpmsg_mbox.c; gold:text:mtk_rpmsg_mbox"
+ },
+ {
+  "name": "mtk_sec_heap.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 41,
+  "depends": "system_heap,trusted_mem,mtk_iommu,iommu_gz",
+  "evidence": "gold:target:mtk_sec_heap; gold:kernel_device_modules-6.6/drivers/dma-buf/heaps/mtk_sec_heap.c; gold:kernel_device_modules-6.6/drivers/dma-buf/heaps/mt"
+ },
+ {
+  "name": "mtk_sync.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 28,
+  "depends": "",
+  "evidence": "gold:target:mtk_sync; gold:kernel_device_modules-6.6/drivers/gpu/drm/mediatek/mediatek_v2/mtk_sync.h; gold:kernel_device_modules-6.6/drivers/gpu/drm/m"
+ },
+ {
+  "name": "mtk_tinysys_ipi.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 30,
+  "depends": "mtk-mbox,mtk_rpmsg_mbox",
+  "evidence": "gold:target:mtk_tinysys_ipi; gold:kernel_device_modules-6.6/drivers/soc/mediatek/mtk_tinysys_ipi.c; gold:kernel_device_modules-6.6/include/linux/soc/m"
+ },
+ {
+  "name": "mtk_tran_hvdcp20.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 54,
+  "depends": "tran_common_class,charger_class,mtk_charger_framework,mtk_charger_algo",
+  "evidence": ""
+ },
+ {
+  "name": "mtk_tran_tc30.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 49,
+  "depends": "tran_common_class,charger_class,mtk_charger_framework,mtk_charger_algo",
+  "evidence": ""
+ },
+ {
+  "name": "mtk_u_ether.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 62,
+  "depends": "rps_perf",
+  "evidence": "gold:target:mtk_u_ether; gold:text:mtk_u_ether"
+ },
+ {
+  "name": "mtk_usb_f_rndis.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 75,
+  "depends": "mtk_u_ether",
+  "evidence": "gold:target:mtk_usb_f_rndis; gold:text:mtk_usb_f_rndis"
+ },
+ {
+  "name": "mtk_wdt.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 28,
+  "depends": "",
+  "evidence": "gold:target:mtk_wdt; gold:kernel_device_modules-6.6/drivers/watchdog/mtk_wdt.c; gold:text:mtk_wdt"
+ },
+ {
+  "name": "musb_boost.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 54,
+  "depends": "mtk_ppm_v3,mtk-dvfsrc,musb_hdrc",
+  "evidence": "gold:target:musb_boost; gold:text:musb_boost"
+ },
+ {
+  "name": "musb_hdrc.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 211,
+  "depends": "aee_aed,phy-generic",
+  "evidence": "gold:target:musb_hdrc; gold:text:musb_hdrc"
+ },
+ {
+  "name": "musb_main.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 12,
+  "depends": "musb_hdrc",
+  "evidence": "gold:target:musb_main; gold:kernel_device_modules-6.6/drivers/misc/mediatek/usb/usb20/musb_main/musb_main.h; gold:dir:kernel_device_modules-6.6/driver"
+ },
+ {
+  "name": "nanohub.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 86,
+  "depends": "hf_manager,scp",
+  "evidence": "gold:target:nanohub; gold:kernel_device_modules-6.6/drivers/misc/mediatek/sensor/1.0/sensorHub/nanohub/nanohub.h; gold:kernel_device_modules-6.6/drive"
+ },
+ {
+  "name": "nvmem-mt635x-efuse.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 20,
+  "depends": "",
+  "evidence": "gold:target:nvmem-mt635x-efuse; gold:text:nvmem-mt635x-efuse"
+ },
+ {
+  "name": "nvmem_mtk-devinfo.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 10,
+  "depends": "",
+  "evidence": "gold:target:nvmem_mtk-devinfo; gold:text:nvmem_mtk-devinfo"
+ },
+ {
+  "name": "opsMediator.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 2,
+  "depends": "",
+  "evidence": ""
+ },
+ {
+  "name": "pca_rfc_ta.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 33,
+  "depends": "prop_ta_class,tran_auto_test,adapter_class,tcpc_class",
+  "evidence": ""
+ },
+ {
+  "name": "pd-chk-mt6833.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 9,
+  "depends": "clk-common,clk-chk-mt6833",
+  "evidence": "gold:target:pd-chk-mt6833; gold:text:pd-chk-mt6833"
+ },
+ {
+  "name": "pd_dbg_info.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 25,
+  "depends": "",
+  "evidence": "gold:target:pd_dbg_info; gold:kernel_device_modules-6.6/drivers/misc/mediatek/typec/tcpc/pd_dbg_info.c; gold:kernel_device_modules-6.6/drivers/misc/me"
+ },
+ {
+  "name": "phy-generic.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 32,
+  "depends": "",
+  "evidence": "gold:text:phy-generic"
+ },
+ {
+  "name": "phy-mtk-tphy.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 58,
+  "depends": "",
+  "evidence": "gold:target:phy-mtk-tphy; gold:kernel_device_modules-6.6/drivers/phy/mediatek/phy-mtk-tphy.c; gold:text:phy-mtk-tphy"
+ },
+ {
+  "name": "phy-mtk-ufs.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 21,
+  "depends": "",
+  "evidence": "gold:target:phy-mtk-ufs; gold:kernel_device_modules-6.6/drivers/phy/mediatek/phy-mtk-ufs.c; gold:text:phy-mtk-ufs"
+ },
+ {
+  "name": "pidmap.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 29,
+  "depends": "mrdump",
+  "evidence": "gold:target:pidmap; gold:kernel_device_modules-6.6/drivers/misc/mediatek/pidmap/pidmap.c; gold:dir:kernel_device_modules-6.6/drivers/misc/mediatek/pid"
+ },
+ {
+  "name": "pinctrl-mt6833.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 7,
+  "depends": "pinctrl-mtk-v2",
+  "evidence": "gold:target:pinctrl-mt6833; gold:kernel_device_modules-6.6/drivers/pinctrl/mediatek/pinctrl-mt6833.c; gold:text:pinctrl-mt6833"
+ },
+ {
+  "name": "pinctrl-mtk-common-v2_debug.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 33,
+  "depends": "pinctrl-mtk-v2",
+  "evidence": "gold:target:pinctrl-mtk-common-v2_debug; gold:kernel_device_modules-6.6/drivers/pinctrl/mediatek/pinctrl-mtk-common-v2_debug.h; gold:kernel_device_mod"
+ },
+ {
+  "name": "pinctrl-mtk-v2.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 61,
+  "depends": "",
+  "evidence": "gold:target:pinctrl-mtk-v2; gold:text:pinctrl-mtk-v2"
+ },
+ {
+  "name": "pmic_lbat_service.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 35,
+  "depends": "",
+  "evidence": "gold:target:pmic_lbat_service; gold:kernel_device_modules-6.6/drivers/misc/mediatek/power_throttling/pmic_lbat_service.h; gold:kernel_device_modules-6"
+ },
+ {
+  "name": "pnpmgr.ko",
+  "status": "missing",
+  "partition": "vendor",
+  "n_undefined": 127,
+  "depends": "mtk_fpsgo",
+  "evidence": ""
+ },
+ {
+  "name": "prop_ta_class.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 10,
+  "depends": "",
+  "evidence": ""
+ },
+ {
+  "name": "pwm-mtk-disp.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 29,
+  "depends": "",
+  "evidence": "gold:target:pwm-mtk-disp; gold:kernel_device_modules-6.6/drivers/pwm/pwm-mtk-disp.c; gold:text:pwm-mtk-disp"
+ },
+ {
+  "name": "read_ahead.ko",
+  "status": "old419",
+  "partition": "vendor",
+  "n_undefined": 3,
+  "depends": "",
+  "evidence": "vermagic=4.19.191"
+ },
+ {
+  "name": "reboot-mode.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 16,
+  "depends": "",
+  "evidence": "gold:text:reboot-mode"
+ },
+ {
+  "name": "regmap-spmi.ko",
+  "status": "gki",
+  "partition": "vendor_boot",
+  "n_undefined": 9,
+  "depends": "",
+  "evidence": "generic-linux-module"
+ },
+ {
+  "name": "regulator-vibrator.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 17,
+  "depends": "",
+  "evidence": "gold:target:regulator-vibrator; gold:kernel_device_modules-6.6/drivers/leds/regulator-vibrator.c; gold:text:regulator-vibrator"
+ },
+ {
+  "name": "reset-ti-syscon.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 13,
+  "depends": "",
+  "evidence": "gold:target:reset-ti-syscon; gold:kernel_device_modules-6.6/drivers/reset/reset-ti-syscon.c; gold:text:reset-ti-syscon"
+ },
+ {
+  "name": "rfc_ta.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 30,
+  "depends": "tran_common_class,charger_class,prop_ta_class",
+  "evidence": ""
+ },
+ {
+  "name": "rpmb-mtk.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 51,
+  "depends": "rpmb,ufs-mediatek-mod",
+  "evidence": "gold:target:rpmb-mtk; gold:kernel_device_modules-6.6/drivers/char/rpmb/rpmb-mtk.c; gold:kernel_device_modules-6.6/drivers/char/rpmb/rpmb-mtk.h; gold:t"
+ },
+ {
+  "name": "rpmb.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 25,
+  "depends": "",
+  "evidence": "gold:target:rpmb; gold:kernel_device_modules-6.6/include/linux/rpmb.h; gold:dir:kernel_device_modules-6.6/drivers/char/rpmb; gold:text:rpmb"
+ },
+ {
+  "name": "rps_perf.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 14,
+  "depends": "",
+  "evidence": "gold:target:rps_perf; gold:kernel_device_modules-6.6/drivers/misc/mediatek/rps/rps_perf.c; gold:kernel_device_modules-6.6/drivers/misc/mediatek/rps/rp"
+ },
+ {
+  "name": "rt-regmap.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 42,
+  "depends": "",
+  "evidence": "gold:target:rt-regmap; gold:kernel_device_modules-6.6/drivers/misc/mediatek/typec/tcpc/rt-regmap.c; gold:kernel_device_modules-6.6/drivers/misc/mediat"
+ },
+ {
+  "name": "rt4831a_drv.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 15,
+  "depends": "leds-mtk",
+  "evidence": "gold:target:rt4831a_drv; gold:kernel_device_modules-6.6/drivers/misc/mediatek/gate_ic/rt4831a_drv.c; gold:text:rt4831a_drv"
+ },
+ {
+  "name": "rt_pd_manager.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 35,
+  "depends": "tcpc_class,charger_class",
+  "evidence": "gold:target:rt_pd_manager; gold:kernel_device_modules-6.6/drivers/misc/mediatek/typec/tcpc/rt_pd_manager.c; gold:kernel_device_modules-6.6/drivers/mis"
+ },
+ {
+  "name": "rtc-mt6397.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 64,
+  "depends": "",
+  "evidence": "gold:target:rtc-mt6397; gold:kernel_device_modules-6.6/drivers/rtc/rtc-mt6397.c; gold:text:rtc-mt6397"
+ },
+ {
+  "name": "scheduler.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 141,
+  "depends": "thermal_interface,cpufreq_sugov_ext,mtk_ppm_v3",
+  "evidence": "gold:target:scheduler; gold:text:scheduler"
+ },
+ {
+  "name": "scp.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 142,
+  "depends": "clk-common,mtk_tinysys_ipi,mtk-mbox,aee_aed,mtk-afe-external,emi-mpu",
+  "evidence": "gold:target:scp; gold:kernel_device_modules-6.6/drivers/misc/mediatek/scp/include/scp.h; gold:dir:kernel_device_modules-6.6/drivers/misc/mediatek/scp;"
+ },
+ {
+  "name": "sd_tray.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 6,
+  "depends": "",
+  "evidence": ""
+ },
+ {
+  "name": "sec-rng.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 12,
+  "depends": "",
+  "evidence": "gold:target:sec-rng; gold:kernel_device_modules-6.6/drivers/char/hw_random/sec-rng.c; gold:text:sec-rng"
+ },
+ {
+  "name": "sec.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 49,
+  "depends": "",
+  "evidence": "gold:target:sec; gold:dir:kernel_device_modules-6.6/drivers/misc/mediatek/masp/asfv3/sec; gold:text:sec"
+ },
+ {
+  "name": "shrink_slabd.ko",
+  "status": "missing",
+  "partition": "vendor",
+  "n_undefined": 31,
+  "depends": "transsion_tranlog",
+  "evidence": ""
+ },
+ {
+  "name": "snd-soc-fs1599.ko",
+  "status": "missing",
+  "partition": "vendor",
+  "n_undefined": 56,
+  "depends": "",
+  "evidence": ""
+ },
+ {
+  "name": "snd-soc-mt6359.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 61,
+  "depends": "mt6359p-accdet",
+  "evidence": "gold:target:mt6359; gold:kernel_device_modules-6.6/sound/soc/codecs/mt6359.c; gold:kernel_device_modules-6.6/sound/soc/codecs/mt6359.h; gold:text:mt63"
+ },
+ {
+  "name": "snd-soc-mt6833-afe.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 115,
+  "depends": "snd-soc-mtk-common,aee_aed",
+  "evidence": "gold:text:mt6833-afe"
+ },
+ {
+  "name": "snd-soc-mtk-common.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 67,
+  "depends": "ccci_util_lib,ccci_md_all,mtk-afe-external,aee_aed",
+  "evidence": "gold:text:mtk-common"
+ },
+ {
+  "name": "snd-soc-rt5509.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 57,
+  "depends": "extdev_io_class",
+  "evidence": "gold:target:rt5509; gold:kernel_device_modules-6.6/sound/soc/codecs/rt5509.h; gold:kernel_device_modules-6.6/sound/soc/codecs/rt5509.c; gold:text:rt55"
+ },
+ {
+  "name": "spi-mt65xx.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 47,
+  "depends": "",
+  "evidence": "gold:target:spi-mt65xx; gold:kernel_device_modules-6.6/drivers/spi/spi-mt65xx.c; gold:kernel_device_modules-6.6/include/linux/platform_data/spi-mt65xx"
+ },
+ {
+  "name": "spi_slave.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 20,
+  "depends": "",
+  "evidence": "gold:target:spi_slave; gold:kernel_device_modules-6.6/drivers/misc/mediatek/spi_slave_drv/spi_slave.h; gold:kernel_device_modules-6.6/drivers/misc/med"
+ },
+ {
+  "name": "spmi-mtk-pmif.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 64,
+  "depends": "aee_aed",
+  "evidence": "gold:target:spmi-mtk-pmif; gold:kernel_device_modules-6.6/drivers/spmi/spmi-mtk-pmif.c; gold:text:spmi-mtk-pmif"
+ },
+ {
+  "name": "sspm.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 65,
+  "depends": "mtk-mbox,mtk_tinysys_ipi,emi-mpu",
+  "evidence": "gold:target:sspm; gold:dir:kernel_device_modules-6.6/drivers/misc/mediatek/sspm; gold:text:sspm"
+ },
+ {
+  "name": "st21nfc.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 55,
+  "depends": "clkbuf",
+  "evidence": "gold:target:st21nfc; gold:kernel_device_modules-6.6/drivers/misc/mediatek/nfc/st21nfc/st21nfc.c; gold:kernel_device_modules-6.6/drivers/misc/mediatek/"
+ },
+ {
+  "name": "sub2af.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 46,
+  "depends": "trancam_driver_elapsedtime",
+  "evidence": "gold:target:sub2af; gold:text:sub2af"
+ },
+ {
+  "name": "subaf.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 49,
+  "depends": "trancam_driver_elapsedtime",
+  "evidence": "gold:target:subaf; gold:text:subaf"
+ },
+ {
+  "name": "syscon-reboot-mode.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 8,
+  "depends": "reboot-mode",
+  "evidence": "gold:text:syscon-reboot-mode"
+ },
+ {
+  "name": "system_heap.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 56,
+  "depends": "",
+  "evidence": "gold:target:system_heap; gold:text:system_heap"
+ },
+ {
+  "name": "task_turbo.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 74,
+  "depends": "",
+  "evidence": "gold:target:task_turbo; gold:kernel_device_modules-6.6/drivers/misc/mediatek/task_turbo/task_turbo.h; gold:kernel_device_modules-6.6/drivers/misc/medi"
+ },
+ {
+  "name": "tcpc_class.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 99,
+  "depends": "mtk_charger_framework,tran_otg,pd_dbg_info",
+  "evidence": "gold:target:tcpc_class; gold:text:tcpc_class"
+ },
+ {
+  "name": "tcpc_mt6360.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 71,
+  "depends": "tcpc_class,rt-regmap,charger_class,pd_dbg_info",
+  "evidence": "gold:target:tcpc_mt6360; gold:kernel_device_modules-6.6/drivers/misc/mediatek/typec/tcpc/tcpc_mt6360.c; gold:text:tcpc_mt6360"
+ },
+ {
+  "name": "tcpci_late_sync.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 4,
+  "depends": "tcpc_class",
+  "evidence": "gold:target:tcpci_late_sync; gold:kernel_device_modules-6.6/drivers/misc/mediatek/typec/tcpc/tcpci_late_sync.c; gold:text:tcpci_late_sync"
+ },
+ {
+  "name": "teeperf.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 26,
+  "depends": "",
+  "evidence": "gold:target:teeperf; gold:dir:kernel_device_modules-6.6/drivers/tee/teeperf; gold:text:teeperf"
+ },
+ {
+  "name": "thermal_interface.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 54,
+  "depends": "mtk_gpufreq_wrapper",
+  "evidence": "gold:target:thermal_interface; gold:kernel_device_modules-6.6/drivers/thermal/mediatek/thermal_interface.h; gold:kernel_device_modules-6.6/drivers/the"
+ },
+ {
+  "name": "thermal_monitor.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 184,
+  "depends": "mtk_gpufreq_mt6833,mtk_ppm_v3,mtk_disp_notify,imgsensor_isp6s,mtk_gpuf",
+  "evidence": "gold:target:thermal_monitor; gold:text:thermal_monitor"
+ },
+ {
+  "name": "tkv.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 27,
+  "depends": "",
+  "evidence": ""
+ },
+ {
+  "name": "tkv_recovery.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 27,
+  "depends": "",
+  "evidence": ""
+ },
+ {
+  "name": "tnek.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 27,
+  "depends": "",
+  "evidence": ""
+ },
+ {
+  "name": "trace_mmstat.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 56,
+  "depends": "mtk_gpu_hal",
+  "evidence": "gold:target:trace_mmstat; gold:kernel_device_modules-6.6/drivers/misc/mediatek/mmstat/trace_mmstat.h; gold:kernel_device_modules-6.6/drivers/misc/medi"
+ },
+ {
+  "name": "tran_auto_test.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 45,
+  "depends": "tcpc_class,charger_class,adapter_class,mtk_charger_algorithm_class,mtk",
+  "evidence": ""
+ },
+ {
+  "name": "tran_battery_aging.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 12,
+  "depends": "tran_chg",
+  "evidence": ""
+ },
+ {
+  "name": "tran_chg.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 45,
+  "depends": "mtk_charger_algorithm_class,charger_class,tran_common_class,thermal_in",
+  "evidence": ""
+ },
+ {
+  "name": "tran_common_class.ko",
+  "status": "ref612",
+  "partition": "vendor_boot",
+  "n_undefined": 23,
+  "depends": "",
+  "evidence": "6.12:drivers/power/supply/tran_common_class.c; 6.12:drivers/power/supply/tran_common_class.h; 6.12:text:tran_common_class"
+ },
+ {
+  "name": "tran_drm_panel_i2c.ko",
+  "status": "ref612",
+  "partition": "vendor_boot",
+  "n_undefined": 21,
+  "depends": "",
+  "evidence": "6.12:drivers/gpu/drm/panel/tran_drm_panel_i2c.c; 6.12:drivers/gpu/drm/panel/tran_drm_panel_i2c.h; 6.12:text:tran_drm_panel_i2c"
+ },
+ {
+  "name": "tran_fp.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 148,
+  "depends": "spi-mt65xx,mcDrvModule,mtk_disp_notify",
+  "evidence": ""
+ },
+ {
+  "name": "tran_fre.ko",
+  "status": "missing",
+  "partition": "vendor",
+  "n_undefined": 67,
+  "depends": "mtk_fpsgo",
+  "evidence": ""
+ },
+ {
+  "name": "tran_otg.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 55,
+  "depends": "charger_class,adapter_class",
+  "evidence": ""
+ },
+ {
+  "name": "tran_perf_util.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 32,
+  "depends": "",
+  "evidence": ""
+ },
+ {
+  "name": "tran_rhi.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 21,
+  "depends": "",
+  "evidence": ""
+ },
+ {
+  "name": "tran_water_detect.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 60,
+  "depends": "charger_class,tran_common_class,transsion_tranlog,bootprof,mtk_chg_typ",
+  "evidence": ""
+ },
+ {
+  "name": "trancam_driver_elapsedtime.ko",
+  "status": "missing",
+  "partition": "vendor",
+  "n_undefined": 5,
+  "depends": "",
+  "evidence": ""
+ },
+ {
+  "name": "trans_sched.ko",
+  "status": "missing",
+  "partition": "vendor",
+  "n_undefined": 56,
+  "depends": "scheduler",
+  "evidence": ""
+ },
+ {
+  "name": "transsion_resmonitor.ko",
+  "status": "missing",
+  "partition": "vendor",
+  "n_undefined": 53,
+  "depends": "",
+  "evidence": ""
+ },
+ {
+  "name": "transsion_tranlog.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 56,
+  "depends": "",
+  "evidence": ""
+ },
+ {
+  "name": "trusted_mem.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 78,
+  "depends": "gz_tz_system,mcDrvModule,iommu_gz,emi-mpu",
+  "evidence": "gold:target:trusted_mem; gold:dir:kernel_device_modules-6.6/drivers/misc/mediatek/trusted_mem; gold:text:trusted_mem"
+ },
+ {
+  "name": "ufs-mediatek-dbg.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 39,
+  "depends": "mrdump",
+  "evidence": "gold:target:ufs-mediatek-dbg; gold:kernel_device_modules-6.6/drivers/ufs/ufs-mediatek-dbg.h; gold:kernel_device_modules-6.6/drivers/ufs/ufs-mediatek-d"
+ },
+ {
+  "name": "ufs-mediatek-mod.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 269,
+  "depends": "transsion_tranlog,blocktag,aee_aed,ufs-mediatek-dbg,rpmb",
+  "evidence": "gold:target:ufs-mediatek-mod; gold:text:ufs-mediatek-mod"
+ },
+ {
+  "name": "uload_ind.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 49,
+  "depends": "load_track",
+  "evidence": "gold:target:uload_ind; gold:kernel_device_modules-6.6/drivers/misc/mediatek/performance/include/uload_ind.h; gold:kernel_device_modules-6.6/drivers/mi"
+ },
+ {
+  "name": "usb_switch.ko",
+  "status": "missing",
+  "partition": "vendor_boot",
+  "n_undefined": 48,
+  "depends": "tran_common_class,mtk_charger_algorithm_class,tran_auto_test,prop_ta_c",
+  "evidence": ""
+ },
+ {
+  "name": "v4l2-flash-led-class.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 33,
+  "depends": "",
+  "evidence": "gold:text:v4l2-flash-led-class"
+ },
+ {
+  "name": "widevine_driver.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 27,
+  "depends": "mtk_sec_heap",
+  "evidence": "gold:target:widevine_driver; gold:kernel_device_modules-6.6/drivers/misc/mediatek/widevine_drm/widevine_driver.h; gold:kernel_device_modules-6.6/drive"
+ },
+ {
+  "name": "wlan_drv_gen4m.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 332,
+  "depends": "wmt_drv,cfg80211,mddp,ccci_md_all,wmt_chrdev_wifi,pmic_lbat_service,mt",
+  "evidence": "gold:text:wlan_drv_gen4m"
+ },
+ {
+  "name": "wmt_chrdev_wifi.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 51,
+  "depends": "wmt_drv",
+  "evidence": "gold:text:wmt_chrdev_wifi"
+ },
+ {
+  "name": "wmt_drv.ko",
+  "status": "gold",
+  "partition": "vendor",
+  "n_undefined": 245,
+  "depends": "btif_drv,aee_aed,mtk_disp_notify,connadp,ccci_md_all,emi-mpu",
+  "evidence": "gold:text:wmt_drv"
+ },
+ {
+  "name": "zram.ko",
+  "status": "gold",
+  "partition": "vendor_boot",
+  "n_undefined": 180,
+  "depends": "zsmalloc,transsion_tranlog,tran_rhi",
+  "evidence": "gold:text:zram"
+ },
+ {
+  "name": "zsmalloc.ko",
+  "status": "gki",
+  "partition": "vendor_boot",
+  "n_undefined": 59,
+  "depends": "",
+  "evidence": "generic-linux-module"
+ }
+]

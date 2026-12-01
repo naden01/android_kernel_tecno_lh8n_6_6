@@ -1,0 +1,76 @@
+# LH8n-specific driver port (staged)
+
+Sources staged in `work/lh8n-ports/` from `donors/modules-6.12` (branch `lineage-23.2`).
+These are the only LH8n board drivers with published source; everything else in
+`notes/RE_DEEP_DIVE.md` is either replaced by a Gold donor driver or left disabled
+for the first boot.
+
+## Why these files
+
+The stock DTBO (`notes/DT_RE.md`) selects one of two hardware variants:
+
+| Variant | Panel compatible | Touch |
+| --- | --- | --- |
+| TM | `ft8726,fhdp,dsi,vdo,tm,tm,lh8n` | Focaltech, compatible `focaltech,fts` |
+| TXD | `ili7807s,fhdp,dsi,vdo,txd,boe,lh8n` | Ilitek (`ilitek_common`) |
+
+Neither Gold's FT3683G/GT9916R nor the generic MediaTek panel/touch drivers probe
+on these nodes, so the LH8n sources must be built into `vendor_dlkm`.
+
+## Source mapping
+
+| Stock module | Staged source | Destination in 6.6 tree | Notes |
+| --- | --- | --- | --- |
+| `tran_drm_panel_i2c` | `panel/tran_drm_panel_i2c.c/.h` | `kernel_device_modules-6.6/drivers/gpu/drm/panel/` | Provides `tran_panel_i2c_write_bytes/read_bytes` used by the panels for LCD bias. Compatible `I2C_LCD_BIAS` is present in stock DTB. |
+| panel TM | `panel/panel-ft8725-fhdp-dsi-vdo-txd.c` | rename to `panel-ft8726-fhdp-dsi-vdo-tm-lh8n.c` | Change `.compatible` to `ft8726,fhdp,dsi,vdo,tm,tm,lh8n` and `platform_driver.name` to `ft8726_fhdp_dsi_vdo_tm_tm_lh8n`. Init table is FT8725-series and must be checked against the stock panel module's table (Ghidra). |
+| panel TXD | `panel/dsi-panel-mot-txd-ili7807s-672-fhd-dphy-vdo-120hz.c` + header | rename to `panel-ili7807s-fhdp-dsi-vdo-txd-boe-lh8n.c` | Change compatible to `ili7807s,fhdp,dsi,vdo,txd,boe,lh8n`, name accordingly. Stock is `672-fhd-dphy-vdo-120hz`, so this is the closest starting point. |
+| `tran_touch` | `touch/tran_touch/` | standalone external module dir | Exports `register_ts_controller`, `unregister_ts_controller`, `tran_call_tp_cmd_handle`, `tran_focaltech_lcd_need_reset`, `debug_en`. Both touch vendors and both panels call into it. |
+| `focaltech_noflash_common` | `touch/focaltech_noflash_common/` | standalone external module dir | Build after `tran_touch`; its Makefile is already `obj-m` and needs only the include path to `tran_touch`. |
+| `ilitek_common` | `touch/ilitek_common/` | standalone external module dir | Same ordering as Focaltech. |
+| `hl7138` | `power/hl7138.c` | NOT BUILT — see below | Stock DTBO has `richtek,hl7138`/`hl7139`, but the 6.12 reference source is incomplete: it uses an undefined `enum dpdm_ctrl_status` and six `charger_ops` fields (`soft_reset`, `set_dp_dm`, `get_dp_dm`, `i2c_trans`, `init_adc`, `reset_ucp`) absent from every available `charger_class.h`. Needs a real port, not a compile fix. |
+| `tran_common_class` | `power/tran_common_class.c/.h` | `kernel_device_modules-6.6/drivers/power/supply/` | Helper class used by Transsion charging modules. Enabled as `CONFIG_TRAN_COMMON_CLASS=m`; `dev_set_name()` needed a `"%s"` format argument for 6.6's `-Wformat-security`. |
+
+## Required edits before compiling
+
+1. `drm_panel_init()` in the 6.12 sources has the 4-argument signature that 6.6
+   still uses (`panel`, `dev`, `funcs`, `connector_type`), so no API downgrade is
+   needed there. Confirmed against `kernel-6.6/include`.
+2. `tran_touch_core.c`'s `tpd_remove()` had to change from `void` to `int` with
+   `return 0` for 6.6's `platform_driver.remove` prototype.
+3. The panel makefile needs
+   `-I$(DEVICE_MODULES_PATH)/drivers/gpu/drm/mediatek/mediatek_v2` for
+   `mtk_panel_ext.h`, and the touchscreen makefile needs
+   `-I$(DEVICE_MODULES_PATH)/drivers/input/touchscreen/tran_touch` for
+   `tran_touch_core.h`.
+4. All three touch modules are wired into the device-modules pass with
+   `obj-m += <dir>/` instead of being built separately: `tran_touch` needs
+   `mtk_disp_notifier_register` from the MTK display driver while the panels
+   need `tran_call_tp_cmd_handle` from `tran_touch`, so a single modpost pass is
+   required to resolve the cycle.
+5. Add the panel Kconfig symbols and `obj-$(CONFIG_...)` lines to the device
+   modules' `drivers/gpu/drm/panel/{Kconfig,Makefile}`.
+6. Enable the two panels in `lh8n.config`.
+7. The stock panel init tables are device-specific. The 6.12 FT8725 / ILI7807S
+   tables are a functional starting point, not a byte-exact match; the display
+   may need timing/gamma corrections after first boot.
+
+## Restored before first boot
+
+* `hl7138`: the 6.12 reference was patched by `work/patch_hl7138.py` to remove
+  the six `charger_ops` callbacks absent from the 6.6 `charger_class`; the core
+  charge-pump ops compile cleanly and the module is in the vendor_boot load
+  list.
+* Fingerprint: Gold's `gf_spi_tee.c` creates the same `/dev/goodix_fp` device.
+  Enabled with `CONFIG_GOODIX_FINGERPRINT=m`, `CONFIG_TEE=y`,
+  `CONFIG_TRUSTONIC_TEE_SUPPORT=m`. The `mcDrvModule` FF-A exit path needed a
+  `MC_FFA_FASTCALL` guard in 6.6; this is applied by `work/apply_lh8n_ports.sh`.
+
+## Deliberately not ported for first boot
+
+`tran_chg`, `mtk_tran_hvdcp20`, `mtk_tran_tc30`, `rfc_ta`, `pca_rfc_ta`,
+`prop_ta_class`, `adaptive-ts`, `aw862xx_haptic`,
+`flashlights-aw36515`, `leds-aw22xxx`, `snd-soc-fs1599`, `tran_water_detect`.
+Ghidra output (`notes/DECOMP_FINDINGS.md`, `work/decompiled/`) records their DT
+bindings and sysfs/proc shape, so they can be reconstructed incrementally after
+boot. Charging will use Gold's MediaTek MT6360 stack plus `hl7138`;
+haptic/LED/audio amp will be absent until their replacements are written.

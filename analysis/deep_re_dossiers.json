@@ -1,0 +1,3010 @@
+[
+ {
+  "name": "adaptive-ts.ko",
+  "partition": "vendor_boot",
+  "size": 130032,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "mtk_disp_notify",
+   "opsMediator"
+  ],
+  "aliases": [],
+  "n_functions": 78,
+  "functions": [
+   "chartohex",
+   "cleanup_module",
+   "controller_init_finish",
+   "controller_match_work",
+   "controller_uninit_finish",
+   "_copy_from_user",
+   "_copy_from_user.137",
+   "_copy_to_user",
+   "_copy_to_user.145",
+   "custom_mistouch_read",
+   "custom_mistouch_write",
+   "dsp_event_callback",
+   "edge_reject_switch_proc_read",
+   "edge_reject_switch_proc_write",
+   "ext_tp_fucntion",
+   "gesture_clear_data",
+   "gesture_data_read",
+   "gesture_data_write"
+  ],
+  "n_data": 62,
+  "data": [
+   "custom_mistouch_fops",
+   "custom_mistouch_read.finished",
+   "dev_attr_gesture_test",
+   "dev_attr_tp_final_firmware_version",
+   "dev_attr_tp_firmware_version",
+   "dev_attr_tp_vendor",
+   "edge_reject_switch_fops",
+   "edge_reject_switch_proc_read.finished",
+   "final_ctp_firmware_version",
+   "gesture_attribute_group",
+   "gesture_attributes",
+   "gesturechar_enabled"
+  ],
+  "undefined_groups": {
+   "input": [
+    "input_event"
+   ],
+   "of/dt": [
+    "of_find_node_opts_by_path",
+    "of_get_property",
+    "of_property_read_string",
+    "of_property_read_variable_u32_array"
+   ],
+   "sysfs": [
+    "sysfs_create_group",
+    "sysfs_create_link",
+    "sysfs_remove_group"
+   ],
+   "proc": [
+    "proc_create"
+   ],
+   "power_supply": [
+    "power_supply_get_property",
+    "power_supply_reg_notifier"
+   ],
+   "work/timer": [
+    "queue_work_on"
+   ],
+   "memory": [
+    "kfree",
+    "kmalloc_caches",
+    "vmalloc"
+   ]
+  },
+  "nodes": [
+   "[tran_touch-INFO]%s %d:sysfs_create_group() gesture succeeded!!",
+   "3[tran_touch-ERROR]%s %d:sysfs_create_group() gesture failed!!",
+   "sysfs_create_link",
+   "sysfs_remove_group",
+   "sysfs_create_group",
+   "proc_create"
+  ],
+  "compat_vendor": [
+   "3[tran_touch-ERROR]%s %d:create tran selftest proc entry failed",
+   "Tran Touch",
+   "3[tran_touch-ERROR]%s %d:tran platform is NULL!",
+   "tran-tpd",
+   "[tran_touch-INFO]%s %d:resume recover tran report rate state = %d",
+   "goodix",
+   "mediatek,touch",
+   "transsion,touch",
+   "author=<Transsion_BSP@transsion.com>",
+   "description=Transsion touch panel driver"
+  ],
+  "logs": [
+   "[tran_touch-INFO]%s %d:Don't register reason %s",
+   "3[tran_touch-ERROR]%s %d:bootmode don't load touch !",
+   "[tran_touch-INFO]%s %d:start load controller vendor:%s ic:%s",
+   "3[tran_touch-ERROR]%s %d:tran_platform_t is NULL!",
+   "3[tran_touch-ERROR]%s %d:Create tp_report_rate_switch node fail",
+   "[tran_touch-INFO]%s %d:--",
+   "3[tran_touch-ERROR]%s %d:TP already suspended do not set game_mode",
+   "[tran_touch-INFO]%s %d:tran_selftest_close",
+   "[tran_touch-INFO]%s %d:vendor_name:%s_%s_%02d",
+   "[tran_touch-INFO]%s %d:resume recover lock point state = %d"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "aw862xx_haptic.ko",
+  "partition": "vendor_boot",
+  "size": 327568,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [],
+  "aliases": [
+   "i2c:haptic_nv"
+  ],
+  "n_functions": 220,
+  "functions": [
+   "activate_mode_show",
+   "activate_mode_store",
+   "activate_show",
+   "activate_store",
+   "aw8624_calculate_cali_data",
+   "aw8624_check_qualify",
+   "aw8624_cont_config",
+   "aw8624_creat_node",
+   "aw8624_get_f0",
+   "aw8624_get_fifo_addr",
+   "aw8624_get_first_wave_addr",
+   "aw8624_get_gain",
+   "aw8624_get_glb_state",
+   "aw8624_get_irq_state",
+   "aw8624_get_lra_resistance",
+   "aw8624_get_osc_status",
+   "aw8624_get_prctmode",
+   "aw8624_get_ram_data"
+  ],
+  "n_data": 81,
+  "data": [
+   "aw86214_dts_name",
+   "aw8622x_dts_name",
+   "aw8622x_vibrator_attribute_group",
+   "aw8622x_vibrator_attributes",
+   "aw8624_dts_name",
+   "aw8624_func_list",
+   "aw8624_rtp_name",
+   "aw8624_vibrator_attribute_group",
+   "aw8624_vibrator_attributes",
+   "aw862xx_func_list",
+   "aw862xx_rtp_name",
+   "aw862xx_vibrator_attribute_group"
+  ],
+  "undefined_groups": {
+   "i2c": [
+    "i2c_del_driver",
+    "i2c_register_driver",
+    "i2c_smbus_read_byte_data",
+    "i2c_transfer",
+    "i2c_transfer_buffer_flags"
+   ],
+   "gpio": [
+    "devm_gpio_free",
+    "devm_gpio_request_one",
+    "gpiod_set_raw_value_cansleep",
+    "gpiod_to_irq"
+   ],
+   "irq": [
+    "devm_free_irq",
+    "devm_request_threaded_irq",
+    "disable_irq",
+    "enable_irq",
+    "gpiod_to_irq"
+   ],
+   "input": [
+    "input_ff_create",
+    "input_ff_destroy",
+    "input_register_device",
+    "input_set_capability"
+   ],
+   "of/dt": [
+    "of_find_node_opts_by_path",
+    "of_find_property",
+    "of_get_named_gpio_flags",
+    "of_get_property",
+    "of_property_read_variable_u32_array"
+   ],
+   "sysfs": [
+    "sysfs_create_group"
+   ],
+   "proc": [
+    "proc_create",
+    "proc_remove"
+   ],
+   "work/timer": [
+    "queue_delayed_work_on",
+    "queue_work_on"
+   ],
+   "memory": [
+    "kfree",
+    "kmalloc_caches",
+    "vmalloc"
+   ],
+   "probe": [
+    "i2c_register_driver"
+   ]
+  },
+  "nodes": [
+   "proc_create",
+   "sysfs_create_group"
+  ],
+  "compat_vendor": [
+   "6[%s][%04d]%s: aw86224 or aw86225 detected",
+   "6[%s][%04d]%s: aw86214 detected",
+   "6[%s][%04d]%s: detected aw8624.",
+   "6[%s][%04d]%s: aw86223 detected",
+   "awinic,haptic_nv",
+   "description=AWINIC Haptic Driver"
+  ],
+  "logs": [
+   "3[%s][%04d]%s: input config failed",
+   "3[%s][%04d]%s: flag is error",
+   "3[%s][%04d]%s: chip uvlo int error",
+   "3[%s][%04d]%s: check_functionality failed",
+   "3[%s][%04d]%s: int request failed",
+   "3[%s][%04d]%s: aw_haptic->effect_id is error",
+   "3[%s][%04d]%s: ram init failed, not allow to play!",
+   "3[%s][%04d]%s: Error __get_free_pages failed",
+   "3[%s][%04d]%s: calibration offset failed!",
+   "3[%s][%04d]%s: error creating sysfs rtp attr files"
+  ],
+  "firmware": [
+   "aw8624_osc_rtp_24K_5s.bin",
+   "aw8624_rtp.bin",
+   "aw8624_rtp_lighthouse.bin",
+   "aw8624_rtp_silk.bin",
+   "aw8622x_osc_rtp_12K_10s.bin",
+   "aw8622x_rtp.bin",
+   "aw8622x_rtp_lighthouse.bin",
+   "aw8622x_rtp_silk.bin"
+  ]
+ },
+ {
+  "name": "camera_rsc_isp60.ko",
+  "partition": "vendor",
+  "size": 182376,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "mtk-cmdq-drv-ext",
+   "mtk-smi",
+   "irq-dbg"
+  ],
+  "aliases": [],
+  "n_functions": 52,
+  "functions": [
+   "cleanup_module",
+   "CmdqRSCHW",
+   "compat_get_RSC_deque_req_data",
+   "compat_get_RSC_enque_req_data",
+   "compat_get_RSC_read_register_data",
+   "compat_put_RSC_deque_req_data",
+   "compat_put_RSC_enque_req_data",
+   "compat_put_RSC_read_register_data",
+   "_copy_from_user",
+   "_copy_to_user",
+   "deque_request",
+   "enque_request",
+   "init_frame",
+   "init_module",
+   "init_request",
+   "init_ring_ctl",
+   "ISP_Irq_RSC",
+   "ISP_TaskletFunc_RSC"
+  ],
+  "n_data": 82,
+  "data": [
+   "cmdq_base",
+   "cmdq_clt",
+   "cmdq_event_id",
+   "egn_debug",
+   "gRscClkMutex",
+   "gRscDequeMutex",
+   "g_RscDequeReq_Struct",
+   "g_RscEnqueReq_Struct",
+   "gRscMutex",
+   "g_RSC_ReqRing",
+   "g_SuspendCnt",
+   "gSvLog"
+  ],
+  "undefined_groups": {
+   "irq": [
+    "disable_irq",
+    "free_irq",
+    "irq_of_parse_and_map",
+    "mt_irq_dump_status",
+    "platform_get_irq",
+    "_raw_spin_lock_irqsave",
+    "_raw_spin_unlock_irqrestore",
+    "request_threaded_irq"
+   ],
+   "of/dt": [
+    "of_find_device_by_node",
+    "of_iomap",
+    "of_parse_phandle",
+    "of_property_read_variable_u32_array"
+   ],
+   "sysfs": [
+    "device_create"
+   ],
+   "clk": [
+    "clk_disable",
+    "clk_enable",
+    "clk_prepare",
+    "clk_unprepare",
+    "devm_clk_get"
+   ],
+   "work/timer": [
+    "queue_work_on",
+    "schedule_timeout"
+   ],
+   "memory": [
+    "dma_set_coherent_mask",
+    "dma_set_mask",
+    "kfree",
+    "kmalloc_caches",
+    "kmalloc_order_trace",
+    "vmalloc"
+   ]
+  },
+  "nodes": [
+   "device_create",
+   "__class_create"
+  ],
+  "compat_vendor": [
+   "drivers/misc/mediatek/cameraisp/rsc/isp_6s/camera_rsc.c",
+   "mediatek,larb",
+   "mediatek,rsc"
+  ],
+  "logs": [
+   "6[STALN][%s] Failed to enque request, check cb",
+   "6[RSC]RSC_ENQUE copy_from_user failed",
+   "6[RSC]put_user failed",
+   "6[RSC]alloc_chrdev_region failed, %d",
+   "6[RSC]RSC_DEQUE_REQ frmcfg failed",
+   "6[RSC]COMPAT_RSC_ENQUE_REQ error!!!",
+   "6[RSC]RSC_CMD_RSC_DEQUE_REQ failed",
+   "6[STALN][%s] [%s]Failed to deque, check req_deque_cb",
+   "6[RSC]RSC_IRQ_WAIT_CLEAR Error, Type(%d), WaitStatus(0x%08X)",
+   "6[RSC]RSC_EQNUE_NUM copy_from_user failed"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "ccci_md_clk.ko",
+  "partition": "vendor",
+  "size": 13800,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "ccci_util_lib"
+  ],
+  "aliases": [],
+  "n_functions": 2,
+  "functions": [
+   "init_module",
+   "md_clk_probe"
+  ],
+  "n_data": 13,
+  "data": [
+   "md_ao_clk_tbl",
+   "md_clk_driver",
+   "md_clk_of_ids",
+   "_note_7",
+   "__this_module",
+   "__UNIQUE_ID_author396",
+   "__UNIQUE_ID_depends267",
+   "__UNIQUE_ID_description397",
+   "__UNIQUE_ID_intree266",
+   "__UNIQUE_ID_license398",
+   "__UNIQUE_ID_name265",
+   "__UNIQUE_ID_vermagic264"
+  ],
+  "undefined_groups": {
+   "clk": [
+    "clk_enable",
+    "clk_prepare",
+    "clk_unprepare",
+    "devm_clk_get"
+   ]
+  },
+  "nodes": [],
+  "compat_vendor": [
+   "mediatek,ccci_md_clk"
+  ],
+  "logs": [],
+  "firmware": []
+ },
+ {
+  "name": "ccci_rtc.ko",
+  "partition": "vendor",
+  "size": 15360,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "ccci_util_lib"
+  ],
+  "aliases": [],
+  "n_functions": 3,
+  "functions": [
+   "ccci_rtc_probe",
+   "init_module",
+   "mtk_crystal_exist_status"
+  ],
+  "n_data": 17,
+  "data": [
+   "ccci_debug_enable",
+   "ccci_rtc_driver",
+   "ccci_rtc_of_ids",
+   "g_ccci_rtc_val",
+   "__kstrtab_mtk_crystal_exist_status",
+   "__kstrtabns_mtk_crystal_exist_status",
+   "__ksymtab_mtk_crystal_exist_status",
+   "_note_7",
+   "__this_module",
+   "__UNIQUE_ID_author397",
+   "__UNIQUE_ID_depends267",
+   "__UNIQUE_ID_description398"
+  ],
+  "undefined_groups": {
+   "memory": [
+    "kfree"
+   ]
+  },
+  "nodes": [],
+  "compat_vendor": [
+   "mediatek,md_ccci_rtc"
+  ],
+  "logs": [],
+  "firmware": []
+ },
+ {
+  "name": "flashlights-aw36515.ko",
+  "partition": "vendor",
+  "size": 50688,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "flashlight"
+  ],
+  "aliases": [
+   "of:N*T*Cmediatek,flashlights_aw36515",
+   "of:N*T*Cmediatek,flashlights_aw36515C*"
+  ],
+  "n_functions": 19,
+  "functions": [
+   "aw36515_enable",
+   "aw36515_i2c_probe",
+   "aw36515_i2c_remove",
+   "aw36515_init",
+   "aw36515_ioctl",
+   "aw36515_open",
+   "aw36515_probe",
+   "aw36515_release",
+   "aw36515_remove",
+   "aw36515_set_driver",
+   "aw36515_set_level",
+   "aw36515_strobe_store",
+   "aw36515_timer_func_ch1",
+   "aw36515_timer_func_ch2",
+   "aw36515_uninit",
+   "aw36515_work_disable_ch1",
+   "aw36515_work_disable_ch2",
+   "cleanup_module"
+  ],
+  "n_data": 42,
+  "data": [
+   "aw36515_current",
+   "aw36515_current_sub",
+   "aw36515_decouple_mode",
+   "aw36515_flash_level",
+   "aw36515_flash_level_sub",
+   "aw36515_hwen_high",
+   "aw36515_hwen_low",
+   "aw36515_i2c_client",
+   "aw36515_i2c_driver",
+   "aw36515_i2c_id",
+   "aw36515_i2c_of_match",
+   "aw36515_i2c_probe.__key"
+  ],
+  "undefined_groups": {
+   "i2c": [
+    "i2c_del_driver",
+    "i2c_register_driver",
+    "i2c_smbus_read_byte_data",
+    "i2c_smbus_write_byte_data"
+   ],
+   "of/dt": [
+    "of_get_next_child",
+    "of_property_read_variable_u32_array"
+   ],
+   "work/timer": [
+    "queue_work_on"
+   ],
+   "memory": [
+    "kfree",
+    "kmalloc_caches"
+   ],
+   "probe": [
+    "i2c_register_driver"
+   ]
+  },
+  "nodes": [],
+  "compat_vendor": [
+   "flashlights-aw36515",
+   "mediatek,flashlights_aw36515",
+   "mediatek,strobe_main",
+   "author=Jie.Liu <jie.liu@transsion.com>",
+   "description=Texas Instruments aw36515 flash driver"
+  ],
+  "logs": [
+   "6flashlights_aw36515: %s: Failed to init (%s)",
+   "3flashlights_aw36515: %s: FLASH_IOC_GET_DUTY_CURRENT is error,sub_duty must < 2",
+   "6flashlights_aw36515: %s: Failed to register platform driver",
+   "6flashlights_aw36515: %s: Failed with error channel",
+   "6flashlights_aw36515: %s: Failed to init pinctrl.",
+   "6flashlights_aw36515: %s: failed writing at 0x%02x",
+   "6flashlights_aw36515: %s: Failed to add i2c driver.",
+   "6flashlights_aw36515: %s: Failed to get flashlight pinctrl.",
+   "6flashlights_aw36515: %s: Error channel",
+   "6flashlights_aw36515: %s: Failed to check i2c functionality."
+  ],
+  "firmware": []
+ },
+ {
+  "name": "ft8726_fhdp_dsi_vdo_tm_tm_lh8n.ko",
+  "partition": "vendor_boot",
+  "size": 304792,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "mtk_panel_ext",
+   "mediatek-drm",
+   "opsMediator",
+   "tran_drm_panel_i2c"
+  ],
+  "aliases": [
+   "of:N*T*Cft8726,fhdp,dsi,vdo,tm,tm,lh8n",
+   "of:N*T*Cft8726,fhdp,dsi,vdo,tm,tm,lh8nC*"
+  ],
+  "n_functions": 13,
+  "functions": [
+   "cleanup_module",
+   "init_module",
+   "lcm_disable",
+   "lcm_enable",
+   "lcm_get_modes",
+   "lcm_prepare",
+   "lcm_probe",
+   "lcm_remove",
+   "lcm_shutdown",
+   "lcm_unprepare",
+   "mtk_panel_ext_param_set",
+   "panel_ata_check",
+   "panel_ext_reset"
+  ],
+  "n_data": 279,
+  "data": [
+   "ext_funcs",
+   "ext_params",
+   "ext_params_mode_60hz",
+   "ext_params_mode_90hz",
+   "lcm_driver",
+   "lcm_drm_funcs",
+   "lcm_of_match",
+   "lcm_panel_init.d",
+   "lcm_panel_init.d.100",
+   "lcm_panel_init.d.101",
+   "lcm_panel_init.d.102",
+   "lcm_panel_init.d.103"
+  ],
+  "undefined_groups": {
+   "gpio": [
+    "devm_gpiod_get",
+    "devm_gpiod_get_index",
+    "devm_gpiod_put",
+    "gpiod_set_value"
+   ],
+   "of/dt": [
+    "of_get_parent",
+    "of_graph_get_next_endpoint",
+    "of_graph_get_remote_port_parent"
+   ],
+   "regulator": [
+    "devm_regulator_get",
+    "regulator_disable",
+    "regulator_enable",
+    "regulator_is_enabled",
+    "regulator_set_voltage"
+   ],
+   "drm/panel": [
+    "drm_mode_duplicate",
+    "drm_mode_probed_add",
+    "drm_mode_set_name",
+    "drm_mode_vrefresh",
+    "drm_panel_add",
+    "drm_panel_init",
+    "drm_panel_remove",
+    "mipi_dsi_attach",
+    "mipi_dsi_dcs_write_buffer",
+    "mipi_dsi_detach"
+   ]
+  },
+  "nodes": [],
+  "compat_vendor": [
+   "depends=mtk_panel_ext,mediatek-drm,opsMediator,tran_drm_panel_i2c"
+  ],
+  "logs": [
+   "3[error]%s: cannot get ctx->bias_neg %ld",
+   "error %zd writing seq: %ph",
+   "failed to add mode %ux%ux@%u",
+   "3[error]cannot get reset-gpios %ld",
+   "[error]%s: cannot get reset_gpio %ld",
+   "3[error]%s: cannot get ctx->bias_pos %ld",
+   "<%s>disable vdd error!ret[%d]",
+   "3[error]%s: cannot get reset_gpio %ld",
+   "<%s:%d>enable vdd error!ret[%d]",
+   "3[error]%s: cannot get bias-pos 0 %ld"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "ili7807s_fhdp_dsi_vdo_txd_boe_lh8n.ko",
+  "partition": "vendor_boot",
+  "size": 324736,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "mtk_panel_ext",
+   "mediatek-drm",
+   "opsMediator",
+   "tran_drm_panel_i2c"
+  ],
+  "aliases": [
+   "of:N*T*Cili7807s,fhdp,dsi,vdo,txd,boe,lh8n",
+   "of:N*T*Cili7807s,fhdp,dsi,vdo,txd,boe,lh8nC*"
+  ],
+  "n_functions": 14,
+  "functions": [
+   "cleanup_module",
+   "init_module",
+   "lcm_disable",
+   "lcm_disable_vdd",
+   "lcm_enable",
+   "lcm_get_modes",
+   "lcm_panel_init",
+   "lcm_prepare",
+   "lcm_probe",
+   "lcm_remove",
+   "lcm_unprepare",
+   "mtk_panel_ext_param_set",
+   "panel_ata_check",
+   "panel_ext_reset"
+  ],
+  "n_data": 347,
+  "data": [
+   "ext_funcs",
+   "ext_params",
+   "ext_params_mode_60hz",
+   "ext_params_mode_90hz",
+   "lcm_driver",
+   "lcm_drm_funcs",
+   "lcm_of_match",
+   "lcm_panel_init.d",
+   "lcm_panel_init.d.100",
+   "lcm_panel_init.d.101",
+   "lcm_panel_init.d.102",
+   "lcm_panel_init.d.103"
+  ],
+  "undefined_groups": {
+   "gpio": [
+    "devm_gpiod_get",
+    "devm_gpiod_get_index",
+    "devm_gpiod_put",
+    "gpiod_set_value"
+   ],
+   "of/dt": [
+    "of_get_parent",
+    "of_graph_get_next_endpoint",
+    "of_graph_get_remote_port_parent"
+   ],
+   "regulator": [
+    "devm_regulator_get",
+    "regulator_disable",
+    "regulator_enable",
+    "regulator_is_enabled",
+    "regulator_set_voltage"
+   ],
+   "drm/panel": [
+    "drm_mode_duplicate",
+    "drm_mode_probed_add",
+    "drm_mode_set_name",
+    "drm_mode_vrefresh",
+    "drm_panel_add",
+    "drm_panel_init",
+    "drm_panel_remove",
+    "mipi_dsi_attach",
+    "mipi_dsi_dcs_write_buffer",
+    "mipi_dsi_detach"
+   ]
+  },
+  "nodes": [],
+  "compat_vendor": [
+   "depends=mtk_panel_ext,mediatek-drm,opsMediator,tran_drm_panel_i2c"
+  ],
+  "logs": [
+   "error %zd writing seq: %ph",
+   "failed to add mode %ux%ux@%u",
+   "3[error]cannot get reset-gpios %ld",
+   "[error]%s: cannot get reset_gpio %ld",
+   "<%s>disable vdd error!ret[%d]",
+   "<%s:%d>enable vdd error!ret[%d]",
+   "3[error]%s: cannot get reset_gpio %ld",
+   "3[error]%s: cannot get bias-pos 0 %ld",
+   "6[DISP][error]%s: cannot get reset_gpio %ld",
+   "3[error]%s: cannot get bias-neg 1 %ld"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "leds-aw22xxx.ko",
+  "partition": "vendor_boot",
+  "size": 84448,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [],
+  "aliases": [
+   "i2c:aw22xxx_led"
+  ],
+  "n_functions": 39,
+  "functions": [
+   "aw22xxx_brightness_work",
+   "aw22xxx_cfg_loaded",
+   "aw22xxx_cfg_show",
+   "aw22xxx_cfg_store",
+   "aw22xxx_cfg_work_routine",
+   "aw22xxx_effect_show",
+   "aw22xxx_effect_store",
+   "aw22xxx_fw_loaded",
+   "aw22xxx_fw_show",
+   "aw22xxx_fw_store",
+   "aw22xxx_fw_timer_func",
+   "aw22xxx_fw_work_routine",
+   "aw22xxx_gain_show",
+   "aw22xxx_gain_store",
+   "aw22xxx_hwen_show",
+   "aw22xxx_hwen_store",
+   "aw22xxx_hw_reset",
+   "aw22xxx_i2c_probe"
+  ],
+  "n_data": 32,
+  "data": [
+   "aw22xxx_attribute_group",
+   "aw22xxx_attributes",
+   "aw22xxx_cfg_name",
+   "aw22xxx_dt_match",
+   "aw22xxx_i2c_driver",
+   "aw22xxx_i2c_id",
+   "aw22xxx_i2c_probe.__key",
+   "aw22xxx_imax_code",
+   "aw22xxx_imax_name",
+   "aw22xxx_reg_access",
+   "dev_attr_cfg",
+   "dev_attr_effect"
+  ],
+  "undefined_groups": {
+   "i2c": [
+    "i2c_del_driver",
+    "i2c_register_driver",
+    "i2c_smbus_read_byte_data",
+    "i2c_smbus_write_byte_data",
+    "i2c_transfer_buffer_flags"
+   ],
+   "gpio": [
+    "devm_gpio_free",
+    "devm_gpio_request_one",
+    "gpiod_get_raw_value",
+    "gpiod_set_raw_value_cansleep",
+    "gpiod_to_irq"
+   ],
+   "irq": [
+    "devm_free_irq",
+    "devm_request_threaded_irq",
+    "gpiod_to_irq"
+   ],
+   "of/dt": [
+    "of_get_named_gpio_flags",
+    "of_get_next_child",
+    "of_property_read_string",
+    "of_property_read_variable_u32_array"
+   ],
+   "sysfs": [
+    "device_create_file",
+    "sysfs_create_group",
+    "sysfs_create_link",
+    "sysfs_remove_group"
+   ],
+   "work/timer": [
+    "queue_work_on"
+   ],
+   "memory": [
+    "kfree"
+   ],
+   "probe": [
+    "i2c_register_driver"
+   ]
+  },
+  "nodes": [
+   "%s : sysfs_create_link failed",
+   "%s:sysfs_create_group fail",
+   "sysfs_remove_group",
+   "sysfs_create_group",
+   "sysfs_create_link",
+   "device_create_file"
+  ],
+  "compat_vendor": [
+   "awinic,aw22xxx_led",
+   "6%s: chipid: aw22127",
+   "6%s: chipid: aw22118"
+  ],
+  "logs": [
+   "3%s: i2c_write cnt=%d error=%d",
+   "%s: int request failed",
+   "%s: aw22xxx_read_chipid failed ret=%d",
+   "3%s: fw update failed, please reset phone",
+   "%s: rst request failed",
+   "3%s: i2c master send error",
+   "%s: failed to read register AW22XXX_REG_ID: %d",
+   "%s: failed to parse device tree node",
+   "3%s: i2c_read cnt=%d error=%d",
+   "3%s: failed to read %s"
+  ],
+  "firmware": [
+   "lamp1_dyna_allon.bin",
+   "lamp1_dyna_charging.bin",
+   "lamp1_dyna_flash.bin",
+   "lamp1_dyna_double_flash.bin",
+   "lamp1_dyna_incoming.bin",
+   "lamp1_static_game.bin",
+   "lamp1_static_poweron_stage1.bin",
+   "lamp1_static_poweron_stage2.bin"
+  ]
+ },
+ {
+  "name": "look_around.ko",
+  "partition": "vendor",
+  "size": 25424,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "transsion_tranlog"
+  ],
+  "aliases": [],
+  "n_functions": 8,
+  "functions": [
+   "check_page_look_around_ref_handler",
+   "cleanup_module",
+   "init_module",
+   "kswapd_optimizate_around_status_change",
+   "look_around_handler",
+   "look_around_migrate_page_handler",
+   "page_referenced_look_around",
+   "test_clear_look_around_ref_handler"
+  ],
+  "n_data": 9,
+  "data": [
+   "kswapd_optimizate_around_notifier_block",
+   "look_around_setup",
+   "_note_7",
+   "__this_module",
+   "__UNIQUE_ID_depends266",
+   "__UNIQUE_ID_license492",
+   "__UNIQUE_ID_name265",
+   "__UNIQUE_ID_vermagic264",
+   "____versions"
+  ],
+  "undefined_groups": {},
+  "nodes": [],
+  "compat_vendor": [
+   "../vendor/transsion/spd/vendor_vnd/feature/look_around/look_around.c"
+  ],
+  "logs": [
+   "3register look_around vendor_hooks failed! ret=%d",
+   "3register check_page_look_around_ref vendor_hooks failed! ret=%d",
+   "3%s get cloud id error! %s, default enable look around function",
+   "3%s get %s value failed, default enable look around function"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "mtk-mmc-autok.ko",
+  "partition": "vendor_boot",
+  "size": 241952,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [],
+  "aliases": [],
+  "n_functions": 30,
+  "functions": [
+   "autok_adjust_param",
+   "autok_check_scan_res64",
+   "autok_check_scan_res64_new",
+   "autok_execute_tuning",
+   "autok_init_hs200",
+   "autok_init_hs400",
+   "autok_init_sdr104",
+   "autok_low_speed_switch_edge",
+   "autok_msdc_tx_setting",
+   "autok_pad_dly_sel",
+   "autok_path_sel",
+   "autok_result_dump",
+   "autok_send_tune_cmd",
+   "autok_tuning_parameter_init",
+   "autok_vcore_merge_sel",
+   "emmc_execute_autok",
+   "emmc_execute_dvfs_autok",
+   "execute_cmd_online_tuning"
+  ],
+  "n_data": 65,
+  "data": [
+   "autok_debug_level",
+   "autok_param_info",
+   "__kstrtab_autok_execute_tuning",
+   "__kstrtab_autok_init_hs200",
+   "__kstrtab_autok_init_hs400",
+   "__kstrtab_autok_init_sdr104",
+   "__kstrtab_autok_low_speed_switch_edge",
+   "__kstrtab_autok_msdc_tx_setting",
+   "__kstrtab_autok_path_sel",
+   "__kstrtab_autok_vcore_merge_sel",
+   "__kstrtab_emmc_execute_autok",
+   "__kstrtab_emmc_execute_dvfs_autok"
+  ],
+  "undefined_groups": {
+   "memory": [
+    "kfree",
+    "kmalloc_caches"
+   ]
+  },
+  "nodes": [],
+  "compat_vendor": [
+   "description=MediaTek SD/MMC Autok Driver"
+  ],
+  "logs": [
+   "6[AUTOK cmd] ======HS400 Failed======",
+   "6[AUTOK]Warning: 1T > %d",
+   "6[AUTOK] ======Autok Failed======",
+   "6[AUTOK] ======HS400 Failed======",
+   "6[AUTOK] ======Autok HS200 Failed======",
+   "6[AUTOK cmd] ======HS200 Failed======"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "mtk_mm_heap.ko",
+  "partition": "vendor_boot",
+  "size": 9224,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [],
+  "aliases": [],
+  "n_functions": 1,
+  "functions": [
+   "init_module"
+  ],
+  "n_data": 8,
+  "data": [
+   "_note_7",
+   "__this_module",
+   "__UNIQUE_ID_depends267",
+   "__UNIQUE_ID_intree266",
+   "__UNIQUE_ID_license264",
+   "__UNIQUE_ID_name265",
+   "__UNIQUE_ID_vermagic264",
+   "____versions"
+  ],
+  "undefined_groups": {},
+  "nodes": [],
+  "compat_vendor": [],
+  "logs": [],
+  "firmware": []
+ },
+ {
+  "name": "mtk_tran_hvdcp20.ko",
+  "partition": "vendor_boot",
+  "size": 85968,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "tran_common_class",
+   "charger_class",
+   "mtk_charger_framework",
+   "mtk_charger_algorithm_class"
+  ],
+  "aliases": [
+   "of:N*T*Cmediatek,charger,hvdcp20",
+   "of:N*T*Cmediatek,charger,hvdcp20C*"
+  ],
+  "n_functions": 58,
+  "functions": [
+   "cleanup_module",
+   "hvdcp20_get_debug_level",
+   "_hvdcp20_get_prop",
+   "hvdcp20_hal_charger_enable_chip",
+   "hvdcp20_hal_enable_cable_drop_comp",
+   "hvdcp20_hal_enable_charger",
+   "hvdcp20_hal_enable_termination",
+   "hvdcp20_hal_enable_vbus_ovp",
+   "hvdcp20_hal_get_bypass_energy",
+   "hvdcp20_hal_get_bypass_status",
+   "hvdcp20_hal_get_charger_cnt",
+   "hvdcp20_hal_get_charger_type",
+   "hvdcp20_hal_get_charging_current",
+   "hvdcp20_hal_get_ibat",
+   "hvdcp20_hal_get_input_current",
+   "hvdcp20_hal_get_log_level",
+   "hvdcp20_hal_get_min_charging_current",
+   "hvdcp20_hal_get_min_input_current"
+  ],
+  "n_data": 27,
+  "data": [
+   "get_pmic_vbus.chg_psy",
+   "g_huawei_charger_detected",
+   "hvdcp20_alg_ops",
+   "hvdcp20_dbg_level",
+   "hvdcp20_device",
+   "hvdcp20_driver",
+   "hvdcp20_hal_safety_check.eoc_cnt",
+   "hvdcp20_huawei_hrtimer",
+   "hvdcp20_set_dcs_pcb_current.dcs_chg1_curr_max",
+   "hvdcp20_set_dcs_pcb_current.dcs_chg2_curr_max",
+   "hvdcp20_set_dcs_pcb_current.is_first",
+   "__mod_of__mtk_hvdcp20_of_match_device_table"
+  ],
+  "undefined_groups": {
+   "of/dt": [
+    "of_property_read_variable_u32_array"
+   ],
+   "power_supply": [
+    "charger_dev_enable",
+    "charger_dev_enable_6pin_battery_charging",
+    "charger_dev_enable_cable_drop_comp",
+    "charger_dev_enable_chip",
+    "charger_dev_enable_termination",
+    "charger_dev_get_charging_current",
+    "charger_dev_get_input_current",
+    "charger_dev_get_min_charging_current",
+    "charger_dev_get_min_input_current",
+    "charger_dev_get_mivr_state"
+   ]
+  },
+  "nodes": [],
+  "compat_vendor": [
+   "mediatek,charger,hvdcp20",
+   "author=qiuwei.wang <qiuwei.wang@transsion.com>"
+  ],
+  "logs": [
+   "5%s: get vbus failed: %d",
+   "5%s: Error : can't find primary charger",
+   "5%s: failed, ret = %d",
+   "5%s: failed, cable out",
+   "5%s: Error : can't find secondary charger",
+   "5%s: Error : can't find hvdcp20_chg charger",
+   "5%s: error state:%d",
+   "5%s: failed, vchr_org = %dmV, vchr_after = %dmV, target_vchr = %dmV",
+   "5%s: dm_0_6_v failed, ret = %d",
+   "5%s: failed, state = %d, ret = %d"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "mtk_tran_tc30.ko",
+  "partition": "vendor_boot",
+  "size": 82352,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "tran_common_class",
+   "charger_class",
+   "mtk_charger_framework",
+   "mtk_charger_algorithm_class"
+  ],
+  "aliases": [
+   "of:N*T*Cmediatek,charger,tc30",
+   "of:N*T*Cmediatek,charger,tc30C*"
+  ],
+  "n_functions": 53,
+  "functions": [
+   "cleanup_module",
+   "init_module",
+   "mtk_tc30_probe",
+   "mtk_tc30_remove",
+   "mtk_tc30_shutdown",
+   "ta_dev_set_tc30_gpio_enable",
+   "ta_dev_set_usb_ctrl_tc30",
+   "tc30_get_debug_level",
+   "_tc30_get_prop",
+   "tc30_hal_charger_enable_chip",
+   "tc30_hal_enable_cable_drop_comp",
+   "tc30_hal_enable_charger",
+   "tc30_hal_enable_termination",
+   "tc30_hal_enable_vbus_ovp",
+   "tc30_hal_get_bypass_energy",
+   "tc30_hal_get_bypass_status",
+   "tc30_hal_get_charger_cnt",
+   "tc30_hal_get_charger_type"
+  ],
+  "n_data": 24,
+  "data": [
+   "get_pmic_vbus.chg_psy",
+   "__mod_of__mtk_tc30_of_match_device_table",
+   "mtk_tc30_of_match",
+   "mtk_tc30_probe.__key",
+   "_note_7",
+   "tc30_alg_ops",
+   "tc30_dbg_level",
+   "tc30_device",
+   "tc30_driver",
+   "tc30_hal_safety_check.eoc_cnt",
+   "tc30_set_dcs_pcb_current.dcs_chg1_curr_max",
+   "tc30_set_dcs_pcb_current.dcs_chg2_curr_max"
+  ],
+  "undefined_groups": {
+   "of/dt": [
+    "of_property_read_variable_u32_array"
+   ],
+   "power_supply": [
+    "charger_dev_enable",
+    "charger_dev_enable_6pin_battery_charging",
+    "charger_dev_enable_cable_drop_comp",
+    "charger_dev_enable_chip",
+    "charger_dev_enable_termination",
+    "charger_dev_get_charging_current",
+    "charger_dev_get_input_current",
+    "charger_dev_get_min_charging_current",
+    "charger_dev_get_min_input_current",
+    "charger_dev_get_mivr_state"
+   ]
+  },
+  "nodes": [],
+  "compat_vendor": [
+   "mediatek,charger,tc30",
+   "author=qiuwei.wang <qiuwei.wang@transsion.com>"
+  ],
+  "logs": [
+   "5%s: get vbus failed: %d",
+   "5%s: Error : can't find primary charger",
+   "5%s: failed, ret = %d",
+   "5%s: failed, cable out",
+   "5%s: Error : can't find secondary charger",
+   "5%s: error state:%d",
+   "5%s: failed, vchr_org = %dmV, vchr_after = %dmV, target_vchr = %dmV",
+   "5%s: failed, state = %d, ret = %d",
+   "5%s state error!",
+   "6%s: chg2 failed, ret = %d"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "opsMediator.ko",
+  "partition": "vendor_boot",
+  "size": 16176,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [],
+  "aliases": [],
+  "n_functions": 10,
+  "functions": [
+   "cleanup_module",
+   "init_module",
+   "tran_call_lcm_disable_vdd",
+   "tran_call_tp_cmd_handle",
+   "tran_dsp_notifier_call_chain",
+   "tran_dsp_register_client",
+   "tran_dsp_unregister_client",
+   "tran_register_tp_func",
+   "__typeid__ZTSFjjPvE_global_addr",
+   "__typeid__ZTSFvvE_global_addr"
+  ],
+  "n_data": 30,
+  "data": [
+   "__kstrtabns_tran_call_lcm_disable_vdd",
+   "__kstrtabns_tran_call_tp_cmd_handle",
+   "__kstrtabns_tran_dsp_notifier_call_chain",
+   "__kstrtabns_tran_dsp_register_client",
+   "__kstrtabns_tran_dsp_unregister_client",
+   "__kstrtabns_tran_register_tp_func",
+   "__kstrtab_tran_call_lcm_disable_vdd",
+   "__kstrtab_tran_call_tp_cmd_handle",
+   "__kstrtab_tran_dsp_notifier_call_chain",
+   "__kstrtab_tran_dsp_register_client",
+   "__kstrtab_tran_dsp_unregister_client",
+   "__kstrtab_tran_register_tp_func"
+  ],
+  "undefined_groups": {},
+  "nodes": [],
+  "compat_vendor": [
+   "[OPS_MEDIATOR]%s %d:tran interface module exit",
+   "[OPS_MEDIATOR]%s %d:tran interface module init",
+   "author=<Transsion_BSP@transsion.com>",
+   "description=Transsion touch panel driver"
+  ],
+  "logs": [],
+  "firmware": []
+ },
+ {
+  "name": "pca_rfc_ta.ko",
+  "partition": "vendor_boot",
+  "size": 30936,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "prop_ta_class",
+   "tran_auto_test",
+   "adapter_class",
+   "tcpc_class"
+  ],
+  "aliases": [
+   "of:N*T*Crichtek,pca_rfc_ta",
+   "of:N*T*Crichtek,pca_rfc_taC*"
+  ],
+  "n_functions": 15,
+  "functions": [
+   "cleanup_module",
+   "init_module",
+   "pca_get_rfc_switch_status",
+   "pca_rfc_authenticate_ta",
+   "pca_rfc_enable_wdt",
+   "pca_rfc_get_measure_cap",
+   "pca_rfc_get_status",
+   "pca_rfc_get_ta_fw",
+   "pca_rfc_is_cc",
+   "pca_rfc_probe",
+   "pca_rfc_remove",
+   "pca_rfc_send_hardreset",
+   "pca_rfc_set_cap",
+   "pca_rfc_set_wdt",
+   "pca_rfc_tcp_notifier_call"
+  ],
+  "n_data": 19,
+  "data": [
+   "__mod_of__pca_rfc_of_match_device_table",
+   "_note_7",
+   "pca_rfc_desc_defval",
+   "pca_rfc_of_match",
+   "pca_rfc_platdrv",
+   "rfc_adapter_ops",
+   "__this_module",
+   "__UNIQUE_ID_alias268",
+   "__UNIQUE_ID_alias269",
+   "__UNIQUE_ID_author268",
+   "__UNIQUE_ID_depends267",
+   "__UNIQUE_ID_description267"
+  ],
+  "undefined_groups": {
+   "of/dt": [
+    "of_find_property",
+    "of_property_read_string",
+    "of_property_read_variable_u32_array"
+   ],
+   "power_supply": [
+    "power_supply_get_by_name",
+    "power_supply_get_drvdata"
+   ]
+  },
+  "nodes": [],
+  "compat_vendor": [],
+  "logs": [
+   "Get ita_step failed",
+   "Get ita_gap_cv_mode failed",
+   "Get ita_gap_per_vstep failed",
+   "Get vta_step failed"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "pnpmgr.ko",
+  "partition": "vendor",
+  "size": 175152,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "mtk_fpsgo"
+  ],
+  "aliases": [],
+  "n_functions": 111,
+  "functions": [
+   "aa_retarget_show",
+   "aa_retarget_store",
+   "activity_show",
+   "activity_store",
+   "adjust_loading_show",
+   "adjust_loading_store",
+   "bhr_opp_show",
+   "bhr_opp_store",
+   "bhr_show",
+   "bhr_store",
+   "boost_affinity_show",
+   "boost_affinity_store",
+   "boost_enable_show",
+   "boost_enable_store",
+   "boost_mode_show",
+   "boost_mode_store",
+   "cleanup_module",
+   "_copy_from_user"
+  ],
+  "n_data": 89,
+  "data": [
+   "aa_retarget_attr",
+   "activity_attr",
+   "adjust_loading_attr",
+   "ams_attr_group",
+   "ams_g",
+   "ams_kobj",
+   "bhr_attr",
+   "bhr_opp_attr",
+   "boost_affinity_attr",
+   "boost_enable_attr",
+   "boost_mode_attr",
+   "cdev"
+  ],
+  "undefined_groups": {
+   "sysfs": [
+    "device_create",
+    "sysfs_create_group",
+    "sysfs_notify",
+    "sysfs_remove_group"
+   ],
+   "memory": [
+    "kfree",
+    "kmalloc_caches"
+   ]
+  },
+  "nodes": [
+   "device_create",
+   "__class_create",
+   "sysfs_remove_group",
+   "sysfs_create_group",
+   "sysfs_notify"
+  ],
+  "compat_vendor": [],
+  "logs": [
+   "3[pnpmgr]%s: set fpsgo fstb_soft_level failed, ret=%d",
+   "3[pnpmgr]%s: set fpsgo short_rescue_ns failed, ret=%d",
+   "3[pnpmgr]%s: set fpsgo margin_mode_dbnc_a failed, ret=%d",
+   "3[pnpmgr]%s: set fpsgo gbe_enable2 failed, ret=%d",
+   "3[pnpmgr]%s: set fpsgo gbe_enable1 failed, ret=%d",
+   "3[pnpmgr]%s: set fpsgo rescue_percent failed, ret=%d",
+   "3[pnpmgr]%s: set fpsgo fstb_tune_quantile failed, ret=%d",
+   "3[pnpmgr]%s: set fpsgo deqtime_bound failed, ret=%d",
+   "3[pnpmgr]%s: set fpsgo dyn_tgt_time_offset_a failed, ret=%d",
+   "3[pnpmgr]%s: set fpsgo fstb_tune_error_threshold failed, ret=%d"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "prop_ta_class.ko",
+  "partition": "vendor_boot",
+  "size": 40168,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [],
+  "aliases": [],
+  "n_functions": 43,
+  "functions": [
+   "cleanup_module",
+   "devm_prop_ta_classdev_register",
+   "devm_prop_ta_classdev_release",
+   "init_module",
+   "prop_ta_classdev_register",
+   "prop_ta_classdev_resume",
+   "prop_ta_classdev_suspend",
+   "prop_ta_classdev_unregister",
+   "prop_ta_device_authentication",
+   "prop_ta_device_enable_wdt",
+   "prop_ta_device_get_by_name",
+   "prop_ta_device_get_datecode",
+   "prop_ta_device_get_fwcode",
+   "prop_ta_device_get_max_current",
+   "prop_ta_device_get_max_power_duration",
+   "prop_ta_device_get_max_voltage",
+   "prop_ta_device_get_mfinfo",
+   "prop_ta_device_get_min_current"
+  ],
+  "n_data": 102,
+  "data": [
+   "__kstrtab_devm_prop_ta_classdev_register",
+   "__kstrtabns_devm_prop_ta_classdev_register",
+   "__kstrtabns_prop_ta_classdev_register",
+   "__kstrtabns_prop_ta_classdev_unregister",
+   "__kstrtabns_prop_ta_device_authentication",
+   "__kstrtabns_prop_ta_device_enable_wdt",
+   "__kstrtabns_prop_ta_device_get_by_name",
+   "__kstrtabns_prop_ta_device_get_datecode",
+   "__kstrtabns_prop_ta_device_get_fwcode",
+   "__kstrtabns_prop_ta_device_get_max_current",
+   "__kstrtabns_prop_ta_device_get_max_power_duration",
+   "__kstrtabns_prop_ta_device_get_max_voltage"
+  ],
+  "undefined_groups": {
+   "sysfs": [
+    "device_create_with_groups"
+   ]
+  },
+  "nodes": [
+   "__class_create",
+   "device_create_with_groups"
+  ],
+  "compat_vendor": [],
+  "logs": [],
+  "firmware": []
+ },
+ {
+  "name": "rfc_ta.ko",
+  "partition": "vendor_boot",
+  "size": 52024,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "tran_common_class",
+   "charger_class",
+   "prop_ta_class"
+  ],
+  "aliases": [
+   "of:N*T*Crichtek,rfc_ta",
+   "of:N*T*Crichtek,rfc_taC*",
+   "i2c:rfc_ta"
+  ],
+  "n_functions": 42,
+  "functions": [
+   "cleanup_module",
+   "init_module",
+   "rfc_prop_ta_authentication",
+   "rfc_prop_ta_enable_wdt",
+   "rfc_prop_ta_get_datecode",
+   "rfc_prop_ta_get_fwcode",
+   "rfc_prop_ta_get_max_current",
+   "rfc_prop_ta_get_max_power_duration",
+   "rfc_prop_ta_get_max_voltage",
+   "rfc_prop_ta_get_mfinfo",
+   "rfc_prop_ta_get_min_current",
+   "rfc_prop_ta_get_min_voltage",
+   "rfc_prop_ta_get_output_control_support",
+   "rfc_prop_ta_get_output_current",
+   "rfc_prop_ta_get_output_voltage",
+   "rfc_prop_ta_get_output_voltage_current",
+   "rfc_prop_ta_get_power_limit",
+   "rfc_prop_ta_get_status"
+  ],
+  "n_data": 29,
+  "data": [
+   "__mod_i2c__rfc_ta_i2c_id_device_table",
+   "__mod_of__rfc_ta_of_id_device_table",
+   "_note_7",
+   "pinctrl",
+   "pinctrl_i2c_clk_gpio",
+   "pinctrl_i2c_data_gpio",
+   "rfc_crc_tbl",
+   "rfc_prop_ta",
+   "rfc_prop_ta_ops",
+   "rfc_ta_i2c_driver",
+   "rfc_ta_i2c_id",
+   "rfc_ta_i2c_probe.__key"
+  ],
+  "undefined_groups": {
+   "i2c": [
+    "i2c_del_driver",
+    "i2c_register_driver",
+    "i2c_transfer_buffer_flags"
+   ],
+   "power_supply": [
+    "charger_dev_i2c_trans",
+    "power_supply_get_by_name",
+    "power_supply_get_property"
+   ],
+   "probe": [
+    "i2c_register_driver"
+   ]
+  },
+  "nodes": [],
+  "compat_vendor": [],
+  "logs": [
+   "get output control support failed:%d"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "sd_tray.ko",
+  "partition": "vendor_boot",
+  "size": 13688,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [],
+  "aliases": [],
+  "n_functions": 5,
+  "functions": [
+   "cleanup_module",
+   "init_module",
+   "sd_tray_proc_open",
+   "sd_tray_proc_show",
+   "tran_get_sd_tray_insert_status"
+  ],
+  "n_data": 14,
+  "data": [
+   "__kstrtabns_tran_get_sd_tray_insert_status",
+   "__kstrtab_tran_get_sd_tray_insert_status",
+   "__ksymtab_tran_get_sd_tray_insert_status",
+   "_note_7",
+   "sd_tray_proc_fops",
+   "__this_module",
+   "tran_sd_tray_insert_status",
+   "__UNIQUE_ID_depends267",
+   "__UNIQUE_ID_description265",
+   "__UNIQUE_ID_intree266",
+   "__UNIQUE_ID_license266",
+   "__UNIQUE_ID_name265"
+  ],
+  "undefined_groups": {
+   "proc": [
+    "proc_create"
+   ]
+  },
+  "nodes": [
+   "proc_create"
+  ],
+  "compat_vendor": [],
+  "logs": [],
+  "firmware": []
+ },
+ {
+  "name": "shrink_slabd.ko",
+  "partition": "vendor",
+  "size": 22104,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "transsion_tranlog"
+  ],
+  "aliases": [],
+  "n_functions": 7,
+  "functions": [
+   "cleanup_module",
+   "init_module",
+   "kshrink_slabd_func",
+   "kswapd_optimizate_slab_status_change",
+   "set_async_slabd_cpus",
+   "should_shrink_async",
+   "wakeup_shrink_slabd"
+  ],
+  "n_data": 16,
+  "data": [
+   "asp",
+   "async_reclaim_state",
+   "async_shrink_slabd_init.__key",
+   "async_shrink_slabd_setup",
+   "kshrink_slabd_pid",
+   "kswapd_optimizate_slab_notifier_block",
+   "_note_7",
+   "set_async_slabd_cpus.set_slabd_cpus_success",
+   "shrink_slabd_tsk",
+   "shrink_slabd_wait",
+   "__this_module",
+   "__UNIQUE_ID_depends266"
+  ],
+  "undefined_groups": {},
+  "nodes": [],
+  "compat_vendor": [],
+  "logs": [
+   "3register_trace_android_vh_shrink_slab_bypass failed! ret=%d",
+   "3Failed to start shrink_slabd on node 0",
+   "3%s get cloud id error! %s, default enable async shrink_slab kernel thread",
+   "3%s get %s value failed, default enable async shrink_slab kernel thread"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "snd-soc-fs1599.ko",
+  "partition": "vendor",
+  "size": 135008,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [],
+  "aliases": [
+   "foursemi:fs15xx",
+   "of:N*T*Cfoursemi,fs15xx",
+   "of:N*T*Cfoursemi,fs15xxC*",
+   "i2c:fs15xx"
+  ],
+  "n_functions": 129,
+  "functions": [
+   "cleanup_module",
+   "_copy_from_user",
+   "_copy_to_user",
+   "exfsm_i2c_probe",
+   "exfsm_i2c_remove",
+   "fs15xx_ops",
+   "fs15xx_reg_init",
+   "fs15xx_set_mute",
+   "fs15xx_shut_down",
+   "fs15xx_start_up",
+   "fsm_access_key",
+   "fsm_add_card_controls",
+   "fsm_add_codec_controls",
+   "fsm_alloc_mem",
+   "fsm_amp_select_get",
+   "fsm_amp_select_put",
+   "fsm_amp_switch_get",
+   "fsm_amp_switch_put"
+  ],
+  "n_data": 63,
+  "data": [
+   ".compoundliteral",
+   ".compoundliteral.47",
+   ".compoundliteral.49",
+   ".compoundliteral.51",
+   ".compoundliteral.53",
+   "fsm_amp_select",
+   "fsm_amp_switch",
+   "fsm_dev_list",
+   "fsm_i2c_driver",
+   "fsm_i2c_id",
+   "fsm_i2c_probe.__key",
+   "fsm_match_tbl"
+  ],
+  "undefined_groups": {
+   "i2c": [
+    "i2c_del_driver",
+    "i2c_register_driver",
+    "i2c_transfer",
+    "i2c_transfer_buffer_flags"
+   ],
+   "gpio": [
+    "devm_gpio_free",
+    "devm_gpio_request_one",
+    "gpiod_set_raw_value",
+    "gpiod_to_irq"
+   ],
+   "irq": [
+    "devm_request_threaded_irq",
+    "disable_irq",
+    "enable_irq",
+    "gpiod_to_irq"
+   ],
+   "of/dt": [
+    "of_get_named_gpio_flags",
+    "of_property_read_variable_u32_array"
+   ],
+   "power_supply": [
+    "power_supply_get_by_name"
+   ],
+   "work/timer": [
+    "queue_delayed_work_on"
+   ],
+   "memory": [
+    "kfree"
+   ],
+   "misc": [
+    "misc_register"
+   ],
+   "probe": [
+    "i2c_register_driver"
+   ]
+  },
+  "nodes": [],
+  "compat_vendor": [
+   "fs1599.fsm"
+  ],
+  "logs": [
+   "3%s: %02X: update reg:%02X failed:%d",
+   "failed to request IRQ %d: %d",
+   "3%s: %02X: reading %zu bytes failed:%d",
+   "3%s: try init failed: %d",
+   "3%s: set bf:%04X failed",
+   "3%s: %02X: get MT[%d] info failed",
+   "3%s: read %02x transfer error: %d",
+   "3%s: %02X: writing %zu bytes failed:%d",
+   "failed to parse DTS node",
+   "3%s: request %s failed: %d"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "tkv.ko",
+  "partition": "vendor_boot",
+  "size": 22064,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [],
+  "aliases": [],
+  "n_functions": 8,
+  "functions": [
+   "cleanup_module",
+   "_copy_from_user",
+   "get_tkv_base",
+   "init_module",
+   "tkv_get_cmd",
+   "tkv_proc_open",
+   "tkv_proc_show",
+   "tkv_proc_write"
+  ],
+  "n_data": 14,
+  "data": [
+   "g_tkv",
+   "g_tkv_base",
+   "_note_7",
+   "__this_module",
+   "tkv_base",
+   "__tkv_cmdline",
+   "tkv_proc_fops",
+   "tkv_value",
+   "__UNIQUE_ID_depends267",
+   "__UNIQUE_ID_intree266",
+   "__UNIQUE_ID_license294",
+   "__UNIQUE_ID_name265"
+  ],
+  "undefined_groups": {
+   "of/dt": [
+    "of_find_node_opts_by_path",
+    "of_get_property"
+   ],
+   "proc": [
+    "proc_create"
+   ]
+  },
+  "nodes": [
+   "create /proc/tkv",
+   "proc_create"
+  ],
+  "compat_vendor": [],
+  "logs": [
+   "%s: failed to get /chosen",
+   "%s: failed to get bootargs"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "tkv_recovery.ko",
+  "partition": "vendor_boot",
+  "size": 22256,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [],
+  "aliases": [],
+  "n_functions": 8,
+  "functions": [
+   "cleanup_module",
+   "_copy_from_user",
+   "get_tkv_recovery_base",
+   "init_module",
+   "tkv_recovery_get_cmd",
+   "tkv_recovery_proc_open",
+   "tkv_recovery_proc_show",
+   "tkv_recovery_proc_write"
+  ],
+  "n_data": 14,
+  "data": [
+   "g_tkv_recovery",
+   "g_tkv_recovery_base",
+   "_note_7",
+   "__this_module",
+   "__tkv_cmdline",
+   "tkv_recovery_base",
+   "tkv_recovery_proc_fops",
+   "tkv_recovery_value",
+   "__UNIQUE_ID_depends267",
+   "__UNIQUE_ID_intree266",
+   "__UNIQUE_ID_license294",
+   "__UNIQUE_ID_name265"
+  ],
+  "undefined_groups": {
+   "of/dt": [
+    "of_find_node_opts_by_path",
+    "of_get_property"
+   ],
+   "proc": [
+    "proc_create"
+   ]
+  },
+  "nodes": [
+   "create /proc/tkv_recovery",
+   "proc_create"
+  ],
+  "compat_vendor": [],
+  "logs": [
+   "%s: failed to get /chosen",
+   "%s: failed to get bootargs"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "tnek.ko",
+  "partition": "vendor_boot",
+  "size": 32864,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [],
+  "aliases": [],
+  "n_functions": 18,
+  "functions": [
+   "cleanup_module",
+   "_copy_from_user",
+   "_copy_to_user",
+   "init_module",
+   "tnek_api_exit",
+   "tnek_api_init",
+   "tnek_caller_api",
+   "tnek_create_node",
+   "tnek_free_node",
+   "tnek_get_node_from_list",
+   "tnek_get_tne_queue_len",
+   "tnek_ioctl",
+   "tnek_open",
+   "tnek_poll",
+   "tnek_read",
+   "tnek_release",
+   "tnek_wake_up_poll_and_read",
+   "tnek_write"
+  ],
+  "n_data": 36,
+  "data": [
+   "__kstrtabns_tnek_api_exit",
+   "__kstrtabns_tnek_api_init",
+   "__kstrtabns_tnek_caller_api",
+   "__kstrtabns_tnek_free_node",
+   "__kstrtabns_tnek_get_node_from_list",
+   "__kstrtabns_tnek_get_tne_queue_len",
+   "__kstrtab_tnek_api_exit",
+   "__kstrtab_tnek_api_init",
+   "__kstrtab_tnek_caller_api",
+   "__kstrtab_tnek_free_node",
+   "__kstrtab_tnek_get_node_from_list",
+   "__kstrtab_tnek_get_tne_queue_len"
+  ],
+  "undefined_groups": {
+   "irq": [
+    "_raw_spin_lock_irqsave",
+    "_raw_spin_unlock_irqrestore"
+   ],
+   "memory": [
+    "kfree",
+    "kmalloc_caches"
+   ],
+   "misc": [
+    "misc_register"
+   ]
+  },
+  "nodes": [],
+  "compat_vendor": [
+   "author=Transsion. SPD_TI",
+   "description=Transsion TNE Kernel Driver"
+  ],
+  "logs": [
+   "tnek: misc_register failed!"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "tran_auto_test.ko",
+  "partition": "vendor_boot",
+  "size": 55736,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "tcpc_class",
+   "charger_class",
+   "adapter_class",
+   "mtk_charger_algorithm_class",
+   "mtk_charger_framework",
+   "thermal_interface",
+   "tran_common_class"
+  ],
+  "aliases": [],
+  "n_functions": 19,
+  "functions": [
+   "cleanup_module",
+   "info_get",
+   "info_set",
+   "init_module",
+   "pd_tcp_notifier_call",
+   "tran_auto_test_set_property",
+   "tran_get_chg_type",
+   "tran_prop_is_writeable",
+   "tran_psy_get_property",
+   "tran_psy_set_property",
+   "tran_sysfs_show",
+   "tran_sysfs_store",
+   "tran_test_check_psy",
+   "tran_test_probe",
+   "tran_test_remove",
+   "tran_test_resume",
+   "tran_test_suspend",
+   "__typeid__ZTSFiP14tran_auto_testP26tran_test_sysfs_field_infoiE_global_addr"
+  ],
+  "n_data": 40,
+  "data": [
+   "__kstrtabns_tran_auto_test_set_property",
+   "__kstrtabns_tran_fix_chg_type",
+   "__kstrtabns_tran_quick_chg_back",
+   "__kstrtabns_tran_stop_charging",
+   "__kstrtab_tran_auto_test_set_property",
+   "__kstrtab_tran_fix_chg_type",
+   "__kstrtab_tran_quick_chg_back",
+   "__kstrtab_tran_stop_charging",
+   "__ksymtab_tran_auto_test_set_property",
+   "__ksymtab_tran_fix_chg_type",
+   "__ksymtab_tran_quick_chg_back",
+   "__ksymtab_tran_stop_charging"
+  ],
+  "undefined_groups": {
+   "of/dt": [
+    "of_find_node_by_name",
+    "of_find_property"
+   ],
+   "sysfs": [
+    "sysfs_create_group"
+   ],
+   "power_supply": [
+    "charger_dev_get_adc",
+    "charger_dev_get_constant_voltage",
+    "charger_dev_get_input_current",
+    "charger_dev_get_mivr",
+    "charger_dev_notify",
+    "power_supply_get_by_name",
+    "power_supply_get_drvdata",
+    "power_supply_get_property"
+   ],
+   "thermal": [
+    "thermal_get_4g_md_pa_ntc_temp",
+    "thermal_get_5g_md_pa_ntc_temp",
+    "thermal_get_ap_ntc_temp"
+   ]
+  },
+  "nodes": [
+   "sysfs_create_group",
+   "tran_sysfs_show",
+   "tran_sysfs_show.cfi_jt",
+   "tran_sysfs_store.cfi_jt",
+   "tran_test_sysfs_attrs",
+   "__typeid__ZTSFiP14tran_auto_testP26tran_test_sysfs_field_infoiE_global_addr",
+   "__typeid__ZTSFiP14tran_auto_testP26tran_test_sysfs_field_infoPiE_global_addr",
+   "tran_test_sysfs_attr_group",
+   "tran_sysfs_field_tbl",
+   "tran_sysfs_store"
+  ],
+  "compat_vendor": [
+   "tran-auto-test",
+   "tran,auto_test",
+   "author=MediaTek"
+  ],
+  "logs": [
+   "3%s: Failed to register tat psy",
+   "3%s: get batt_psy failed",
+   "3get chg type failed, ret = %d",
+   "3%s: get master_charger_psy failed",
+   "3get vbus failed, ret = %d",
+   "3Failed to register battery psy",
+   "3get chg_dev ilim failed, ret = %d",
+   "3%s bp:%d idx error",
+   "3pe50 get vbat failed, ret = %d",
+   "3get bat temp failed, ret = %d"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "tran_battery_aging.ko",
+  "partition": "vendor_boot",
+  "size": 46152,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "tran_chg"
+  ],
+  "aliases": [
+   "of:N*T*Ctran,chg_aging",
+   "of:N*T*Ctran,chg_agingC*"
+  ],
+  "n_functions": 11,
+  "functions": [
+   "AGING_FG_show",
+   "battery_fg_aging",
+   "cleanup_module",
+   "ESTIMATE_RATE_show",
+   "init_module",
+   "PLUG_TIMES_show",
+   "show_aging_calculate",
+   "show_aging_reset",
+   "store_aging_calculate",
+   "store_aging_reset",
+   "tran_aging_probe"
+  ],
+  "n_data": 40,
+  "data": [
+   "add_soc",
+   "aging_bat_id",
+   "battery_aging_list",
+   "battery_aging_module",
+   "dev_attr_AGING_CALCULATE",
+   "dev_attr_AGING_FG",
+   "dev_attr_AGING_RESET",
+   "dev_attr_ESTIMATE_RATE",
+   "dev_attr_PLUG_TIMES",
+   "fg_large",
+   "g_tran_addtion_time",
+   "g_tran_aging_rate"
+  ],
+  "undefined_groups": {
+   "of/dt": [
+    "of_property_read_variable_u32_array"
+   ],
+   "sysfs": [
+    "device_create_file"
+   ]
+  },
+  "nodes": [
+   "device_create_file"
+  ],
+  "compat_vendor": [
+   "tran,chg_aging"
+  ],
+  "logs": [
+   "5phone_master [tran_aging_driver_init] done",
+   "5phone_master  failed to driver register",
+   "5Get tran_aging_parse_dt default failed",
+   "5Get battery_aging_module failed"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "tran_chg.ko",
+  "partition": "vendor_boot",
+  "size": 83704,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "mtk_charger_algorithm_class",
+   "charger_class",
+   "tran_common_class",
+   "thermal_interface"
+  ],
+  "aliases": [
+   "of:N*T*Ctran,chg_fun",
+   "of:N*T*Ctran,chg_funC*"
+  ],
+  "n_functions": 35,
+  "functions": [
+   "aging_mode_setup",
+   "change_current_by_pcb_temp",
+   "change_current_by_temp",
+   "charger_current",
+   "cleanup_module",
+   "_copy_from_user",
+   "get_temp_status",
+   "init_module",
+   "limit_current_write",
+   "saletoll_get_addtion_time",
+   "saletool_fg_accumulative",
+   "set_charger_current",
+   "set_jeita_charging_current",
+   "set_jeita_charging_topoff_voltage",
+   "show_battery_qmax",
+   "show_CHG_CAPACITY_TEST",
+   "show_fg_coulomb",
+   "show_tran_bat_temp"
+  ],
+  "n_data": 82,
+  "data": [
+   "boot_mode",
+   "chg",
+   "dev_attr_BATTERY_QMAX",
+   "dev_attr_CHG_CAPACITY_TEST",
+   "dev_attr_fg_coulomb",
+   "dev_attr_pcb_thermal_debug",
+   "dev_attr_tran_bat_temp",
+   "dev_attr_tran_call_state",
+   "dev_attr_tran_cam",
+   "dev_attr_tran_set_current",
+   "g_18w_conn",
+   "g_charging_call_state"
+  ],
+  "undefined_groups": {
+   "of/dt": [
+    "of_find_node_opts_by_path",
+    "of_find_property",
+    "of_get_property",
+    "of_parse_phandle",
+    "of_property_read_variable_u32_array"
+   ],
+   "sysfs": [
+    "device_create_file"
+   ],
+   "proc": [
+    "proc_create",
+    "proc_mkdir",
+    "proc_remove"
+   ],
+   "power_supply": [
+    "charger_dev_enable",
+    "charger_dev_enable_hz",
+    "power_supply_get_by_name",
+    "power_supply_get_drvdata",
+    "power_supply_get_property"
+   ],
+   "thermal": [
+    "thermal_get_ap_ntc_temp"
+   ],
+   "memory": [
+    "kfree"
+   ]
+  },
+  "nodes": [
+   "1Error: Could not initialize /proc/tran_proc_limit_current_file",
+   "device_create_file",
+   "proc_create"
+  ],
+  "compat_vendor": [
+   "tran,chg_fun"
+  ],
+  "logs": [
+   "5Get jeita_t2_to_t3_input_cur failed",
+   "5%s failed to driver register",
+   "5Get wireless_pcb_temp_step_two failed",
+   "5Get jeita_below_t0_topoff_voltage failed",
+   "5Get jeita_t2_to_t3_topoff_voltage failed",
+   "5Get jeita_t2_to_t3_chg_cur failed",
+   "5Get wireless_pcb_temp_step_one failed",
+   "3%s: failed to get boot mode phandle",
+   "1Error: Could not initialize /proc/tran_proc_limit_current_file",
+   "3%s gp:%d idx error"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "tran_fp.ko",
+  "partition": "vendor_boot",
+  "size": 296848,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "spi-mt65xx",
+   "mcDrvModule",
+   "mtk_disp_notify"
+  ],
+  "aliases": [
+   "of:N*T*Ctran_fp",
+   "of:N*T*Ctran_fpC*",
+   "of:N*T*Ctran_fp",
+   "of:N*T*Ctran_fpC*"
+  ],
+  "n_functions": 156,
+  "functions": [
+   "cdf_fb_notifier_callback",
+   "cdf_fp_irq_init",
+   "cdfinger_customize_input_init",
+   "cdfinger_interrupt_handler",
+   "cdfinger_mode_init",
+   "cdfinger_release_wakelock",
+   "cdfinger_report_key_legacy",
+   "cdfinger_thread_func",
+   "cdfinger_wake_lock",
+   "cdf_key_nav_adjust_type_value",
+   "cdf_proc_deinit",
+   "cdf_proc_init",
+   "cdf_spi_transfer",
+   "cf_fb_notifier_callback",
+   "cf_fp_irq_deinit",
+   "cf_fp_irq_init",
+   "cf_proc_deinit",
+   "cf_proc_init"
+  ],
+  "n_data": 96,
+  "data": [
+   "android_version",
+   "bufsiz",
+   "cf_fb_notifier_callback.screen_status",
+   "close_clk_count",
+   "dev_attr_chip_info",
+   "dev_attr_clk_enable",
+   "dev_attr_debug",
+   "dev_attr_do_wakeup",
+   "dev_attr_fpid_get",
+   "dev_attr_hw_reset",
+   "dev_attr_irq",
+   "dev_attr_set_fun"
+  ],
+  "undefined_groups": {
+   "spi": [
+    "spi_sync"
+   ],
+   "gpio": [
+    "devm_gpio_free",
+    "devm_gpio_request",
+    "gpiod_direction_input",
+    "gpiod_direction_output_raw",
+    "gpiod_get_raw_value",
+    "gpiod_get_raw_value_cansleep",
+    "gpiod_set_debounce"
+   ],
+   "irq": [
+    "devm_free_irq",
+    "devm_request_threaded_irq",
+    "disable_irq_nosync",
+    "enable_irq",
+    "free_irq",
+    "irq_of_parse_and_map",
+    "irq_set_irq_wake",
+    "_raw_spin_lock_irq",
+    "_raw_spin_lock_irqsave",
+    "_raw_spin_unlock_irq"
+   ],
+   "input": [
+    "input_allocate_device",
+    "input_event",
+    "input_free_device",
+    "input_register_device",
+    "input_set_capability",
+    "input_unregister_device"
+   ],
+   "of/dt": [
+    "of_find_compatible_node",
+    "of_find_node_opts_by_path",
+    "of_find_property",
+    "of_get_named_gpio_flags",
+    "of_get_next_child",
+    "of_property_read_string",
+    "of_property_read_variable_u32_array"
+   ],
+   "sysfs": [
+    "sysfs_create_group",
+    "sysfs_notify",
+    "sysfs_remove_group"
+   ],
+   "proc": [
+    "proc_create",
+    "proc_remove"
+   ],
+   "regulator": [
+    "regulator_count_voltages",
+    "regulator_disable",
+    "regulator_enable",
+    "regulator_get",
+    "regulator_get_voltage",
+    "regulator_put",
+    "regulator_set_voltage"
+   ],
+   "work/timer": [
+    "mod_timer",
+    "queue_work_on"
+   ],
+   "memory": [
+    "kfree",
+    "kfree_skb",
+    "kmalloc_caches"
+   ],
+   "misc": [
+    "misc_register"
+   ]
+  },
+  "nodes": [
+   "silfp_proc_create_node",
+   "3[Tran_FP][Error][%s][%d]%s, Failed to create /sys/kernel/tran_fp/vendor_name node",
+   "3[Tran_FP][Error][%s][%d]Create entry %s under /proc/ error!",
+   "3[Tran_FP][Error][%s][%d]%s, Failed to create /sys/kernel/tran_fp dir",
+   "3[Tran_FP][Error][%s][%d] sysfs_create_group failed",
+   "3[Tran_FP][Error][%s][%d] silfp_proc_create_node failed! retval = %d",
+   "sysfs_notify",
+   "proc_create",
+   "sysfs_remove_group",
+   "sysfs_create_group",
+   "sf_sysfs_entries",
+   "gf_sysfs_entries"
+  ],
+  "compat_vendor": [
+   "FOCALTECH",
+   "6[Tran_FP][Info][%s][%d]this is G6 type optical finger chip without mcu or capacitance finger chip of Goodix",
+   "6[Tran_FP][Info][%s][%d]this is side type capacitance finger chip of Goodix",
+   "3[Tran_FP][Error][%s][%d][tran]cannot set spi default state, ret = %d",
+   "3[Tran_FP][Error][%s][%d]tran doesn't support this command(%#08x), _IOC_TYPE(cmd) = %c, _IOC_NR(cmd) = %#08x",
+   "6[Tran_FP][Info][%s][%d]chipone get irq",
+   "6[Tran_FP][Info][%s][%d]ic name is EGIS",
+   "6[Tran_FP][Info][%s][%d]this is GF3636 side type capacitance finger chip of Goodix",
+   "6[Tran_FP][Info][%s][%d]this is GF3976 side type capacitance finger chip of Goodix",
+   "6[Tran_FP][Info][%s][%d] chipone cancle",
+   "6[Tran_FP][Info][%s][%d]this is side type capacitance finger chip of focaltech",
+   "egis"
+  ],
+  "logs": [
+   "6[Tran_FP][Info][%s][%d] entered!",
+   "3[Tran_FP][Error][%s][%d]resource_init failed! status = %d",
+   "3[Tran_FP][Error][%s][%d] tran_fp_input_init failed",
+   "6[Tran_FP][Debug][%s][%d] Linux Version %s",
+   "6[Tran_FP][Info][%s][%d] unregister lcm callback",
+   "3[Tran_FP][Error][%s][%d]Failed to copy data to user",
+   "6[Tran_FP][Info][%s][%d] silead chip init success",
+   "6[Tran_FP][Info][%s][%d] delay = %d after confluence of user space",
+   "6[Tran_FP][Info][%s][%d] silead proc node",
+   "6[Tran_FP][Info][%s][%d] ======FF_IOC_RESET_DEVICE======"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "tran_fre.ko",
+  "partition": "vendor",
+  "size": 208824,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "mtk_fpsgo"
+  ],
+  "aliases": [],
+  "n_functions": 102,
+  "functions": [
+   "cleanup_module",
+   "__cmp_heavy_thr",
+   "__cmp_pattern_idx",
+   "__cmp_thr_idx",
+   "fre_chk_magic_size",
+   "fre_db_appcb_is_used",
+   "fre_db_exit",
+   "fre_db_gcb_init",
+   "fre_db_gcb_is_used",
+   "fre_db_get_appcb",
+   "fre_db_get_appcb_status",
+   "fre_db_get_appcb_struct",
+   "fre_db_get_db_cmd",
+   "fre_db_get_db_status",
+   "fre_db_get_frame_heavy_thread",
+   "fre_db_get_gcb",
+   "fre_db_get_gcb_status",
+   "fre_db_get_gcb_struct"
+  ],
+  "n_data": 36,
+  "data": [
+   "fre_db_gcb_init.__key",
+   "fre_db_mlearn_kthread_create.__key",
+   "fre_db_reclaim_kthread_create.__key",
+   "fre_runtime_predict_kthread_create.__key",
+   "fre_thm_kthread_create.__key",
+   "g_fre_app_cb",
+   "g_fre_gcb",
+   "g_fre_ml_stat_rate_mask",
+   "g_fre_ml_tout_percent",
+   "g_fre_mode_1_max_threshold",
+   "g_fre_mode_1_total_threshold",
+   "g_fre_mode_2_max_threshold"
+  ],
+  "undefined_groups": {
+   "irq": [
+    "fre_irq_work_create",
+    "fre_irq_work_queue",
+    "_raw_spin_lock_irqsave",
+    "_raw_spin_unlock_irqrestore"
+   ],
+   "memory": [
+    "kfree",
+    "kmalloc_caches",
+    "vmalloc"
+   ]
+  },
+  "nodes": [],
+  "compat_vendor": [
+   "author=Transsion Inc.",
+   "description=Transsion FRE"
+  ],
+  "logs": [
+   "3FRE:fre_db_update_frame_all: update pattern failed! app_id=%d ret=%d",
+   "3FRE:fre_db_appcb_init: fre_db_mlearn_kthread_create failed!!!",
+   "3FRE:fre_db_unregister_pattern_idx: failed! idr_id=0x%x app_idx=%d",
+   "app_cb:error idx",
+   "3FRE:fre_thm_register_app_idx:tgid=%d, init thm_node failed, as status err=%x",
+   "3FRE:fre_db_register_stat_idx: failed! idr_id=0x%x app_idx=%d, size=%lu",
+   "4FRE:fre_db_get_pattern_next_id:id check failed! app_idx=%d, idr_id=0x%x",
+   "3FRE:fre_db_register_pattern_idx: failed idr_id=0x%x app_idx=%d, pid=%d status=0x%x",
+   "3FRE:fre_db_update_frame_stat_cnt: register_stat_idx failed! app_idx=%d idr_id=0x%x, size=%lu",
+   "3FRE:fre_db_update_frame_pattern_cnt:register failed!app_idx=%d, idr_id=0x%x"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "tran_otg.ko",
+  "partition": "vendor_boot",
+  "size": 54504,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "charger_class",
+   "adapter_class"
+  ],
+  "aliases": [
+   "of:N*T*Ctran,otg_fun",
+   "of:N*T*Ctran,otg_funC*"
+  ],
+  "n_functions": 26,
+  "functions": [
+   "cleanup_module",
+   "_copy_from_user",
+   "emark_line_check",
+   "get_psy_dwork",
+   "init_module",
+   "otg_ftm_init",
+   "otg_ftm_ioctl",
+   "otg_ftm_open",
+   "otg_ftm_release",
+   "otg_timer_callback",
+   "otg_work_func",
+   "pd_dfp_oc_recovery_func",
+   "show_OTG_CTL",
+   "show_otg_debug",
+   "store_OTG_CTL",
+   "store_otg_debug",
+   "tran_get_otg_enable",
+   "tran_get_otg_hight_temp_flag"
+  ],
+  "n_data": 55,
+  "data": [
+   "charger_ftm_fops",
+   "dev_attr_OTG_CTL",
+   "dev_attr_otg_debug",
+   "get_psy_dwork.retry_cnt",
+   "g_tran_otg_info",
+   "g_tran_otg_plugin",
+   "__kstrtab_emark_line_check",
+   "__kstrtabns_emark_line_check",
+   "__kstrtabns_tran_get_otg_enable",
+   "__kstrtabns_tran_get_otg_hight_temp_flag",
+   "__kstrtabns_tran_get_otg_plug_in",
+   "__kstrtabns_tran_otg_enable_vbus"
+  ],
+  "undefined_groups": {
+   "of/dt": [
+    "of_find_compatible_node",
+    "of_find_device_by_node",
+    "of_find_node_opts_by_path",
+    "of_find_property",
+    "of_get_property",
+    "of_property_read_variable_u32_array"
+   ],
+   "sysfs": [
+    "device_create_file"
+   ],
+   "power_supply": [
+    "charger_dev_enable_otg",
+    "charger_dev_kick_wdt",
+    "charger_dev_set_boost_current_limit",
+    "charger_dev_set_boost_voltage",
+    "charger_dev_set_pfm_mode",
+    "power_supply_get_by_name",
+    "power_supply_get_drvdata",
+    "power_supply_get_property"
+   ],
+   "work/timer": [
+    "queue_delayed_work_on",
+    "queue_work_on"
+   ],
+   "misc": [
+    "misc_register"
+   ]
+  },
+  "nodes": [
+   "device_create_file"
+  ],
+  "compat_vendor": [
+   "tran,chg_fun",
+   "tran otg create OTG file failed",
+   "%s: tran pd hardrset ret=%d",
+   "tran otg get tan chg failed",
+   "tran,otg_fun",
+   "description=tran otg driver"
+  ],
+  "logs": [
+   "get vbus error",
+   "get primary_chg dev failed",
+   "ERROR:otg mode vbus short = %d",
+   "get charger type psy failed",
+   "6iio_read failed %d",
+   "3chg_comn failed to get atag,boot",
+   "get iio AUX_CHG failed",
+   "tran otg create OTG file failed",
+   "get bat psy failed",
+   "3chg_comn failed to get boot chosen"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "tran_perf_util.ko",
+  "partition": "vendor_boot",
+  "size": 24584,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [],
+  "aliases": [],
+  "n_functions": 5,
+  "functions": [
+   "check_top_malloc",
+   "cleanup_module",
+   "get_all_cpustat",
+   "init_module",
+   "tran_perf_monitor_work_func"
+  ],
+  "n_data": 14,
+  "data": [
+   "get_single_cpustat.cpustat_bak",
+   "_note_7",
+   "__param_kmonitor_delay",
+   "__param_str_kmonitor_delay",
+   "__this_module",
+   "tran_perf_monitor_wq",
+   "tran_util_delay_time_ms",
+   "__UNIQUE_ID_depends267",
+   "__UNIQUE_ID_intree266",
+   "__UNIQUE_ID_kmonitor_delaytype299",
+   "__UNIQUE_ID_license305",
+   "__UNIQUE_ID_name265"
+  ],
+  "undefined_groups": {
+   "work/timer": [
+    "queue_delayed_work_on"
+   ],
+   "memory": [
+    "vmalloc"
+   ]
+  },
+  "nodes": [],
+  "compat_vendor": [
+   "6[K][Perf] TRAN Perf Statistic start (%02d-%02d %02d:%02d:%02d)",
+   "6[K][Perf] TRAN Perf Statistic done"
+  ],
+  "logs": [],
+  "firmware": []
+ },
+ {
+  "name": "tran_rhi.ko",
+  "partition": "vendor_boot",
+  "size": 43912,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [],
+  "aliases": [],
+  "n_functions": 11,
+  "functions": [
+   "cleanup_module",
+   "_copy_from_user",
+   "get_rom_avg_erase_tlc",
+   "get_rom_life_time",
+   "get_total_gc_count",
+   "healthinfo_show",
+   "healthinfo_show_open",
+   "healthinfo_update_byuserspace_write",
+   "healthinfo_upload",
+   "init_module",
+   "proc_healthinfo_upload_open"
+  ],
+  "n_data": 22,
+  "data": [
+   "health_info",
+   "health_info_entry",
+   "healthinfo_update_byuserspace",
+   "__kstrtab_get_rom_avg_erase_tlc",
+   "__kstrtab_get_rom_life_time",
+   "__kstrtab_get_total_gc_count",
+   "__kstrtabns_get_rom_avg_erase_tlc",
+   "__kstrtabns_get_rom_life_time",
+   "__kstrtabns_get_total_gc_count",
+   "__ksymtab_get_rom_avg_erase_tlc",
+   "__ksymtab_get_rom_life_time",
+   "__ksymtab_get_total_gc_count"
+  ],
+  "undefined_groups": {
+   "proc": [
+    "proc_create",
+    "proc_mkdir",
+    "proc_remove"
+   ],
+   "memory": [
+    "kfree"
+   ]
+  },
+  "nodes": [
+   "3[tran_rhi]Error: Could not initialize /proc/%s",
+   "proc_create"
+  ],
+  "compat_vendor": [],
+  "logs": [
+   "3[tran_rhi]:userspace write:%s",
+   "ecc_error=%d",
+   "uecc_error=",
+   "ecc_error=",
+   "3[tran_rhi]:delete",
+   "3[tran_rhi]:create",
+   "uecc_error=%d",
+   "3[tran_rhi]:show_from_userspace(get %d times from userspace)",
+   "3[tran_rhi]Error: Could not initialize /proc/%s"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "tran_water_detect.ko",
+  "partition": "vendor_boot",
+  "size": 41296,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "charger_class",
+   "tran_common_class",
+   "transsion_tranlog",
+   "bootprof",
+   "mtk_chg_type_det"
+  ],
+  "aliases": [
+   "of:N*T*Ctranssion,_water_detect",
+   "of:N*T*Ctranssion,_water_detectC*"
+  ],
+  "n_functions": 17,
+  "functions": [
+   "cleanup_module",
+   "init_module",
+   "tran_water_plug_out_reset",
+   "tran_water_send_uevent_env",
+   "water_detect_get_property",
+   "water_detect_monitor",
+   "water_detect_probe",
+   "water_detect_remove",
+   "water_detect_set_property",
+   "water_detect_shutdown",
+   "wd_hrtimer_func",
+   "wd_notifier_call",
+   "wd_resume",
+   "wd_send_data",
+   "wd_suspend",
+   "wd_tid_state_change",
+   "wd_update_status"
+  ],
+  "n_data": 29,
+  "data": [
+   "g_fake_flooding_water",
+   "g_tid_state",
+   "__mod_of__water_detect_of_match_device_table",
+   "_note_7",
+   "__param_g_fake_flooding_water",
+   "__param_str_g_fake_flooding_water",
+   "__this_module",
+   "__UNIQUE_ID_alias268",
+   "__UNIQUE_ID_alias269",
+   "__UNIQUE_ID_author585",
+   "__UNIQUE_ID_depends267",
+   "__UNIQUE_ID_description584"
+  ],
+  "undefined_groups": {
+   "gpio": [
+    "gpiod_direction_output_raw",
+    "gpiod_get_raw_value",
+    "gpiod_set_raw_value"
+   ],
+   "of/dt": [
+    "of_get_named_gpio_flags",
+    "of_get_property",
+    "of_parse_phandle",
+    "of_property_read_variable_u32_array"
+   ],
+   "power_supply": [
+    "charger_dev_is_water_detected"
+   ]
+  },
+  "nodes": [],
+  "compat_vendor": [
+   "transsion, water_detect",
+   "description=Transsion WATER DETECTION FUNCTION"
+  ],
+  "logs": [
+   "3[WATER_DETECT] %s: failed to get atag,boot",
+   "3[WATER_DETECT] %s: parse gpio_y failed, gpio_y:%d",
+   "6[WATER_DETECT] %s: register water detect device failed",
+   "3[WATER_DETECT] %s: water detect parse dts failed, ret = %d",
+   "3[WATER_DETECT] %s: failed to get boot mode phandle",
+   "3[WATER_DETECT] %s: parse scheme failed,use default 0, ret:%d",
+   "3[WATER_DETECT] %s: gpio_y request failed, ret:%d",
+   "3[WATER_DETECT] %s: parse gpio_z failed, gpio_z:%d",
+   "3[WATER_DETECT] %s: gpio_x request failed, ret:%d",
+   "3[WATER_DETECT] %s: *** Error : can't find primary switch charger ***"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "trancam_driver_elapsedtime.ko",
+  "partition": "vendor",
+  "size": 13616,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [],
+  "aliases": [],
+  "n_functions": 4,
+  "functions": [
+   "cleanup_module",
+   "init_module",
+   "trancam_drv_elapsedtime",
+   "trancam_drv_elapsedtime_init"
+  ],
+  "n_data": 18,
+  "data": [
+   "__kstrtabns_perf_elapsedtime_fp",
+   "__kstrtabns_perf_elapsedtime_init_fp",
+   "__kstrtab_perf_elapsedtime_fp",
+   "__kstrtab_perf_elapsedtime_init_fp",
+   "__ksymtab_perf_elapsedtime_fp",
+   "__ksymtab_perf_elapsedtime_init_fp",
+   "_note_7",
+   "perf_elapsedtime_fp",
+   "perf_elapsedtime_init_fp",
+   "__this_module",
+   "__UNIQUE_ID_author268",
+   "__UNIQUE_ID_depends267"
+  ],
+  "undefined_groups": {},
+  "nodes": [],
+  "compat_vendor": [
+   "author=TRANSSION Inc.",
+   "description=TRANSSION CAM_DRV ELAPSEDTIME_UTILS"
+  ],
+  "logs": [],
+  "firmware": []
+ },
+ {
+  "name": "trans_sched.ko",
+  "partition": "vendor",
+  "size": 77824,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "scheduler"
+  ],
+  "aliases": [],
+  "n_functions": 40,
+  "functions": [
+   "android_rvh_check_preempt_wakeup_hook",
+   "android_rvh_dequeue_task_hook",
+   "android_rvh_enqueue_task_hook",
+   "android_rvh_replace_next_task_fair_hook",
+   "android_rvh_sched_fork_hook",
+   "android_vh_build_sched_domains_hook",
+   "android_vh_scheduler_tick_hook",
+   "build_ux_sched_domains",
+   "cleanup_module",
+   "_copy_from_user",
+   "_copy_from_user.70",
+   "_copy_to_user",
+   "delete_ux_record",
+   "dequeue_ux_task",
+   "dump_trans_rqs",
+   "dump_ux_record",
+   "enqueue_ux_task",
+   "init_module"
+  ],
+  "n_data": 49,
+  "data": [
+   "assert_clock_updated.__warned",
+   "debug_node",
+   "dequeue_ux_task.trace_printk_fmt",
+   "dequeue_ux_task.trace_printk_fmt.6",
+   "d_trans_sched",
+   "enable_node",
+   "enqueue_ux_task.trace_printk_fmt",
+   "enqueue_ux_task.trace_printk_fmt.3",
+   "g_mutex_sched_state",
+   "g_sched_scene",
+   "g_trans_sched_debug",
+   "g_trans_sched_enable"
+  ],
+  "undefined_groups": {
+   "proc": [
+    "proc_create",
+    "proc_mkdir",
+    "proc_remove"
+   ],
+   "memory": [
+    "kfree",
+    "kmalloc_caches"
+   ],
+   "misc": [
+    "misc_register"
+   ]
+  },
+  "nodes": [
+   "proc_create"
+  ],
+  "compat_vendor": [
+   "../vendor/transsion/spd/uas/performance/kernel_module/build/kernel-5.x/../../src/sched_common.h",
+   "../vendor/transsion/spd/uas/performance/kernel_module/build/kernel-5.x/../../src/sched_common.c",
+   "description=Transsion Scheduler Driver."
+  ],
+  "logs": [
+   "3[trans_sched][%s:%d]receive sched_scnce failed!",
+   "3[trans_sched][%s:%d]sched_state not available!",
+   "3[trans_sched][%s:%d]receive ux_data.thread_name failed!",
+   "[trans_sched][%s:%d]dequeue ux: cpu=%d, comm=%s, pid=%d, tgid=%d, total_run=%lu, sum_exec_runtime=%lu, ux_tags=%#x, magic=%#x,%#x",
+   "[trans_sched][%s:%d]skip pick ux: rqcpu=%d tskcpu=%d comm=%s, pid=%d, tgid=%d, ux_tags=%#x, total_run=%lu, magic=%#x,%#x",
+   "3[trans_sched][%s:%d]Invalid argument - %p",
+   "6[trans_sched][%s:%d]clear ux: comm=%s, pid=%d, tgid=%d",
+   "[trans_sched][%s:%d]ux running timeout: comm=%s, pid=%d, tgid=%d, total_run=%lu, run_limit=%d, ux_tags=%#x, magic=%#x,%#x",
+   "4[trans_sched][%s:%d]register trace_android_rvh_enqueue_task failed!",
+   "3[trans_sched][%s:%d]create proc/trans_scheduler dir failed"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "transsion_resmonitor.ko",
+  "partition": "vendor",
+  "size": 53296,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [],
+  "aliases": [],
+  "n_functions": 34,
+  "functions": [
+   "calc_cpu_status",
+   "calculate_cpustat_time",
+   "cleanup_module",
+   "get_all_cpustat",
+   "get_calc_cpustat",
+   "get_cpu_info",
+   "get_pid_meminfo",
+   "get_proc_cpu",
+   "init_module",
+   "monitor_cpu",
+   "monitor_cpu_info",
+   "monitor_cpu_info_lite",
+   "monitor_cpu_lite",
+   "monitor_mem",
+   "monitor_mem_info",
+   "rlk_rs_monitor_work_func",
+   "rlk_save_cpu_status",
+   "rlk_save_kernel_status"
+  ],
+  "n_data": 45,
+  "data": [
+   "calc_cpu_stats",
+   "count",
+   "curr_cpu_stats",
+   "find_pid_adj",
+   "ignore_cpu_count",
+   "ignore_native",
+   "is_saving_proc_info",
+   "is_showing_cpu_info",
+   "mem_arrays",
+   "_note_7",
+   "__param_count",
+   "__param_find_pid_adj"
+  ],
+  "undefined_groups": {
+   "irq": [
+    "_raw_spin_lock_irqsave",
+    "_raw_spin_unlock_irqrestore"
+   ],
+   "proc": [
+    "proc_create",
+    "proc_mkdir"
+   ],
+   "memory": [
+    "vmalloc"
+   ]
+  },
+  "nodes": [
+   "proc_create"
+  ],
+  "compat_vendor": [],
+  "logs": [
+   "3[k][Resource Monitor] Failed to start resource monitor thread."
+  ],
+  "firmware": []
+ },
+ {
+  "name": "transsion_tranlog.ko",
+  "partition": "vendor_boot",
+  "size": 108952,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [],
+  "aliases": [],
+  "n_functions": 87,
+  "functions": [
+   "alloc_msg",
+   "arraylist_add",
+   "arraylist_allocate",
+   "arraylist_clear",
+   "arraylist_copy",
+   "arraylist_create",
+   "arraylist_destroy",
+   "arraylist_get",
+   "arraylist_insert",
+   "arraylist_join",
+   "arraylist_pop",
+   "arraylist_remove",
+   "arraylist_set",
+   "arraylist_size",
+   "arraylist_slice",
+   "arraylist_slice_end",
+   "arraylist_splice",
+   "athena_ctl_exit"
+  ],
+  "n_data": 118,
+  "data": [
+   "all_devices",
+   "athena_ctl_fops",
+   "attr_group",
+   "attrs",
+   "cloudengine_config_fops",
+   "cloud_engine_ctl_fops",
+   "cloudengine_notify_chain",
+   "create_device_config.__key",
+   "create_device_ctl.__key",
+   "create_device.__key",
+   "create_device.__key.4",
+   "create_tranlog_device.count"
+  ],
+  "undefined_groups": {
+   "sysfs": [
+    "sysfs_create_group"
+   ],
+   "memory": [
+    "kfree",
+    "kmalloc_caches"
+   ],
+   "misc": [
+    "misc_register"
+   ]
+  },
+  "nodes": [
+   "sysfs_create_group"
+  ],
+  "compat_vendor": [],
+  "logs": [
+   "3[athena]%s:copy to user failed",
+   "3[tranlog]create nv sysfs group failed",
+   "3[tranlog]index=%d",
+   "3[athena]%s:copy from user failed",
+   "3[athena]get the user exp error",
+   "3[tranlog][tranlog_dump] tag must not set all !!!!!",
+   "3[athena]%s:register misc device failed",
+   "3[CloudEngine_kernel][cloud engine kernel] malloc cec->config failed",
+   "3[tranlog]malloc watchlist error",
+   "3[tranlog]%s:register %s misc device failed"
+  ],
+  "firmware": []
+ },
+ {
+  "name": "usb_switch.ko",
+  "partition": "vendor_boot",
+  "size": 44360,
+  "vermagic": "5.10.198-android12-9+ SMP preempt mod_unload modversions aarch64",
+  "depends": [
+   "tran_common_class",
+   "mtk_charger_algorithm_class",
+   "tran_auto_test",
+   "prop_ta_class",
+   "charger_class",
+   "mtk_charger_framework",
+   "adapter_class"
+  ],
+  "aliases": [],
+  "n_functions": 17,
+  "functions": [
+   "cleanup_module",
+   "dcp_get_ta_status",
+   "dcp_reset_rfc",
+   "dv2_is_rfc_adapter",
+   "get_switch_device",
+   "init_module",
+   "rfc_detected_work",
+   "switch_get_bootmode",
+   "switch_get_charger_type",
+   "switch_get_usb_type",
+   "tran_usb_switch_ctl",
+   "tran_usb_switch_ctl_check",
+   "tran_usb_switch_parse_dt",
+   "tran_usb_switch_probe",
+   "usb_switch_get_property",
+   "usb_switch_psy_notifier_cb",
+   "usb_switch_set_property"
+  ],
+  "n_data": 15,
+  "data": [
+   "_note_7",
+   "switch_get_charger_type.chg_psy",
+   "switch_get_usb_type.chg_psy",
+   "__this_module",
+   "tran_usb_switch_driver",
+   "tran_usb_switch_of_match",
+   "tran_usb_switch_probe.__key",
+   "__UNIQUE_ID_depends267",
+   "__UNIQUE_ID_intree266",
+   "__UNIQUE_ID_license584",
+   "__UNIQUE_ID_name265",
+   "__UNIQUE_ID_vermagic264"
+  ],
+  "undefined_groups": {
+   "gpio": [
+    "gpiod_direction_input",
+    "gpiod_direction_output_raw",
+    "gpiod_get_raw_value",
+    "gpiod_set_raw_value"
+   ],
+   "of/dt": [
+    "of_find_property",
+    "of_get_named_gpio_flags",
+    "of_get_property",
+    "of_parse_phandle"
+   ],
+   "power_supply": [
+    "charger_dev_get_dp_dm",
+    "charger_dev_set_dp_dm",
+    "power_supply_get_by_name",
+    "power_supply_get_drvdata",
+    "power_supply_get_property",
+    "power_supply_reg_notifier",
+    "power_supply_set_property"
+   ],
+   "work/timer": [
+    "queue_work_on"
+   ]
+  },
+  "nodes": [],
+  "compat_vendor": [
+   "tran,usb_switch"
+  ],
+  "logs": [
+   "5DV2_SWITCH:%s: failed to get atag,boot",
+   "5DV2_SWITCH:%s: failed to get bootmode phandle",
+   "5DV2_SWITCH:%s failed to driver register",
+   "5DV2_SWITCH:[tran_usb_switch_driver_init] done",
+   "5DV2_SWITCH:failed to register usb_switch"
+  ],
+  "firmware": []
+ }
+]

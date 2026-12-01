@@ -1,0 +1,60 @@
+# Build and port status
+
+## Green
+
+- 6.6 GKI kernel `Image` built: `30,575,104` B.
+- `Image.gz`: `12,873,866` B.
+- External module build: **559 modules**, 13 build steps, all `rc 0`.
+- Required ported modules are present:
+  - `tran_touch.ko`, `focaltech_noflash_common.ko`, `ilitek_common.ko`
+  - `panel-ft8726-fhdp-dsi-vdo-tm-lh8n.ko`
+  - `panel-ili7807s-fhdp-dsi-vdo-txd-boe-lh8n.ko`
+  - `tran_drm_panel_i2c.ko`
+  - `tran_common_class.ko`, `hl7138.ko`
+  - `gf_spi_tee.ko`, `mcDrvModule.ko`
+- Trustonic FF-A exit fix applied in
+  `device-modules/drivers/tee/gud/610/MobiCoreDriver/main.c`.
+- DTB/DTBO kept byte-exact from live LH8n:
+  - DTB `192,153` B
+  - DTBO `192,217` B
+- Release/vermagic controlled:
+  `6.6.118-android15-8-g4d05d8779bfd-4k`, SCM `g4d05d8779bfd`.
+- Staged package produced with depmod metadata (`modules.dep`,
+  `modules.alias`, `modules.softdep`) and pruned load lists.
+
+## Known limitations
+
+- 39 stock modules have no source (`GAP_MATRIX.md`, `RE_DEEP_DIVE.md`).
+- 31 live `modules.load` entries still have no 6.6 module. First-boot priorities
+  are boot/display/touch/charging; camera/audio/fingerprint/haptic/LED remain
+  incremental.
+- `CONFIG_DEBUG_INFO_BTF` and `CONFIG_DEBUG_INFO_BTF_MODULES` are disabled due
+  to a bundled libbpf/libelf build failure. This is a build workaround, not a
+  first-boot requirement.
+- 5.10 `.ko` files are never reused. 6.6 modpost needs 5-field symvers lines;
+  `vmlinux` and duplicate device-module exports must not be passed via
+  `KBUILD_EXTRA_SYMBOLS`.
+- The 6.6 package has not been accepted as a daily driver. The phone is stable
+  on slot `_a` with `5.10.272-GrayRavens-Zenithed-Stable-KWS`.
+
+## Device state at repository creation
+
+| Property | Value |
+| --- | --- |
+| Active slot | `_a` |
+| `sys.boot_completed` | `1` |
+| Kernel | `5.10.272-GrayRavens-Zenithed-Stable-KWS` |
+| `ro.boot.slot_suffix` | `_a` |
+| `ro.build.fingerprint` | `TECNO/LH8n-GL/TECNO-LH8n:14/UP1A.231005.007/240910V771:user/release-keys` |
+| LK on `_a` | `2.0.0-gad2ed61-dirty`, SHA256 `20efbf81758b778349cf9dcbeb2744d6e344052e9833c59bb7c4b1897e5f2a64` |
+| LK on `_b` | `2.0.0-gd5be92f-dirty`, SHA256 `30e9bfc6d0fe58745562534287c73cffdcc9598c3f5a0da9f4b8259f0937a44e` |
+
+## Next technical work
+
+1. Rebuild 6.6 flashable images from the now-working slot `_a` live ramdisks.
+2. Keep vendor ramdisk below LK's 64 MiB window (`--strip-recovery` variant).
+3. Decide the intended LK version for the inactive slot and verify by hash;
+   unsigned test images are safest with the older B LK's full AVB bypass set.
+4. Flash inactive slot only, with a verified 5.10 fallback.
+5. Bring up missing source-less modules incrementally: display/touch/charging
+   first, then camera/audio/fingerprint/haptic/LED.

@@ -1,0 +1,10 @@
+# Build outputs and toolchains are intentionally not part of this source snapshot.
+/out/
+/prebuilts/
+*.ko
+*.o
+*.a
+*.so
+*.pyc
+__pycache__/
+*.log
