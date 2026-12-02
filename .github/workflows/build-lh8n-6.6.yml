@@ -29,8 +29,6 @@ jobs:
     name: Build arm64 GKI 6.6 + Modules
     runs-on: ubuntu-24.04
     timeout-minutes: 90
-    env:
-      TOOLS_DIR: ${{ runner.temp }}/lh8n-tools
 
     steps:
       - name: Checkout repository (shallow)
@@ -48,12 +46,13 @@ jobs:
         id: cache-tools
         uses: actions/cache@v4
         with:
-          path: ${{ env.TOOLS_DIR }}
+          path: ${{ runner.temp }}/lh8n-tools
           key: lh8n-aosp-tools-${{ env.CLANG_VER }}-v1
 
       - name: Download AOSP Clang & kernel-build-tools (on cache miss)
         if: steps.cache-tools.outputs.cache-hit != 'true'
         run: |
+          TOOLS_DIR="${RUNNER_TEMP}/lh8n-tools"
           mkdir -p "${TOOLS_DIR}/clang" "${TOOLS_DIR}/kbt"
           curl -fsSL "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/${CLANG_VER}.tar.gz" \
             | tar -xz -C "${TOOLS_DIR}/clang" &
@@ -77,8 +76,8 @@ jobs:
 
       - name: Apply LH8n ports & build kernel, DTB/DTBO, and external modules
         env:
-          CLANG: ${{ env.TOOLS_DIR }}/clang
-          KBT: ${{ env.TOOLS_DIR }}/kbt
+          CLANG: ${{ runner.temp }}/lh8n-tools/clang
+          KBT: ${{ runner.temp }}/lh8n-tools/kbt
         run: |
           export JOBS=$(nproc)
           bash scripts/apply_lh8n_ports.sh
