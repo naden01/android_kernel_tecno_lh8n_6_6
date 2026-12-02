@@ -41,11 +41,14 @@ ALIASES = {
     'mali_mgm_mt6833.ko': 'mali_mgm_mt6833_r49.ko',
     'mali_prot_alloc_mt6833.ko': 'mali_prot_alloc_mt6833_r49.ko',
     'wlan_drv_gen4m.ko': 'wlan_drv_gen4m_6833.ko',
+    'fmradio_drv_mt6631.ko': 'fmradio_drv_mt6631_6635.ko',
 }
 
-# Modules the first build deliberately added even though they were not in the
-# stock Android 12 load list. Keep them so touch/TEE/charging are not lost.
+# Modules the LH8n 6.6 port deliberately added even though they were not in the
+# Lineage 5.10 / stock Android 12 load list. Keep them so display, touch, TEE,
+# charging, peripherals, and Transsion platform helpers are not lost.
 PRESERVE = [
+    'tran_drm_panel_i2c.ko',
     'tran_touch.ko',
     'opsMediator.ko',
     'focaltech_noflash_common.ko',
@@ -53,7 +56,43 @@ PRESERVE = [
     'gf_spi_tee.ko',
     'mcDrvModule.ko',
     'mcDrvModule-ffa.ko',
+    'tran_common_class.ko',
     'hl7138.ko',
+    'prop_ta_class.ko',
+    'rfc_ta.ko',
+    'pca_rfc_ta.ko',
+    'mtk_tran_hvdcp20.ko',
+    'mtk_tran_tc30.ko',
+    'tran_auto_test.ko',
+    'tran_battery_aging.ko',
+    'tran_chg.ko',
+    'tran_otg.ko',
+    'tran_water_detect.ko',
+    'usb_switch.ko',
+    'aw862xx_haptic.ko',
+    'flashlights-aw36515.ko',
+    'leds-aw22xxx.ko',
+    'snd-soc-fs1599.ko',
+    'tran_fp.ko',
+    'camera_rsc_isp60.ko',
+    'ccci_md_clk.ko',
+    'ccci_rtc.ko',
+    'mtk-mmc-autok.ko',
+    'mtk_mm_heap.ko',
+    'look_around.ko',
+    'pnpmgr.ko',
+    'sd_tray.ko',
+    'shrink_slabd.ko',
+    'tkv.ko',
+    'tkv_recovery.ko',
+    'tnek.ko',
+    'tran_fre.ko',
+    'tran_perf_util.ko',
+    'tran_rhi.ko',
+    'trancam_driver_elapsedtime.ko',
+    'trans_sched.ko',
+    'transsion_resmonitor.ko',
+    'transsion_tranlog.ko',
 ]
 ADD_OLD = True
 STRIP_RECOVERY = False

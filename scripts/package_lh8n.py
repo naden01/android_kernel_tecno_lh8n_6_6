@@ -36,6 +36,7 @@ ALIASES = {
     'mali_mgm_mt6833.ko': 'mali_mgm_mt6833_r49.ko',
     'mali_prot_alloc_mt6833.ko': 'mali_prot_alloc_mt6833_r49.ko',
     'wlan_drv_gen4m.ko': 'wlan_drv_gen4m_6833.ko',
+    'fmradio_drv_mt6631.ko': 'fmradio_drv_mt6631_6635.ko',
 }
 
 built = {p.name for p in MODDIR.glob('*.ko')}
