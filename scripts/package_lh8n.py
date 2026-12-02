@@ -20,10 +20,12 @@ import shutil
 import subprocess
 import tempfile
 
-ROOT = Path('/home/naze/kernel')
-OUT = ROOT / 'work/lh8n-6.6/out'
-PKG = ROOT / 'work/lh8n-6.6-package'
-DTMOD = ROOT / 'firmware/lh8n-device-tree/modules'
+SCRIPT_DIR = Path(__file__).resolve().parent
+REPO_ROOT = SCRIPT_DIR.parent
+ROOT = Path(os.environ.get('LH8N_ROOT', str(REPO_ROOT if (REPO_ROOT / 'out').exists() else Path('/home/naze/kernel'))))
+OUT = Path(os.environ.get('LH8N_OUT', str(ROOT / 'out' if (ROOT / 'out').exists() else ROOT / 'work/lh8n-6.6/out')))
+PKG = Path(os.environ.get('LH8N_PKG', str(ROOT / 'lh8n-6.6-package' if (ROOT / 'out').exists() else ROOT / 'work/lh8n-6.6-package')))
+DTMOD = Path(os.environ.get('LH8N_DTMOD', str(ROOT / 'firmware/lh8n-device-tree/modules')))
 MODDIR = OUT / 'modules'
 
 # Stock name -> built name. Only mappings we are confident about.
@@ -87,7 +89,10 @@ for src in DTMOD.glob('modules.load.*'):
     (PKG / 'modules' / src.name).write_text('\n'.join(keep) + '\n')
 
 # Stage modules into the right partition
-gap = {e['name']: e['status'] for e in json.load(open(ROOT / 'work/gap_matrix.json'))}
+gap_path = REPO_ROOT / 'analysis/gap_matrix.json'
+if not gap_path.exists():
+    gap_path = ROOT / 'work/gap_matrix.json'
+gap = {e['name']: e['status'] for e in json.load(open(gap_path))}
 vb_names = set((PKG / 'modules/modules.load.vendor_boot').read_text().split())
 for stock_name, real in ((n, resolve(n)) for n in stock_names):
     if not real:
@@ -111,14 +116,14 @@ with open(vendor_list, 'a') as f:
 
 # Stock had several GKI drivers built-in (e.g. CONFIG_RFKILL=y); in 6.6 they
 # are modules. Expand vendor_boot to a transitive dependency closure.
-subprocess.run(['python3', str(ROOT / 'work/fix_vendor_boot.py')], check=True)
+subprocess.run(['python3', str(SCRIPT_DIR / 'fix_vendor_boot.py')], check=True)
 
 # Android's libmodules needs modules.dep / modules.alias / modules.softdep in
 # each partition, just like the stock ramdisk and vendor/lib/modules have.
 REL = (OUT / 'KERNEL_OBJ/include/config/kernel.release').read_text().strip()
 def gen_depmod(part, prefix):
     md = PKG / 'modules' / part
-    with tempfile.TemporaryDirectory(dir='/tmp/opencode') as td:
+    with tempfile.TemporaryDirectory() as td:
         moddir = Path(td) / 'lib/modules' / REL
         moddir.mkdir(parents=True)
         for ko in md.glob('*.ko'):

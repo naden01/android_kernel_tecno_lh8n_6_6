@@ -7,14 +7,17 @@ their consumers. This script resolves undefined symbols to provider modules
 and topologically orders the result.
 """
 from pathlib import Path
+import os
 import shutil
 import subprocess
 import sys
 
-ROOT = Path('/home/naze/kernel')
-OUT = ROOT / 'work/lh8n-6.6/out'
-PKG = ROOT / 'work/lh8n-6.6-package'
-NM = ROOT / 'work/lh8n-6.6/prebuilts/clang/host/linux-x86/clang-r510928/bin/llvm-nm'
+REPO_ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(os.environ.get('LH8N_ROOT', str(REPO_ROOT if (REPO_ROOT / 'out').exists() else Path('/home/naze/kernel'))))
+OUT = Path(os.environ.get('LH8N_OUT', str(ROOT / 'out' if (ROOT / 'out').exists() else ROOT / 'work/lh8n-6.6/out')))
+PKG = Path(os.environ.get('LH8N_PKG', str(ROOT / 'lh8n-6.6-package' if (ROOT / 'out').exists() else ROOT / 'work/lh8n-6.6-package')))
+_default_nm = ROOT / 'work/lh8n-6.6/prebuilts/clang/host/linux-x86/clang-r510928/bin/llvm-nm'
+NM = Path(os.environ.get('LH8N_NM', str(_default_nm if _default_nm.exists() else (shutil.which('llvm-nm') or 'llvm-nm'))))
 MODS = OUT / 'modules'
 LB = PKG / 'modules/modules.load.vendor_boot'
 

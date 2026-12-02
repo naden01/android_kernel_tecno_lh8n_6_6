@@ -2,9 +2,16 @@
 # Integrate the staged LH8n panel/touch sources into the 6.6 device-module tree.
 # Idempotent: safe to re-run. Does not touch the GKI kernel or Gold sources.
 set -euo pipefail
-R=/home/naze/kernel/work/lh8n-6.6
-DM=$R/kernel_device_modules-6.6
-S=/home/naze/kernel/work/lh8n-ports
+REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
+if [ -d "$REPO_ROOT/device-modules" ] && [ -d "$REPO_ROOT/ports" ]; then
+  R=${R:-$REPO_ROOT}
+  DM=${DM:-$R/device-modules}
+  S=${S:-$R/ports}
+else
+  R=${R:-/home/naze/kernel/work/lh8n-6.6}
+  DM=${DM:-$R/kernel_device_modules-6.6}
+  S=${S:-/home/naze/kernel/work/lh8n-ports}
+fi
 
 # --- panel helper + panels -------------------------------------------------
 cp "$S/panel/tran_drm_panel_i2c.c" "$S/panel/tran_drm_panel_i2c.h" \
@@ -76,7 +83,7 @@ PY
 
 # --- standalone touch modules ---------------------------------------------
 mkdir -p "$DM/drivers/input/touchscreen"
-for d in tran_touch focaltech_noflash_common ilitek_common; do
+for d in tran_touch focaltech_noflash_common ilitek_common opsMediator; do
     rm -rf "$DM/drivers/input/touchscreen/$d"
     cp -a "$S/touch/$d" "$DM/drivers/input/touchscreen/$d"
 done
@@ -95,6 +102,27 @@ obj-m += focaltech_noflash_common/
 obj-m += ilitek_common/
 EOF
 fi
+grep -q 'obj-m += opsMediator/' "$TSM" || echo 'obj-m += opsMediator/' >> "$TSM"
+
+# --- peripherals -----------------------------------------------------------
+cp "$S/peripherals/aw862xx_haptic.c" "$S/peripherals/tran_fp.c" "$DM/drivers/misc/"
+cp "$S/peripherals/leds-aw22xxx.c" "$DM/drivers/leds/"
+cp "$S/peripherals/flashlights-aw36515.c" "$DM/drivers/misc/mediatek/flashlight/"
+cp "$S/peripherals/snd-soc-fs1599.c" "$DM/sound/soc/codecs/"
+
+grep -q 'aw862xx_haptic.o' "$DM/drivers/misc/Makefile" || echo 'obj-m += aw862xx_haptic.o' >> "$DM/drivers/misc/Makefile"
+grep -q 'tran_fp.o' "$DM/drivers/misc/Makefile" || echo 'obj-m += tran_fp.o' >> "$DM/drivers/misc/Makefile"
+grep -q 'leds-aw22xxx.o' "$DM/drivers/leds/Makefile" || echo 'obj-m += leds-aw22xxx.o' >> "$DM/drivers/leds/Makefile"
+grep -q 'flashlights-aw36515.o' "$DM/drivers/misc/mediatek/flashlight/Makefile" || echo 'obj-m += flashlights-aw36515.o' >> "$DM/drivers/misc/mediatek/flashlight/Makefile"
+grep -q 'snd-soc-fs1599.o' "$DM/sound/soc/codecs/Makefile" || echo 'obj-m += snd-soc-fs1599.o' >> "$DM/sound/soc/codecs/Makefile"
+
+# --- mtk & transsion misc modules ------------------------------------------
+cp "$S"/mtk/*.c "$DM/drivers/misc/"
+cp "$S"/transsion/*.c "$S"/transsion/*.h "$DM/drivers/misc/"
+for f in "$S"/mtk/*.c "$S"/transsion/*.c; do
+    obj="$(basename "${f%.c}.o")"
+    grep -q "$obj" "$DM/drivers/misc/Makefile" || echo "obj-m += $obj" >> "$DM/drivers/misc/Makefile"
+done
 
 # --- charging helpers ------------------------------------------------------
 cp "$S/power/tran_common_class.c" "$S/power/tran_common_class.h" \
@@ -102,6 +130,13 @@ cp "$S/power/tran_common_class.c" "$S/power/tran_common_class.h" \
 # The 6.12 reference needs API fixes for the 6.6 charger_class; the source in
 # work/lh8n-ports is already patched by work/patch_hl7138.py.
 cp "$S/power/hl7138.c" "$DM/drivers/power/supply/"
+cp "$S/power/prop_ta_class.c" "$S/power/prop_ta_class.h" \
+   "$S/power/rfc_ta.c" "$S/power/pca_rfc_ta.c" \
+   "$S/power/mtk_tran_hvdcp20.c" "$S/power/mtk_tran_tc30.c" \
+   "$S/power/tran_auto_test.c" "$S/power/tran_chg.c" \
+   "$S/power/tran_water_detect.c" "$S/power/tran_battery_aging.c" \
+   "$S/power/tran_otg.c" "$S/power/usb_switch.c" \
+   "$DM/drivers/power/supply/"
 
 PSM=$DM/drivers/power/supply/Makefile
 if ! grep -q 'CONFIG_TRAN_COMMON_CLASS' "$PSM"; then
@@ -118,6 +153,11 @@ if ! grep -q 'CONFIG_CHARGER_HL7138' "$PSM"; then
 obj-$(CONFIG_CHARGER_HL7138) += hl7138.o
 EOF
 fi
+for mod in prop_ta_class rfc_ta pca_rfc_ta mtk_tran_hvdcp20 mtk_tran_tc30 \
+           tran_auto_test tran_chg tran_water_detect tran_battery_aging \
+           tran_otg usb_switch; do
+    grep -q "${mod}.o" "$PSM" || echo "obj-m += ${mod}.o" >> "$PSM"
+done
 
 PSK=$DM/drivers/power/supply/Kconfig
 if ! grep -q 'config TRAN_COMMON_CLASS' "$PSK"; then

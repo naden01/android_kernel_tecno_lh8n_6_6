@@ -5,23 +5,36 @@
 #   CLANG/KBT/OUT/JOBS may be overridden in the environment.
 # All sources live under work/lh8n-6.6 (see work/PORT_PLAN.md).
 set -u
-R=$(cd "$(dirname "$0")/lh8n-6.6" && pwd)
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+REPO_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
+if [ -d "$REPO_ROOT/kernel" ] && [ -d "$REPO_ROOT/device-modules" ]; then
+  R=${R:-$REPO_ROOT}
+  K=${K:-$R/kernel}
+  DM=${DM:-device-modules}
+else
+  R=${R:-$(cd "$SCRIPT_DIR/lh8n-6.6" && pwd)}
+  K=${K:-$R/kernel-6.6}
+  DM=${DM:-kernel_device_modules-6.6}
+fi
 CLANG=${CLANG:-$R/prebuilts/clang/host/linux-x86/clang-r510928}
 KBT=${KBT:-$R/prebuilts/kernel-build-tools/linux-x86}
 OUT=${OUT:-$R/out}
-JOBS=${JOBS:-2}
-K=$R/kernel-6.6
+JOBS=${JOBS:-$(nproc 2>/dev/null || echo 2)}
 KO=$OUT/KERNEL_OBJ
-DM=kernel_device_modules-6.6
 HQ=vendor/huaqin/kernel_modules/gold
 VM=vendor/mediatek/kernel_modules
-export PATH=/home/naze/kernel/tools/usr/bin:$CLANG/bin:$PATH LD_LIBRARY_PATH=$KBT/lib64
-export BISON_PKGDATADIR=/home/naze/kernel/tools/usr/usr/share/bison
-export C_INCLUDE_PATH=/home/naze/kernel/tools/usr/usr/include${C_INCLUDE_PATH:+:$C_INCLUDE_PATH}
-export LIBRARY_PATH=/home/naze/kernel/tools/usr/usr/lib/x86_64-linux-gnu${LIBRARY_PATH:+:$LIBRARY_PATH}
-export LD_LIBRARY_PATH=/home/naze/kernel/tools/usr/usr/lib/x86_64-linux-gnu:$KBT/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+if [ -d /home/naze/kernel/tools/usr/bin ]; then
+  export PATH=/home/naze/kernel/tools/usr/bin:$PATH
+  export BISON_PKGDATADIR=/home/naze/kernel/tools/usr/usr/share/bison
+  export C_INCLUDE_PATH=/home/naze/kernel/tools/usr/usr/include${C_INCLUDE_PATH:+:$C_INCLUDE_PATH}
+  export LIBRARY_PATH=/home/naze/kernel/tools/usr/usr/lib/x86_64-linux-gnu${LIBRARY_PATH:+:$LIBRARY_PATH}
+  export LD_LIBRARY_PATH=/home/naze/kernel/tools/usr/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+fi
+export PATH=$CLANG/bin:$PATH
+export LD_LIBRARY_PATH=$KBT/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 
-bash /home/naze/kernel/work/apply_lh8n_ports.sh > "$OUT/ports.log" 2>&1 || true
+mkdir -p "$OUT"
+bash "$SCRIPT_DIR/apply_lh8n_ports.sh" > "$OUT/ports.log" 2>&1 || true
 CFG=$R/$DM/kernel/configs/lh8n.config
 grep -q 'CONFIG_DRM_PANEL_LH8N_FT8726=' "$CFG" || cat >> "$CFG" <<'EOF'
 

@@ -20,13 +20,15 @@ import struct
 import subprocess
 import tempfile
 
-ROOT = Path('/home/naze/kernel')
-BACKUP = ROOT / 'work/device-backups/20261128-172647'
-PKG = ROOT / 'work/lh8n-6.6-package'
-BUILT = ROOT / 'work/lh8n-6.6/out/modules'
-KOBJ = ROOT / 'work/lh8n-6.6/out/KERNEL_OBJ'
-OUT = ROOT / 'work/lh8n-6.6-flashable-lineage'
-LZ4 = ROOT / 'tools/usr/bin/lz4'
+REPO_ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(os.environ.get('LH8N_ROOT', str(REPO_ROOT if (REPO_ROOT / 'out').exists() else Path('/home/naze/kernel'))))
+BACKUP = Path(os.environ.get('LH8N_BACKUP', str(ROOT / 'work/device-backups/20261128-172647')))
+PKG = Path(os.environ.get('LH8N_PKG', str(ROOT / 'lh8n-6.6-package' if (ROOT / 'out').exists() else ROOT / 'work/lh8n-6.6-package')))
+BUILT = Path(os.environ.get('LH8N_BUILT', str(ROOT / 'out/modules' if (ROOT / 'out').exists() else ROOT / 'work/lh8n-6.6/out/modules')))
+KOBJ = Path(os.environ.get('LH8N_KOBJ', str(ROOT / 'out/KERNEL_OBJ' if (ROOT / 'out').exists() else ROOT / 'work/lh8n-6.6/out/KERNEL_OBJ')))
+OUT = Path(os.environ.get('LH8N_FLASHABLE_OUT', str(ROOT / 'lh8n-6.6-flashable-lineage' if (ROOT / 'out').exists() else ROOT / 'work/lh8n-6.6-flashable-lineage')))
+_default_lz4 = ROOT / 'tools/usr/bin/lz4'
+LZ4 = Path(os.environ.get('LH8N_LZ4', str(_default_lz4 if _default_lz4.exists() else (shutil.which('lz4') or 'lz4'))))
 
 PAGE = 4096
 BOOT_MAGIC = b'ANDROID!'
@@ -45,6 +47,7 @@ ALIASES = {
 # stock Android 12 load list. Keep them so touch/TEE/charging are not lost.
 PRESERVE = [
     'tran_touch.ko',
+    'opsMediator.ko',
     'focaltech_noflash_common.ko',
     'ilitek_common.ko',
     'gf_spi_tee.ko',
@@ -90,7 +93,7 @@ def build_boot():
 
 def gen_depmod(moddir):
     release = (KOBJ / 'include/config/kernel.release').read_text().strip()
-    with tempfile.TemporaryDirectory(dir=str(ROOT / 'work')) as td:
+    with tempfile.TemporaryDirectory() as td:
         td = Path(td)
         mdir = td / 'lib/modules' / release
         mdir.mkdir(parents=True)
@@ -193,7 +196,7 @@ def build_vendor_boot(extract_root, strip_recovery=False):
     (moddir / 'modules.load.recovery').write_text('\n'.join(load) + '\n')
     release = gen_depmod(moddir)
 
-    with tempfile.TemporaryDirectory(dir=str(ROOT / 'work')) as td:
+    with tempfile.TemporaryDirectory() as td:
         td = Path(td)
         cpio = td / 'new.cpio'
         files = sorted((str(p.relative_to(extract_root)) for p in extract_root.rglob('*')))
@@ -264,7 +267,7 @@ def main():
         'source_backup': str(BACKUP),
         'boot': build_boot(),
     }
-    with tempfile.TemporaryDirectory(dir=str(ROOT / 'work')) as td:
+    with tempfile.TemporaryDirectory() as td:
         td = Path(td)
         raw = td / 'vendor.lz4'
         raw.write_bytes((BACKUP / 'vendor_boot_b.img').read_bytes()[PAGE:PAGE + struct.unpack_from('<I', (BACKUP / 'vendor_boot_b.img').read_bytes(), 24)[0]])
