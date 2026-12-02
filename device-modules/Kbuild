@@ -129,3 +129,4 @@ obj-y += drivers/pci/controller/
 obj-y += drivers/video/backlight/
 
 endif
+obj-y += drivers/misc/lh8n/

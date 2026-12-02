@@ -922,7 +922,7 @@ static struct mipi_dsi_driver lcm_driver = {
 	.remove = lcm_remove,
 	.shutdown = lcm_shutdown,
 	.driver = {
-		.name = "ft8725_fhdp_dsi_vdo_txd_inx_120hz_x6837",
+		.name = "ft8726_fhdp_dsi_vdo_tm_tm_lh8n",
 		.owner = THIS_MODULE,
 		.of_match_table = lcm_of_match,
 	},

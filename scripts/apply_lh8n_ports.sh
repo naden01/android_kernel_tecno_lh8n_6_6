@@ -39,10 +39,8 @@ def patch(name, subs):
 patch('panel-ft8726-fhdp-dsi-vdo-tm-lh8n.c', [
     ('"ft8725,fhdp,dsi,vdo,txd,inx,120hz,x6837"',
      '"ft8726,fhdp,dsi,vdo,tm,tm,lh8n"'),
-    ('"ft8725_fhdp_dsi_vdo_txd_inx_120hz"',
+    ('"ft8725_fhdp_dsi_vdo_txd_inx_120hz_x6837"',
      '"ft8726_fhdp_dsi_vdo_tm_tm_lh8n"'),
-    ('#include "dsi-panel-mot-txd-ili7807s-672-fhd-dphy-vdo-120hz.h"',
-     '#include "include/dsi-panel-mot-txd-ili7807s-672-fhd-dphy-vdo-120hz.h"'),
 ])
 patch('panel-ili7807s-fhdp-dsi-vdo-txd-boe-lh8n.c', [
     ('"txd_ili7807s_vid_672_1080"', '"ili7807s_fhdp_dsi_vdo_txd_boe_lh8n"'),
@@ -105,24 +103,33 @@ fi
 grep -q 'obj-m += opsMediator/' "$TSM" || echo 'obj-m += opsMediator/' >> "$TSM"
 
 # --- peripherals -----------------------------------------------------------
-cp "$S/peripherals/aw862xx_haptic.c" "$S/peripherals/tran_fp.c" "$DM/drivers/misc/"
+mkdir -p "$DM/drivers/misc/lh8n"
+cp "$S/peripherals/aw862xx_haptic.c" "$S/peripherals/tran_fp.c" "$DM/drivers/misc/lh8n/"
 cp "$S/peripherals/leds-aw22xxx.c" "$DM/drivers/leds/"
 cp "$S/peripherals/flashlights-aw36515.c" "$DM/drivers/misc/mediatek/flashlight/"
 cp "$S/peripherals/snd-soc-fs1599.c" "$DM/sound/soc/codecs/"
 
-grep -q 'aw862xx_haptic.o' "$DM/drivers/misc/Makefile" || echo 'obj-m += aw862xx_haptic.o' >> "$DM/drivers/misc/Makefile"
-grep -q 'tran_fp.o' "$DM/drivers/misc/Makefile" || echo 'obj-m += tran_fp.o' >> "$DM/drivers/misc/Makefile"
 grep -q 'leds-aw22xxx.o' "$DM/drivers/leds/Makefile" || echo 'obj-m += leds-aw22xxx.o' >> "$DM/drivers/leds/Makefile"
 grep -q 'flashlights-aw36515.o' "$DM/drivers/misc/mediatek/flashlight/Makefile" || echo 'obj-m += flashlights-aw36515.o' >> "$DM/drivers/misc/mediatek/flashlight/Makefile"
 grep -q 'snd-soc-fs1599.o' "$DM/sound/soc/codecs/Makefile" || echo 'obj-m += snd-soc-fs1599.o' >> "$DM/sound/soc/codecs/Makefile"
 
 # --- mtk & transsion misc modules ------------------------------------------
-cp "$S"/mtk/*.c "$DM/drivers/misc/"
-cp "$S"/transsion/*.c "$S"/transsion/*.h "$DM/drivers/misc/"
-for f in "$S"/mtk/*.c "$S"/transsion/*.c; do
-    obj="$(basename "${f%.c}.o")"
-    grep -q "$obj" "$DM/drivers/misc/Makefile" || echo "obj-m += $obj" >> "$DM/drivers/misc/Makefile"
-done
+# device-modules/Kbuild lists drivers/misc/* subdirectories explicitly rather
+# than drivers/misc/ itself, so stage these 21 modules in drivers/misc/lh8n/.
+cp "$S"/mtk/*.c "$DM/drivers/misc/lh8n/"
+cp "$S"/transsion/*.c "$S"/transsion/*.h "$DM/drivers/misc/lh8n/"
+{
+    echo "# SPDX-License-Identifier: GPL-2.0"
+    echo "obj-m += aw862xx_haptic.o"
+    echo "obj-m += tran_fp.o"
+    for f in "$S"/mtk/*.c "$S"/transsion/*.c; do
+        echo "obj-m += $(basename "${f%.c}.o")"
+    done
+} > "$DM/drivers/misc/lh8n/Makefile"
+grep -q 'drivers/misc/lh8n/' "$DM/Kbuild" || echo 'obj-y += drivers/misc/lh8n/' >> "$DM/Kbuild"
+if [ -f "$DM/Makefile.ext" ] && ! grep -q 'drivers/misc/lh8n/' "$DM/Makefile.ext"; then
+    sed -i 's|^endif$|obj-y += ../$(DEVICE_MODULES_REL_DIR)/drivers/misc/lh8n/\n\nendif|' "$DM/Makefile.ext"
+fi
 
 # --- charging helpers ------------------------------------------------------
 cp "$S/power/tran_common_class.c" "$S/power/tran_common_class.h" \
