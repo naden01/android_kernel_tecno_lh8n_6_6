@@ -4,7 +4,7 @@
 
 - 6.6 GKI kernel `Image` built: `30,575,104` B.
 - `Image.gz`: `12,873,866` B.
-- External module build: **559 modules**, 13 build steps, all `rc 0`.
+- External module build: **595 modules**, 13 build steps, all `rc 0` (CI run `46872652577`).
 - Required ported modules are present:
   - `tran_touch.ko`, `focaltech_noflash_common.ko`, `ilitek_common.ko`
   - `panel-ft8726-fhdp-dsi-vdo-tm-lh8n.ko`
@@ -77,9 +77,9 @@
    - Updated `scripts/apply_lh8n_ports.sh`, `scripts/build_lh8n_ports.sh`, `scripts/package_lh8n.py`, `scripts/fix_vendor_boot.py`, and `scripts/repack_images_lineage.py` to auto-detect the repository layout, integrate all `ports/{peripherals,power,mtk,transsion,touch}` modules, and include `opsMediator.ko` in `repack_images_lineage.py`'s `PRESERVE` list.
    - `adaptive-ts.ko` (and `old419` storage helpers `defrag_gc_ko`, `dev_gc`, `read_ahead`) are not yet wired because `tran_touch.ko` + `focaltech_noflash_common.ko` + `ilitek_common.ko` are already ported as the primary touch stack.
 
-## CI build review (run `46860323139`)
+## CI build review (runs `46860323139` & `46872652577`)
 
-- **Result:** `Build arm64 GKI 6.6 + Modules` passed in 24m0s (`574` modules, `0` errors across all 13 external module steps, `0` modpost warnings).
-- **Findings fixed:**
-  1. **21 ported `drivers/misc/` modules were silently skipped:** `device-modules/Kbuild` and `device-modules/Makefile.ext` list `drivers/misc/*` subdirectories explicitly rather than `drivers/misc/`, so `aw862xx_haptic`, `tran_fp`, `ports/mtk/*.c`, and `ports/transsion/*.c` were never compiled in run `46860323139`. Updated `scripts/apply_lh8n_ports.sh` to stage those 21 modules in `device-modules/drivers/misc/lh8n/` with a dedicated `Makefile` and wire `obj-y += drivers/misc/lh8n/` into `device-modules/Kbuild` and `device-modules/Makefile.ext` (while cleaning up the stale `obj-m` entries from `device-modules/drivers/misc/Makefile`).
+- **Run `46860323139`:** Passed in 24m0s (`574` modules, `0` errors), but review revealed:
+  1. **21 ported `drivers/misc/` modules were silently skipped:** `device-modules/Kbuild` and `device-modules/Makefile.ext` list `drivers/misc/*` subdirectories explicitly rather than `drivers/misc/`, so `aw862xx_haptic`, `tran_fp`, `ports/mtk/*.c`, and `ports/transsion/*.c` were never compiled. Fixed in `80ef3da8e` by staging them in `device-modules/drivers/misc/lh8n/` with a dedicated `Makefile` and wiring `obj-y += drivers/misc/lh8n/` into `device-modules/Kbuild` and `device-modules/Makefile.ext`.
   2. **`panel-ft8726-fhdp-dsi-vdo-tm-lh8n.c` patch warnings in `ports.log`:** Updated `scripts/apply_lh8n_ports.sh` to match `.name = "ft8725_fhdp_dsi_vdo_txd_inx_120hz_x6837"` and removed the unused `dsi-panel-mot-txd-ili7807s-672-fhd-dphy-vdo-120hz.h` include replacement.
+- **Run `46872652577` (verification):** Passed in 19m36s (`595` modules, `0` errors across all 13 external module steps, `0` warnings in `ports.log`, `0` modpost warnings). All 21 `drivers/misc/lh8n/*.ko` modules compiled and linked with zero warnings or errors.
