@@ -1,0 +1,130 @@
+name: Build LH8n 6.6 Kernel
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'docs/**'
+      - 'analysis/**'
+      - 'README.md'
+      - '**.md'
+  workflow_dispatch:
+    inputs:
+      clean_build:
+        description: 'Clear cached KERNEL_OBJ before building'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TOOLS_DIR: ${{ runner.temp }}/lh8n-tools
+  CLANG_VER: clang-r510928
+
+jobs:
+  build:
+    name: Build arm64 GKI 6.6 + Modules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository (shallow)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install host build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison cpio curl flex kmod libelf-dev libssl-dev lz4 pigz python3 tar zstd
+
+      - name: Cache AOSP Clang & kernel-build-tools
+        id: cache-tools
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.TOOLS_DIR }}
+          key: lh8n-aosp-tools-${{ env.CLANG_VER }}-v1
+
+      - name: Download AOSP Clang & kernel-build-tools (on cache miss)
+        if: steps.cache-tools.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "${TOOLS_DIR}/clang" "${TOOLS_DIR}/kbt"
+          curl -fsSL "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/${CLANG_VER}.tar.gz" \
+            | tar -xz -C "${TOOLS_DIR}/clang" &
+          PID_CLANG=$!
+          curl -fsSL "https://android.googlesource.com/kernel/prebuilts/build-tools/+archive/refs/heads/main/linux-x86.tar.gz" \
+            | tar -xz -C "${TOOLS_DIR}/kbt" &
+          PID_KBT=$!
+          wait $PID_CLANG
+          wait $PID_KBT
+          "${TOOLS_DIR}/clang/bin/clang" --version
+          "${TOOLS_DIR}/kbt/bin/pahole" --version
+
+      - name: Cache KERNEL_OBJ (incremental Kbuild)
+        if: inputs.clean_build != true
+        uses: actions/cache@v4
+        with:
+          path: out/KERNEL_OBJ
+          key: lh8n-kobj-${{ hashFiles('configs/lh8n-6.6.config', 'device-modules/kernel/configs/*.config', 'kernel/Makefile') }}
+          restore-keys: |
+            lh8n-kobj-
+
+      - name: Apply LH8n ports & build kernel, DTB/DTBO, and external modules
+        env:
+          CLANG: ${{ env.TOOLS_DIR }}/clang
+          KBT: ${{ env.TOOLS_DIR }}/kbt
+        run: |
+          export JOBS=$(nproc)
+          bash scripts/apply_lh8n_ports.sh
+          bash scripts/build_lh8n_ports.sh
+
+      - name: Package Image.gz, modules archive, and build summary
+        if: success()
+        run: |
+          mkdir -p out/dist
+          cp out/KERNEL_OBJ/arch/arm64/boot/Image out/dist/Image
+          pigz -9 -c out/dist/Image > out/dist/Image.gz
+          cp out/dtb/lh8n.dtb out/dist/lh8n.dtb
+          cp out/dtb/dtbo.img out/dist/dtbo.img
+          cp out/KERNEL_OBJ/.config out/dist/lh8n-6.6.config
+          cp out/KERNEL_OBJ/Module.symvers out/dist/Module.symvers
+          tar -I "zstd -T0 -19" -cf out/dist/modules.tar.zst -C out/modules .
+
+          {
+            echo "## LH8n 6.6 Build Summary"
+            echo ""
+            echo "| Artifact | Size (bytes) | SHA256 |"
+            echo "| --- | ---: | --- |"
+            for f in Image Image.gz lh8n.dtb dtbo.img modules.tar.zst; do
+              sz=$(stat -c%s "out/dist/$f")
+              sum=$(sha256sum "out/dist/$f" | awk '{print $1}')
+              echo "| \`$f\` | $sz | \`$sum\` |"
+            done
+            echo ""
+            echo "- **Built modules:** $(ls -1 out/modules/*.ko | wc -l)"
+            echo "- **Kernel release:** $(cat out/KERNEL_OBJ/include/config/kernel.release)"
+          } | tee out/dist/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload build logs (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lh8n-6.6-build-logs
+          path: |
+            out/ports.log
+            out/logs/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Upload kernel, DTB/DTBO, and modules
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lh8n-6.6-artifacts
+          path: out/dist/
+          retention-days: 14

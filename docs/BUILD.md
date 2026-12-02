@@ -134,3 +134,25 @@ transitive dependency closure.
 `scripts/repack_images_lineage.py --strip-recovery` builds the reduced vendor
 ramdisk variant discussed in `FLASH_TEST.md` and
 `KERNEL_BOOTABILITY_ANALYSIS.md`.
+
+## GitHub Actions CI build
+
+For headless builds without a local x86_64 Linux machine, use
+[`.github/workflows/build-lh8n-6.6.yml`](../.github/workflows/build-lh8n-6.6.yml):
+
+- **Triggers:** Pushes to `main` (ignoring `docs/**`, `analysis/**`, and `*.md`)
+  or manual `workflow_dispatch` (with an optional `clean_build` boolean to skip
+  the `out/KERNEL_OBJ` cache).
+- **Caching & Speed:**
+  - Shallow checkout (`fetch-depth: 1`) and `concurrency.cancel-in-progress: true`.
+  - Caches AOSP `clang-r510928` and `kernel-build-tools/linux-x86` (`actions/cache@v4`),
+    downloading both in parallel on cache miss.
+  - Caches `out/KERNEL_OBJ` keyed on the kernel config fragments and top-level
+    `kernel/Makefile` for fast incremental builds.
+  - Compresses all built `.ko` modules into `modules.tar.zst` (`zstd -T0 -19`)
+    and generates `Image.gz` via `pigz -9`.
+- **Artifacts:**
+  - `lh8n-6.6-artifacts`: `Image`, `Image.gz`, `lh8n.dtb`, `dtbo.img`,
+    `lh8n-6.6.config`, `Module.symvers`, and `modules.tar.zst`.
+  - `lh8n-6.6-build-logs`: always uploaded (`out/ports.log` and `out/logs/`) for
+    troubleshooting failed builds.
