@@ -37,3 +37,4 @@ subdir-ccflags-y += \
 	-I$(MTK_CUSTOM_PATH)/power_throttling
 subdir-ccflags-y += \
     -I$(MTK_CUSTOM_PATH)/pbm
+obj-m += flashlights-aw36515.o

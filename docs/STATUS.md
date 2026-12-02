@@ -58,3 +58,7 @@
 4. Flash inactive slot only, with a verified 5.10 fallback.
 5. Bring up missing source-less modules incrementally: display/touch/charging
    first, then camera/audio/fingerprint/haptic/LED.
+
+## Incremental port update
+
+- Ported 14 missing stock modules (`opsMediator`, `flashlights-aw36515`, `leds-aw22xxx`, `aw862xx_haptic`, `snd-soc-fs1599`, `tran_fp`, `prop_ta_class`, `rfc_ta`, `pca_rfc_ta`, `mtk_tran_hvdcp20`, `mtk_tran_tc30`, `tran_auto_test`, `tran_chg`, `tran_water_detect`) from `analysis/decompiled/` into `ports/` and `device-modules/` with 6.6 API compatibility (`class_create` 1-arg, `i2c_driver.probe` 1-arg, `void` `i2c_driver.remove`).

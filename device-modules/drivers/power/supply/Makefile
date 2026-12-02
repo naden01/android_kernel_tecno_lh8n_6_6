@@ -84,3 +84,11 @@ obj-$(CONFIG_TRAN_COMMON_CLASS) += tran_common_class.o
 
 # LH8n Richtek HL7138 charge pump (ported from the 6.12 reference)
 obj-$(CONFIG_CHARGER_HL7138) += hl7138.o
+obj-m += prop_ta_class.o
+obj-m += rfc_ta.o
+obj-m += pca_rfc_ta.o
+obj-m += mtk_tran_hvdcp20.o
+obj-m += mtk_tran_tc30.o
+obj-m += tran_auto_test.o
+obj-m += tran_chg.o
+obj-m += tran_water_detect.o

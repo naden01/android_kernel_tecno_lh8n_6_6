@@ -18,3 +18,4 @@ ifeq ($(CONFIG_GCOV_KERNEL),y)
 GCOV_PROFILE := y
 endif
 
+obj-m += leds-aw22xxx.o

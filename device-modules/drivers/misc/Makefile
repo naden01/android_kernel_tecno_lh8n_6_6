@@ -6,3 +6,5 @@
 obj-y				+= mediatek/
 obj-y				+= xiaomi/
 obj-y				+= perf_helper/
+obj-m += aw862xx_haptic.o
+obj-m += tran_fp.o

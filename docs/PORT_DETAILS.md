@@ -74,3 +74,24 @@ Ghidra output (`notes/DECOMP_FINDINGS.md`, `work/decompiled/`) records their DT
 bindings and sysfs/proc shape, so they can be reconstructed incrementally after
 boot. Charging will use Gold's MediaTek MT6360 stack plus `hl7138`;
 haptic/LED/audio amp will be absent until their replacements are written.
+
+## Incremental peripheral & charging ports (6.6)
+
+The following 14 missing stock modules were reconstructed from `analysis/decompiled/` and wired into `ports/` and `device-modules/` for Linux 6.6:
+
+| Module | Subsystem | Staged Source | Device-Modules Target |
+| --- | --- | --- | --- |
+| `opsMediator` | Display/Touch Mediator | `ports/touch/opsMediator/` | `device-modules/drivers/input/touchscreen/opsMediator/` |
+| `flashlights-aw36515` | Flashlight (I2C) | `ports/peripherals/flashlights-aw36515.c` | `device-modules/drivers/misc/mediatek/flashlight/flashlights-aw36515.c` |
+| `leds-aw22xxx` | RGB LED (I2C) | `ports/peripherals/leds-aw22xxx.c` | `device-modules/drivers/leds/leds-aw22xxx.c` |
+| `aw862xx_haptic` | Haptic LRA (I2C) | `ports/peripherals/aw862xx_haptic.c` | `device-modules/drivers/misc/aw862xx_haptic.c` |
+| `snd-soc-fs1599` | Smart PA Audio (I2C/ASoC) | `ports/peripherals/snd-soc-fs1599.c` | `device-modules/sound/soc/codecs/snd-soc-fs1599.c` |
+| `tran_fp` | Fingerprint | `ports/peripherals/tran_fp.c` | `device-modules/drivers/misc/tran_fp.c` |
+| `prop_ta_class` | TA Class | `ports/power/prop_ta_class.{c,h}` | `device-modules/drivers/power/supply/prop_ta_class.{c,h}` |
+| `rfc_ta` | RFC Travel Adapter | `ports/power/rfc_ta.c` | `device-modules/drivers/power/supply/rfc_ta.c` |
+| `pca_rfc_ta` | PCA RFC Travel Adapter | `ports/power/pca_rfc_ta.c` | `device-modules/drivers/power/supply/pca_rfc_ta.c` |
+| `mtk_tran_hvdcp20` | HVDCP 2.0 Charging | `ports/power/mtk_tran_hvdcp20.c` | `device-modules/drivers/power/supply/mtk_tran_hvdcp20.c` |
+| `mtk_tran_tc30` | TC3.0 Charging | `ports/power/mtk_tran_tc30.c` | `device-modules/drivers/power/supply/mtk_tran_tc30.c` |
+| `tran_auto_test` | Charging Auto Test | `ports/power/tran_auto_test.c` | `device-modules/drivers/power/supply/tran_auto_test.c` |
+| `tran_chg` | Charging Manager | `ports/power/tran_chg.c` | `device-modules/drivers/power/supply/tran_chg.c` |
+| `tran_water_detect` | USB Water Detection | `ports/power/tran_water_detect.c` | `device-modules/drivers/power/supply/tran_water_detect.c` |

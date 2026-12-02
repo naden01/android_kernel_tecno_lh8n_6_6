@@ -25,3 +25,4 @@ subdir-ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/input/touchscreen/tran_touc
 obj-m += tran_touch/
 obj-m += focaltech_noflash_common/
 obj-m += ilitek_common/
+obj-m += opsMediator/
