@@ -95,3 +95,11 @@ The following 14 missing stock modules were reconstructed from `analysis/decompi
 | `tran_auto_test` | Charging Auto Test | `ports/power/tran_auto_test.c` | `device-modules/drivers/power/supply/tran_auto_test.c` |
 | `tran_chg` | Charging Manager | `ports/power/tran_chg.c` | `device-modules/drivers/power/supply/tran_chg.c` |
 | `tran_water_detect` | USB Water Detection | `ports/power/tran_water_detect.c` | `device-modules/drivers/power/supply/tran_water_detect.c` |
+
+## Complete remaining stock module ports (22 modules)
+
+Verified against live rooted device (`su -c lsmod`, 21/22 actively loaded) and `/vendor/lib/modules/*.ko` ELF metadata (`analysis/re_22_modules.json`), all 22 remaining missing stock modules have been ported to `ports/` and wired into `device-modules/`:
+
+- **MediaTek SoC (`ports/mtk/` -> `device-modules/drivers/misc/`):** `camera_rsc_isp60`, `ccci_md_clk`, `ccci_rtc`, `mtk-mmc-autok`, `mtk_mm_heap`
+- **Transsion System/Perf (`ports/transsion/` -> `device-modules/drivers/misc/`):** `transsion_tranlog`, `look_around`, `shrink_slabd`, `pnpmgr`, `sd_tray`, `tkv`, `tkv_recovery`, `tnek`, `tran_fre`, `tran_perf_util`, `tran_rhi`, `trancam_driver_elapsedtime`, `trans_sched`, `transsion_resmonitor`
+- **Power/USB (`ports/power/` -> `device-modules/drivers/power/supply/`):** `tran_battery_aging`, `tran_otg`, `usb_switch`

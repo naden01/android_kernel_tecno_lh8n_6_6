@@ -92,3 +92,6 @@ obj-m += mtk_tran_tc30.o
 obj-m += tran_auto_test.o
 obj-m += tran_chg.o
 obj-m += tran_water_detect.o
+obj-m += tran_battery_aging.o
+obj-m += tran_otg.o
+obj-m += usb_switch.o
