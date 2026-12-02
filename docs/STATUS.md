@@ -63,3 +63,15 @@
 
 - Ported 14 missing stock modules (`opsMediator`, `flashlights-aw36515`, `leds-aw22xxx`, `aw862xx_haptic`, `snd-soc-fs1599`, `tran_fp`, `prop_ta_class`, `rfc_ta`, `pca_rfc_ta`, `mtk_tran_hvdcp20`, `mtk_tran_tc30`, `tran_auto_test`, `tran_chg`, `tran_water_detect`) from `analysis/decompiled/` into `ports/` and `device-modules/` with 6.6 API compatibility (`class_create` 1-arg, `i2c_driver.probe` 1-arg, `void` `i2c_driver.remove`).
 - Completed RE (`analysis/re_22_modules.json`) and 6.6 source ports for all remaining 22 missing stock modules (`camera_rsc_isp60`, `ccci_md_clk`, `ccci_rtc`, `mtk-mmc-autok`, `mtk_mm_heap`, `transsion_tranlog`, `look_around`, `shrink_slabd`, `pnpmgr`, `sd_tray`, `tkv`, `tkv_recovery`, `tnek`, `tran_fre`, `tran_perf_util`, `tran_rhi`, `trancam_driver_elapsedtime`, `trans_sched`, `transsion_resmonitor`, `tran_battery_aging`, `tran_otg`, `usb_switch`), verified against live `su -c lsmod`.
+
+## Remaining fixes & build/bringup checklist
+
+1. **Live DT `compatible` alignment (fixed in source):**
+   - `aw862xx_haptic`: added `"awinic,haptic_nv"` (verified at `/sys/firmware/devicetree/base/i2c@11f00000/awinic_haptic@58`).
+   - `snd-soc-fs1599`: added `"foursemi,fs15xx"` (verified at `fs15xx_pa@34` and `fs15xx_pa@35`).
+   - `flashlights-aw36515`: added `"mediatek,flashlights_aw36515"` and `#include "flashlight.h"`.
+2. **Build host requirement:**
+   - On-device Termux lacks `flex` (`LEX scripts/kconfig/lexer.lex.c`) and requires `HOSTCFLAGS="-Dbcmp=memcmp"` for bionic libc; full compilation must be run on an x86_64 Linux host using AOSP `clang-r510928` (`scripts/build_lh8n_ports.sh`).
+3. **Functional bringup still needed after compile:**
+   - The 22 newly ported `ports/mtk/`, `ports/transsion/`, and `tran_battery_aging`/`tran_otg`/`usb_switch` drivers are minimal 6.6 platform-driver skeletons; any hardware-specific sysfs/procfs/ioctl logic needed by userspace HALs (e.g. `tran_fp`, `tran_chg`, `pnpmgr`, `ccci_md_clk`, `ccci_rtc`) should be expanded incrementally from `analysis/decompiled/` and `analysis/re_22_modules.json` during boot testing.
+   - `adaptive-ts.ko` (and `old419` storage helpers `defrag_gc_ko`, `dev_gc`, `read_ahead`) are not yet wired because `tran_touch.ko` + `focaltech_noflash_common.ko` + `ilitek_common.ko` are already ported as the primary touch stack.

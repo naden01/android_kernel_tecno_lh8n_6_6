@@ -76,6 +76,7 @@ static const struct i2c_device_id fs1599_i2c_id[] = {
 MODULE_DEVICE_TABLE(i2c, fs1599_i2c_id);
 
 static const struct of_device_id fs1599_of_match[] = {
+	{ .compatible = "foursemi,fs15xx" },
 	{ .compatible = "foursemi,fs1599" },
 	{ }
 };

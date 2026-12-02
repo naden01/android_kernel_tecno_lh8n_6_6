@@ -11,6 +11,7 @@
 #include <linux/mutex.h>
 #include <linux/hrtimer.h>
 #include <linux/workqueue.h>
+#include "flashlight.h"
 #include "flashlight-core.h"
 
 #define AW36515_NAME "aw36515"
@@ -150,6 +151,7 @@ MODULE_DEVICE_TABLE(i2c, aw36515_i2c_id);
 
 static const struct of_device_id aw36515_i2c_of_match[] = {
 	{ .compatible = "awinic,aw36515" },
+	{ .compatible = "mediatek,flashlights_aw36515" },
 	{ }
 };
 MODULE_DEVICE_TABLE(of, aw36515_i2c_of_match);
