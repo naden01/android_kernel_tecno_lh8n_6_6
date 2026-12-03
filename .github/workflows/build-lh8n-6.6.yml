@@ -113,11 +113,12 @@ jobs:
       - name: Build flashable boot.img, vendor_boot.img, and dtbo.img
         if: success()
         run: |
-          MKBOOTIMG="${RUNNER_TEMP}/lh8n-tools/mkbootimg.py"
+          MKBOOTIMG_DIR="${RUNNER_TEMP}/lh8n-tools/mkbootimg"
+          MKBOOTIMG="${MKBOOTIMG_DIR}/mkbootimg.py"
           if [ ! -s "$MKBOOTIMG" ]; then
-            mkdir -p "$(dirname "$MKBOOTIMG")"
-            curl -fsSL "https://android.googlesource.com/platform/system/tools/mkbootimg/+/refs/heads/main/mkbootimg.py?format=TEXT" \
-              | base64 -d > "$MKBOOTIMG"
+            mkdir -p "$MKBOOTIMG_DIR"
+            curl -fsSL "https://android.googlesource.com/platform/system/tools/mkbootimg/+archive/refs/heads/main.tar.gz" \
+              | tar -xz -C "$MKBOOTIMG_DIR"
           fi
           python3 scripts/build_flashable_images.py \
             --mkbootimg "$MKBOOTIMG" \
