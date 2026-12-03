@@ -29,12 +29,8 @@
 #endif
 
 
-#define BIAS_OCP2138
-
-#ifdef BIAS_OCP2138
-extern int __attribute__ ((weak)) ocp2138_BiasPower_disable(u32 pwrdown_delay);
-extern int __attribute__ ((weak)) ocp2138_BiasPower_enable(u32 avdd, u32 avee,u32 pwrup_delay);
-#endif
+#include "tran_drm_panel_i2c.h"
+#include "tran_touch_core.h"
 
 static int tp_gesture_flag = 0;
 
@@ -263,28 +259,21 @@ static int lcm_unprepare(struct drm_panel *panel)
 	lcm_dcs_write_seq_static(ctx, 0x10);
 	usleep_range(100*1000, 100*1000+1);
 
-	pr_info("%s:disp: tp_gesture_flag:%d\n",__func__, tp_gesture_flag);
-	if(!tp_gesture_flag) {
-#ifdef BIAS_OCP2138
-		ocp2138_BiasPower_disable(5);
-#else
-		ctx->avee_en_gpio = devm_gpiod_get_index(ctx->dev, "avee", 0, GPIOD_OUT_HIGH);
-		if (IS_ERR(ctx->avee_en_gpio)) {
-			dev_info(ctx->dev, "[error]%s: cannot get avee_en_gpio 0 %ld\n", __func__, PTR_ERR(ctx->avee_en_gpio));
-			return PTR_ERR(ctx->avee_en_gpio);
+	tp_gesture_flag = tran_call_tp_cmd_handle(TRAN_TP_CMD_GET_GESTURE_ENABLE, NULL);
+	pr_info("%s:disp: tp_gesture_flag:%d\n", __func__, tp_gesture_flag);
+	if (!tp_gesture_flag) {
+		struct gpio_desc *bias_neg = devm_gpiod_get_index(ctx->dev, "bias", 1, GPIOD_OUT_HIGH);
+		if (!IS_ERR(bias_neg)) {
+			gpiod_set_value(bias_neg, 0);
+			devm_gpiod_put(ctx->dev, bias_neg);
 		}
-		gpiod_set_value(ctx->avee_en_gpio, 0);
-		devm_gpiod_put(ctx->dev, ctx->avee_en_gpio);
-		usleep_range(5000,5001);
+		usleep_range(5000, 5001);
 
-		ctx->avdd_en_gpio = devm_gpiod_get_index(ctx->dev, "avdd", 0, GPIOD_OUT_HIGH);
-		if (IS_ERR(ctx->avdd_en_gpio)) {
-			dev_info(ctx->dev, "[error]%s: cannot get avdd_en_gpio 1 %ld\n", __func__, PTR_ERR(ctx->avdd_en_gpio));
-			return PTR_ERR(ctx->avdd_en_gpio);
+		struct gpio_desc *bias_pos = devm_gpiod_get_index(ctx->dev, "bias", 0, GPIOD_OUT_HIGH);
+		if (!IS_ERR(bias_pos)) {
+			gpiod_set_value(bias_pos, 0);
+			devm_gpiod_put(ctx->dev, bias_pos);
 		}
-		gpiod_set_value(ctx->avdd_en_gpio, 0);
-		devm_gpiod_put(ctx->dev, ctx->avdd_en_gpio);
-#endif
 	}
 
 	ctx->error = 0;
@@ -308,38 +297,32 @@ static int lcm_prepare(struct drm_panel *panel)
 		return PTR_ERR(ctx->reset_gpio);
 	}
 	gpiod_set_value(ctx->reset_gpio, 0);
-	devm_gpiod_put(ctx->dev, ctx->reset_gpio);
 	usleep_range(5000,5001);
 
-#ifdef BIAS_OCP2138
-	ocp2138_BiasPower_enable(20,20,5);
-	usleep_range(1000,1001);
-#else
-
-	ctx->avdd_en_gpio = devm_gpiod_get_index(ctx->dev, "avdd", 0, GPIOD_OUT_HIGH);
-	if (IS_ERR(ctx->avdd_en_gpio)) {
-		dev_info(ctx->dev, "[error]%s: cannot get avdd_en_gpio 1 %ld\n", __func__, PTR_ERR(ctx->avdd_en_gpio));
-		return PTR_ERR(ctx->avdd_en_gpio);
+	{
+		struct gpio_desc *bias_pos = devm_gpiod_get_index(ctx->dev, "bias", 0, GPIOD_OUT_HIGH);
+		if (!IS_ERR(bias_pos)) {
+			gpiod_set_value(bias_pos, 1);
+			devm_gpiod_put(ctx->dev, bias_pos);
+		}
+		usleep_range(200, 250);
+		tran_panel_i2c_write_bytes(0x00, 0x0f);
+		tran_panel_i2c_write_bytes(0x01, 0x0f);
+		usleep_range(2000, 2001);
+		struct gpio_desc *bias_neg = devm_gpiod_get_index(ctx->dev, "bias", 1, GPIOD_OUT_HIGH);
+		if (!IS_ERR(bias_neg)) {
+			gpiod_set_value(bias_neg, 1);
+			devm_gpiod_put(ctx->dev, bias_neg);
+		}
+		usleep_range(5000, 5001);
 	}
-	gpiod_set_value(ctx->avdd_en_gpio, 1);
-	devm_gpiod_put(ctx->dev, ctx->avdd_en_gpio);
-	usleep_range(5000,5001);
-
-	ctx->avee_en_gpio = devm_gpiod_get_index(ctx->dev, "avee", 0, GPIOD_OUT_HIGH);
-	if (IS_ERR(ctx->avee_en_gpio)) {
-		dev_info(ctx->dev, "[error]%s: cannot get avee_en_gpio 0 %ld\n", __func__, PTR_ERR(ctx->avee_en_gpio));
-		return PTR_ERR(ctx->avee_en_gpio);
-	}
-	gpiod_set_value(ctx->avee_en_gpio, 1);
-	devm_gpiod_put(ctx->dev, ctx->avee_en_gpio);
-	usleep_range(5000,5001);
-#endif
 
 	gpiod_set_value(ctx->reset_gpio, 1);
 	usleep_range(5000,5001);
 	gpiod_set_value(ctx->reset_gpio, 0);
 	usleep_range(5000,5001);
 	gpiod_set_value(ctx->reset_gpio, 1);
+	devm_gpiod_put(ctx->dev, ctx->reset_gpio);
 	usleep_range(15000,15001);
 
 	lcm_panel_init(ctx);
@@ -523,7 +506,7 @@ static struct mtk_panel_params ext_params_30hz = {
         .dsc_line_buf_depth		= 9,
         .bp_enable				= 1,
         .bit_per_pixel			= 128,
-        .pic_height				= 2400,
+        .pic_height				= 2460,
         .pic_width				= 1080,
         .slice_height			= 10,
         .slice_width			= 540,
@@ -584,7 +567,7 @@ static struct mtk_panel_params ext_params_45hz = {
         .dsc_line_buf_depth		= 9,
         .bp_enable				= 1,
         .bit_per_pixel			= 128,
-        .pic_height				= 2400,
+        .pic_height				= 2460,
         .pic_width				= 1080,
         .slice_height			= 10,
         .slice_width			= 540,
@@ -645,7 +628,7 @@ static struct mtk_panel_params ext_params_60hz = {
         .dsc_line_buf_depth		= 9,
         .bp_enable				= 1,
         .bit_per_pixel			= 128,
-        .pic_height				= 2400,
+        .pic_height				= 2460,
         .pic_width				= 1080,
         .slice_height			= 10,
         .slice_width			= 540,
@@ -708,7 +691,7 @@ static struct mtk_panel_params ext_params_90hz = {
         .dsc_line_buf_depth		= 9,
         .bp_enable				= 1,
         .bit_per_pixel			= 128,
-        .pic_height				= 2400,
+        .pic_height				= 2460,
         .pic_width				= 1080,
         .slice_height			= 10,
         .slice_width			= 540,
@@ -771,7 +754,7 @@ static struct mtk_panel_params ext_params_120hz = {
         .dsc_line_buf_depth		= 9,
         .bp_enable				= 1,
         .bit_per_pixel			= 128,
-        .pic_height				= 2400,
+        .pic_height				= 2460,
         .pic_width				= 1080,
         .slice_height			= 10,
         .slice_width			= 540,
@@ -850,9 +833,7 @@ static int panel_ext_reset(struct drm_panel *panel, int on)
 
 static enum mtk_lcm_version panel_get_lcm_version(void)
 {
-	//MMI_STOPSHIP
-	// return MTK_LEGACY_LCM_DRV_WITH_BACKLIGHTCLASS;
-	return 3;
+	return MTK_LEGACY_LCM_DRV;
 }
 
 //MMI_STOPSHIP <#if 1>
@@ -1105,21 +1086,19 @@ static int lcm_probe(struct mipi_dsi_device *dsi)
 	}
 	devm_gpiod_put(dev, ctx->reset_gpio);
 
-#ifndef BIAS_OCP2138
-	ctx->avdd_en_gpio = devm_gpiod_get_index(dev, "avdd", 0, GPIOD_OUT_HIGH);
+	ctx->avdd_en_gpio = devm_gpiod_get_index(dev, "bias", 0, GPIOD_OUT_HIGH);
 	if (IS_ERR(ctx->avdd_en_gpio)) {
-		dev_info(ctx->dev, "[error]%s: cannot get avdd_en_gpio 0 %ld\n", __func__, PTR_ERR(ctx->avdd_en_gpio));
+		dev_info(ctx->dev, "[error]%s: cannot get bias_pos 0 %ld\n", __func__, PTR_ERR(ctx->avdd_en_gpio));
 		return PTR_ERR(ctx->avdd_en_gpio);
 	}
 	devm_gpiod_put(ctx->dev, ctx->avdd_en_gpio);
 
-	ctx->avee_en_gpio = devm_gpiod_get_index(dev, "avee", 0, GPIOD_OUT_HIGH);
+	ctx->avee_en_gpio = devm_gpiod_get_index(dev, "bias", 1, GPIOD_OUT_HIGH);
 	if (IS_ERR(ctx->avee_en_gpio)) {
-		dev_info(ctx->dev, "[error]%s: cannot get avee_en_gpio 0 %ld\n", __func__, PTR_ERR(ctx->avee_en_gpio));
+		dev_info(ctx->dev, "[error]%s: cannot get bias_neg 1 %ld\n", __func__, PTR_ERR(ctx->avee_en_gpio));
 		return PTR_ERR(ctx->avee_en_gpio);
 	}
 	devm_gpiod_put(ctx->dev, ctx->avee_en_gpio);
-#endif
 
 	ctx->prepared = true;
 	ctx->enabled = true;
@@ -1168,13 +1147,11 @@ static void lcm_remove(struct mipi_dsi_device *dsi)
 
 static void lcm_shutdown(struct mipi_dsi_device *dsi)
 {
+	struct lcm *ctx = mipi_dsi_get_drvdata(dsi);
 
-        pr_info("%s\n", __func__);
-
-#ifdef BIAS_OCP2138
-                pr_info("%s: ocp2138_BiasPower_disable\n", __func__);
-                ocp2138_BiasPower_disable(5);
-#endif
+	pr_info("%s\n", __func__);
+	if (ctx && ctx->prepared)
+		lcm_unprepare(&ctx->panel);
 }
 
 static const struct of_device_id lcm_of_match[] = {

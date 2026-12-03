@@ -17,7 +17,7 @@ int tran_dsp_register_client(struct notifier_block *nb);
 int tran_dsp_unregister_client(struct notifier_block *nb);
 int tran_dsp_notifier_call_chain(unsigned long val, void *v);
 void tran_register_tp_func(void *func, int type);
-int tran_call_tp_cmd_handle(int cmd, void *data);
+int ops_mediator_call_tp_cmd_handle(int cmd, void *data);
 int tran_call_lcm_disable_vdd(void);
 
 #endif /* _OPS_MEDIATOR_H_ */

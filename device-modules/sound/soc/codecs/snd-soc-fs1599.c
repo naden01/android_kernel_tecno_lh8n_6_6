@@ -7,25 +7,166 @@
 #include <linux/kernel.h>
 #include <linux/i2c.h>
 #include <linux/of.h>
+#include <linux/delay.h>
+#include <linux/mutex.h>
 #include <sound/soc.h>
 #include <sound/pcm.h>
 
 #define FS1599_NAME "fs1599"
 
+#define FS1599_REG_STATUS	0x0e
+#define FS1599_REG_SYSCTRL	0x10
+#define FS1599_REG_AMPCTRL	0x11
+#define FS1599_REG_ACCKEY	0x1f
+#define FS1599_REG_BSTCTRL	0xc0
+
+#define FS1599_ACCKEY_UNLOCK	0xca91
+#define FS1599_SYSCTRL_RESET	0x0002
+#define FS1599_SYSCTRL_PWDN	0x0001
+#define FS1599_SYSCTRL_PWRON	0x0000
+#define FS1599_AMPCTRL_ON	0x00c0
+
 struct fs1599_priv {
 	struct i2c_client *client;
+	struct mutex lock;
+	bool initialized;
+	bool powered;
 };
+
+static int fs1599_reg_write(struct fs1599_priv *fs, u8 reg, u16 val)
+{
+	u8 buf[3] = { reg, (u8)(val >> 8), (u8)(val & 0xff) };
+	struct i2c_msg msg = {
+		.addr = fs->client->addr,
+		.flags = 0,
+		.len = sizeof(buf),
+		.buf = buf,
+	};
+	int ret, retry;
+
+	for (retry = 0; retry < 5; retry++) {
+		ret = i2c_transfer(fs->client->adapter, &msg, 1);
+		if (ret == 1)
+			return 0;
+		usleep_range(5000, 5100);
+	}
+	dev_err(&fs->client->dev, "i2c write reg 0x%02x failed: %d\n", reg, ret);
+	return ret < 0 ? ret : -EIO;
+}
+
+static int fs1599_reg_read(struct fs1599_priv *fs, u8 reg, u16 *val)
+{
+	u8 rbuf[2] = { 0 };
+	struct i2c_msg msgs[2] = {
+		{
+			.addr = fs->client->addr,
+			.flags = 0,
+			.len = 1,
+			.buf = &reg,
+		},
+		{
+			.addr = fs->client->addr,
+			.flags = I2C_M_RD,
+			.len = 2,
+			.buf = rbuf,
+		},
+	};
+	int ret, retry;
+
+	for (retry = 0; retry < 5; retry++) {
+		ret = i2c_transfer(fs->client->adapter, msgs, 2);
+		if (ret == 2) {
+			*val = ((u16)rbuf[0] << 8) | rbuf[1];
+			return 0;
+		}
+		usleep_range(5000, 5100);
+	}
+	dev_err(&fs->client->dev, "i2c read reg 0x%02x failed: %d\n", reg, ret);
+	return ret < 0 ? ret : -EIO;
+}
+
+static int fs1599_reg_init(struct fs1599_priv *fs)
+{
+	u16 status = 0;
+	int ret, retry;
+
+	for (retry = 0; retry < 5; retry++) {
+		fs1599_reg_write(fs, FS1599_REG_SYSCTRL, FS1599_SYSCTRL_RESET);
+		usleep_range(15000, 15100);
+		ret = fs1599_reg_write(fs, FS1599_REG_SYSCTRL, FS1599_SYSCTRL_PWDN);
+		if (ret < 0)
+			continue;
+		ret = fs1599_reg_read(fs, FS1599_REG_STATUS, &status);
+		if (ret == 0 && (status == 0x0003 || status == 0x0300)) {
+			fs->initialized = true;
+			return 0;
+		}
+	}
+	dev_warn(&fs->client->dev, "fs1599 init status=0x%04x\n", status);
+	return ret;
+}
+
+static int fs1599_start_up(struct fs1599_priv *fs)
+{
+	int ret = 0;
+
+	if (!fs->initialized)
+		fs1599_reg_init(fs);
+
+	ret |= fs1599_reg_write(fs, FS1599_REG_ACCKEY, FS1599_ACCKEY_UNLOCK);
+	ret |= fs1599_reg_write(fs, FS1599_REG_BSTCTRL, 0x0010);
+	ret |= fs1599_reg_write(fs, FS1599_REG_SYSCTRL, FS1599_SYSCTRL_PWRON);
+	ret |= fs1599_reg_write(fs, FS1599_REG_AMPCTRL, FS1599_AMPCTRL_ON);
+	usleep_range(10000, 10100);
+	ret |= fs1599_reg_write(fs, FS1599_REG_BSTCTRL, 0x0000);
+	ret |= fs1599_reg_write(fs, FS1599_REG_ACCKEY, 0x0000);
+	if (!ret)
+		fs->powered = true;
+	return ret;
+}
+
+static int fs1599_shut_down(struct fs1599_priv *fs)
+{
+	int ret = 0;
+
+	ret |= fs1599_reg_write(fs, FS1599_REG_AMPCTRL, 0x0000);
+	usleep_range(20000, 20100);
+	ret |= fs1599_reg_write(fs, FS1599_REG_SYSCTRL, FS1599_SYSCTRL_PWDN);
+	fs->powered = false;
+	return ret;
+}
 
 static int fs1599_hw_params(struct snd_pcm_substream *substream,
 			    struct snd_pcm_hw_params *params,
 			    struct snd_soc_dai *dai)
 {
+	struct fs1599_priv *fs = snd_soc_component_get_drvdata(dai->component);
+
+	if (!fs || !fs->client)
+		return -ENODEV;
+
+	mutex_lock(&fs->lock);
+	if (!fs->initialized)
+		fs1599_reg_init(fs);
+	mutex_unlock(&fs->lock);
 	return 0;
 }
 
 static int fs1599_mute(struct snd_soc_dai *dai, int mute, int direction)
 {
-	return 0;
+	struct fs1599_priv *fs = snd_soc_component_get_drvdata(dai->component);
+	int ret;
+
+	if (!fs || !fs->client)
+		return -ENODEV;
+
+	mutex_lock(&fs->lock);
+	if (mute)
+		ret = fs1599_shut_down(fs);
+	else
+		ret = fs1599_start_up(fs);
+	mutex_unlock(&fs->lock);
+	return ret;
 }
 
 static const struct snd_soc_dai_ops fs1599_dai_ops = {
@@ -58,7 +199,10 @@ static int fs1599_i2c_probe(struct i2c_client *client)
 		return -ENOMEM;
 
 	fs1599->client = client;
+	mutex_init(&fs1599->lock);
 	i2c_set_clientdata(client, fs1599);
+
+	fs1599_reg_init(fs1599);
 
 	return devm_snd_soc_register_component(&client->dev,
 					       &soc_component_dev_fs1599,
@@ -67,6 +211,14 @@ static int fs1599_i2c_probe(struct i2c_client *client)
 
 static void fs1599_i2c_remove(struct i2c_client *client)
 {
+	struct fs1599_priv *fs1599 = i2c_get_clientdata(client);
+
+	if (fs1599) {
+		mutex_lock(&fs1599->lock);
+		if (fs1599->powered)
+			fs1599_shut_down(fs1599);
+		mutex_unlock(&fs1599->lock);
+	}
 }
 
 static const struct i2c_device_id fs1599_i2c_id[] = {

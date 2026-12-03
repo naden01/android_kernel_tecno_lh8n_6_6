@@ -5,10 +5,9 @@
 #include <linux/module.h>
 #include <linux/platform_device.h>
 #include <linux/of.h>
+#include <linux/nvmem-consumer.h>
 
 static int crystal_exist_status = 1;
-unsigned int ccci_debug_enable;
-EXPORT_SYMBOL(ccci_debug_enable);
 
 int mtk_crystal_exist_status(void)
 {
@@ -19,10 +18,25 @@ EXPORT_SYMBOL(mtk_crystal_exist_status);
 static int ccci_rtc_probe(struct platform_device *pdev)
 {
 	struct device_node *np = pdev->dev.of_node;
+	struct nvmem_cell *cell;
+	u8 *buf;
+	size_t len = 0;
 	u32 val = 1;
 
-	if (np && !of_property_read_u32(np, "crystal_exist", &val))
+	cell = nvmem_cell_get(&pdev->dev, "external-32k");
+	if (!IS_ERR(cell)) {
+		buf = nvmem_cell_read(cell, &len);
+		nvmem_cell_put(cell);
+		if (!IS_ERR(buf)) {
+			if (len > 0)
+				crystal_exist_status = buf[0] ? 1 : 0;
+			kfree(buf);
+		}
+	} else if (PTR_ERR(cell) == -EPROBE_DEFER) {
+		return -EPROBE_DEFER;
+	} else if (np && !of_property_read_u32(np, "crystal_exist", &val)) {
 		crystal_exist_status = val ? 1 : 0;
+	}
 
 	dev_info(&pdev->dev, "ccci_rtc probed (crystal_exist=%d)\n",
 		 crystal_exist_status);

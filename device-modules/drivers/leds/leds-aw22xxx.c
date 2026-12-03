@@ -38,24 +38,30 @@ static int aw22xxx_i2c_read(struct aw22xxx_dev *aw, u8 reg, u8 *val)
 static void aw22xxx_brightness_work(struct work_struct *work)
 {
 	struct aw22xxx_dev *aw = container_of(work, struct aw22xxx_dev, brightness_work);
+	enum led_brightness brightness = READ_ONCE(aw->brightness);
 	u8 val = 0;
 
 	mutex_lock(&aw->lock);
-	aw22xxx_i2c_write(aw, 0x05, 0xff);
-	aw22xxx_i2c_read(aw, 0x04, &val);
+	if (aw22xxx_i2c_write(aw, 0x05, 0xff) < 0 ||
+	    aw22xxx_i2c_read(aw, 0x04, &val) < 0)
+		goto out;
 	aw22xxx_i2c_write(aw, 0x04, val & 0xfd);
-	aw22xxx_i2c_read(aw, 0x02, &val);
+	if (aw22xxx_i2c_read(aw, 0x02, &val) < 0)
+		goto out;
 	aw22xxx_i2c_write(aw, 0x02, val & 0xfe);
 
-	if (aw->brightness > 0) {
-		aw22xxx_i2c_read(aw, 0x02, &val);
+	if (brightness > 0) {
+		if (aw22xxx_i2c_read(aw, 0x02, &val) < 0)
+			goto out;
 		aw22xxx_i2c_write(aw, 0x02, val | 0x01);
-		aw22xxx_i2c_read(aw, 0x04, &val);
+		if (aw22xxx_i2c_read(aw, 0x04, &val) < 0)
+			goto out;
 		aw22xxx_i2c_write(aw, 0x04, val | 0x01);
 		aw22xxx_i2c_write(aw, 0xff, 0x00);
-		aw22xxx_i2c_write(aw, 0x0b, (u8)aw->brightness);
+		aw22xxx_i2c_write(aw, 0x0b, (u8)brightness);
 		aw22xxx_i2c_write(aw, 0x21, 0xe1);
 	}
+out:
 	mutex_unlock(&aw->lock);
 }
 
@@ -64,7 +70,7 @@ static void aw22xxx_set_brightness(struct led_classdev *cdev,
 {
 	struct aw22xxx_dev *aw = container_of(cdev, struct aw22xxx_dev, cdev);
 
-	aw->brightness = brightness;
+	WRITE_ONCE(aw->brightness, brightness);
 	schedule_work(&aw->brightness_work);
 }
 
@@ -86,7 +92,7 @@ static int aw22xxx_i2c_probe(struct i2c_client *client)
 	aw->cdev.max_brightness = 255;
 	aw->cdev.brightness_set = aw22xxx_set_brightness;
 
-	ret = devm_led_classdev_register(&client->dev, &aw->cdev);
+	ret = led_classdev_register(&client->dev, &aw->cdev);
 	if (ret)
 		return ret;
 
@@ -98,6 +104,7 @@ static void aw22xxx_i2c_remove(struct i2c_client *client)
 {
 	struct aw22xxx_dev *aw = i2c_get_clientdata(client);
 
+	led_classdev_unregister(&aw->cdev);
 	cancel_work_sync(&aw->brightness_work);
 }
 

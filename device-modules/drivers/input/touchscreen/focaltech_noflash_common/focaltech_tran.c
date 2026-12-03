@@ -166,6 +166,7 @@ static const struct tran_gesture_chip_map fts_gestures_maps[] = {
 
 static const char *support_list[] = {
 	"ft8725",
+	"ft8726",
 	NULL,
 };
 
