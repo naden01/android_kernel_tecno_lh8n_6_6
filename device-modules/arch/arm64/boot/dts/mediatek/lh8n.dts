@@ -2823,7 +2823,7 @@
 	};
 
 	cqdma-controller@10212000 {
-		compatible = "mediatek,mt6765-cqdma";
+		compatible = "mediatek,mt6853-cqdma";
 		reg = <0x00 0x10212000 0x00 0x80 0x00 0x10212100 0x00 0x80 0x00 0x10212200 0x00 0x80 0x00 0x10212300 0x00 0x80>;
 		interrupts = <0x00 0x9a 0x04 0x00 0x00 0x9b 0x04 0x00 0x00 0x9c 0x04 0x00 0x00 0x9d 0x04 0x00>;
 		clocks = <0x02 0x2d>;
@@ -2949,7 +2949,7 @@
 	};
 
 	scp_dvfs {
-		compatible = "mediatek,scp_dvfs";
+		compatible = "mediatek,scp-dvfs";
 		clocks = <0x15 0x02 0x15 0xa1 0x15 0x66 0x15 0x94 0x15 0x5a 0x15 0x6f 0x15 0x52 0x15 0x51 0x15 0x5e>;
 		clock-names = "clk_mux", "clk_pll_0", "clk_pll_1", "clk_pll_2", "clk_pll_3", "clk_pll_4", "clk_pll_5", "clk_pll_6", "clk_pll_7";
 		dvfs-opp = <0x86470 0xb71b0 0x00 0x10 0xfa 0x00 0x00 0x927c0 0xb71b0 0x01 0x108 0x14a 0x07 0x00 0x9eb10 0xb71b0 0x02 0x204 0x190 0x03 0x00 0xb1008 0xb71b0 0x03 0x302 0x270 0x01 0x03>;
@@ -4531,7 +4531,7 @@
 		mt6360_pmu@34 {
 			#interrupt-cells = <0x02>;
 			status = "ok";
-			compatible = "mediatek,mt6360_pmu";
+			compatible = "mediatek,mt6360";
 			reg = <0x34>;
 			wakeup-source;
 			interrupt-controller;
@@ -4541,7 +4541,7 @@
 			phandle = <0xc1>;
 
 			chg {
-				compatible = "mediatek,mt6360_chg";
+				compatible = "mediatek,mt6360-chg";
 				vinovp = <0xdd40a0>;
 				io-channels = <0xbc 0x00 0xbc 0x01 0xbc 0x03 0xbc 0x04 0xbc 0x05 0xbc 0x06 0xbc 0x08 0xbc 0x0a>;
 				io-channel-names = "USBID", "VBUSDIV5", "VSYS", "VBAT", "IBUS", "IBAT", "TEMP_JC", "TS";
@@ -4578,13 +4578,13 @@
 			};
 
 			adc {
-				compatible = "mediatek,mt6360_adc";
+				compatible = "mediatek,mt6360-adc";
 				#io-channel-cells = <0x01>;
 				phandle = <0xbc>;
 			};
 
 			led {
-				compatible = "mediatek,mt6360_led";
+				compatible = "mediatek,mt6360-led";
 				rgbon_sync = <0x01>;
 				phandle = <0x174>;
 
@@ -4657,8 +4657,8 @@
 				};
 			};
 
-			pmic {
-				compatible = "mediatek,mt6360_pmic";
+			regulator {
+				compatible = "mediatek,mt6360-regulator";
 				phandle = <0x175>;
 
 				buck1 {
@@ -4696,10 +4696,6 @@
 					regulator-allowed-modes = <0x00 0x02>;
 					regulator-always-on;
 				};
-			};
-
-			ldo {
-				compatible = "mediatek,mt6360_ldo";
 
 				ldo1 {
 					regulator-compatible = "LDO1";
@@ -4740,7 +4736,7 @@
 		};
 
 		usb_type_c@4e {
-			compatible = "mediatek,usb_type_c";
+			compatible = "mediatek,mt6360_typec";
 			reg = <0x4e>;
 			mt-dual,supported_modes = <0x00>;
 			mt-tcpc,name = "type_c_port0";
@@ -5747,7 +5743,7 @@
 			};
 
 			mt6359p_clock_buffer {
-				compatible = "mediatek,clock_buffer";
+				compatible = "mediatek,mt6833-clkbuf";
 				mediatek,xo-mode-num = <0x04>;
 				mediatek,xo-buf-support = <0x01 0x01 0x01 0x01 0x00 0x00 0x01>;
 				mediatek,xo-buf-allow-control = <0x00 0x01 0x01 0x01 0x00 0x00 0x01>;
@@ -5824,7 +5820,7 @@
 	};
 
 	spmi@10027000 {
-		compatible = "mediatek,mt6833-spmi";
+		compatible = "mediatek,mt6833-spmi-m";
 		reg = <0x00 0x10027000 0x00 0x8ff 0x00 0x10027900 0x00 0x500 0x00 0x10029000 0x00 0x100>;
 		reg-names = "pmif", "pmifmpu", "spmimst";
 		interrupts = <0x00 0xdd 0x04 0x00>;
@@ -5978,7 +5974,7 @@
 	};
 
 	mtk_sec_dmaheap {
-		compatible = "mediatek,dmaheap-region-base";
+		compatible = "mediatek,dmaheap-mtk-sec-region";
 		iommus = <0x59 0x00>;
 	};
 
@@ -6000,6 +5996,7 @@
 		clock-num = <0x03>;
 		operating-points-v2 = <0x9c>;
 		dvfsrc-vcore-supply = <0x2e>;
+		mmdvfs-dvfsrc-vcore-supply = <0x2e>;
 		interconnects = <0x5f 0x30017 0x5f 0x10000>;
 		interconnect-names = "disp_hrt_qos";
 		mediatek,mailbox-gce = <0x79>;
@@ -6427,7 +6424,7 @@
 	};
 
 	usb_boost_manager {
-		compatible = "mediatek,usb_boost", "mediatek,mt6833-usb_boost";
+		compatible = "mediatek,usb-boost", "mediatek,mt6833-usb_boost";
 		interconnects = <0x68 0x18 0x68 0x00>;
 		interconnect-names = "icc-bw";
 		required-opps = <0x69>;
@@ -6491,6 +6488,13 @@
 		slave_mivr_diff = <0x186a0>;
 		vbat_threshold = <0x1036>;
 		phandle = <0x1db>;
+	};
+
+	battery-manager {
+		compatible = "mediatek,battery manager";
+		gauge1 = <0xd5>;
+		charger = <0x58>;
+		bootmode = <0x56>;
 	};
 
 	tc30 {
@@ -7430,12 +7434,12 @@
 		mt6360_led = "/i2c@11e01000/mt6360_pmu@34/led";
 		fl_core_0 = "/i2c@11e01000/mt6360_pmu@34/led/fled/flash@0/port@0/endpoint";
 		fl_core_1 = "/i2c@11e01000/mt6360_pmu@34/led/fled/flash@1/port@1/endpoint";
-		mt6360_pmic = "/i2c@11e01000/mt6360_pmu@34/pmic";
-		mt6360_mdla_buck_reg = "/i2c@11e01000/mt6360_pmu@34/pmic/buck1";
-		mt_pmic_vfp_ldo_reg = "/i2c@11e01000/mt6360_pmu@34/ldo/ldo1";
-		mt_pmic_vtp_ldo_reg = "/i2c@11e01000/mt6360_pmu@34/ldo/ldo2";
-		mt_pmic_vmc_ldo_reg = "/i2c@11e01000/mt6360_pmu@34/ldo/ldo3";
-		mt_pmic_vmch_ldo_reg = "/i2c@11e01000/mt6360_pmu@34/ldo/ldo5";
+		mt6360_pmic = "/i2c@11e01000/mt6360_pmu@34/regulator";
+		mt6360_mdla_buck_reg = "/i2c@11e01000/mt6360_pmu@34/regulator/buck1";
+		mt_pmic_vfp_ldo_reg = "/i2c@11e01000/mt6360_pmu@34/regulator/ldo1";
+		mt_pmic_vtp_ldo_reg = "/i2c@11e01000/mt6360_pmu@34/regulator/ldo2";
+		mt_pmic_vmc_ldo_reg = "/i2c@11e01000/mt6360_pmu@34/regulator/ldo3";
+		mt_pmic_vmch_ldo_reg = "/i2c@11e01000/mt6360_pmu@34/regulator/ldo5";
 		mt6360_typec = "/i2c@11e01000/usb_type_c@4e";
 		i2c6 = "/i2c@11f00000";
 		speaker_amp = "/i2c@11f00000/speaker_amp@34";

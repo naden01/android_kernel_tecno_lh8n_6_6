@@ -432,9 +432,11 @@ static int lcm_prepare(struct drm_panel *panel)
 
 	if (tran_is_lcm_poweroff) {
 		ctx->reset_gpio = devm_gpiod_get(ctx->dev, "reset", GPIOD_OUT_HIGH);
-		if (IS_ERR(ctx->reset_gpio))
+		if (IS_ERR(ctx->reset_gpio)) {
 			pr_err("[error]%s: cannot get reset_gpio %ld\n",
 			       __func__, PTR_ERR(ctx->reset_gpio));
+			return PTR_ERR(ctx->reset_gpio);
+		}
 		gpiod_set_value(ctx->reset_gpio, 0);
 		mdelay(5);
 		devm_gpiod_put(ctx->dev, ctx->reset_gpio);
@@ -680,6 +682,9 @@ static int mtk_panel_ext_param_set(struct drm_panel *panel,
 	struct drm_display_mode *m = get_mode_by_id(connector, mode);
 	int ret = 0;
 
+	if (!m)
+		return 1;
+
 	if (drm_mode_vrefresh(m) == 120)
 		ext->params = &ext_params_120hz;
 	else if (drm_mode_vrefresh(m) == 90)
@@ -885,9 +890,11 @@ static void lcm_shutdown(struct mipi_dsi_device *dsi)
 		pr_info("%s  lcm poweroff = %d, ctp_gesture = %d \n",
 			__func__, tran_is_lcm_poweroff, tran_new_gesture_fun_enable);
 		ctx->reset_gpio = devm_gpiod_get(ctx->dev, "reset", GPIOD_OUT_HIGH);
-		if (IS_ERR(ctx->reset_gpio))
+		if (IS_ERR(ctx->reset_gpio)) {
 			pr_err("[error]%s: cannot get reset_gpio %ld\n",
 			       __func__, PTR_ERR(ctx->reset_gpio));
+			return;
+		}
 		gpiod_set_value(ctx->reset_gpio, 0);
 		devm_gpiod_put(ctx->dev, ctx->reset_gpio);
 		mdelay(2);

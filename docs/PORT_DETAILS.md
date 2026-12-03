@@ -27,7 +27,7 @@ on these nodes, so the LH8n sources must be built into `vendor_dlkm`.
 | `tran_touch` | `touch/tran_touch/` | standalone external module dir | Exports `register_ts_controller`, `unregister_ts_controller`, `tran_call_tp_cmd_handle`, `tran_focaltech_lcd_need_reset`, `debug_en`. Both touch vendors and both panels call into it. |
 | `focaltech_noflash_common` | `touch/focaltech_noflash_common/` | standalone external module dir | Build after `tran_touch`; its Makefile is already `obj-m` and needs only the include path to `tran_touch`. |
 | `ilitek_common` | `touch/ilitek_common/` | standalone external module dir | Same ordering as Focaltech. |
-| `hl7138` | `power/hl7138.c` | NOT BUILT — see below | Stock DTBO has `richtek,hl7138`/`hl7139`, but the 6.12 reference source is incomplete: it uses an undefined `enum dpdm_ctrl_status` and six `charger_ops` fields (`soft_reset`, `set_dp_dm`, `get_dp_dm`, `i2c_trans`, `init_adc`, `reset_ucp`) absent from every available `charger_class.h`. Needs a real port, not a compile fix. |
+| `hl7138` | `power/hl7138.c` | `device-modules/drivers/power/supply/hl7138.c` | Ported from 6.12 reference by `patch_hl7138.py` and patched for real `TDIE`/`VTS` ADC formulas, `CHARGER_DEV_NOTIFY_*` enum alignment, unmasked fault IRQs, `force_adc_en`, and `.kick_wdt`. |
 | `tran_common_class` | `power/tran_common_class.c/.h` | `kernel_device_modules-6.6/drivers/power/supply/` | Helper class used by Transsion charging modules. Enabled as `CONFIG_TRAN_COMMON_CLASS=m`; `dev_set_name()` needed a `"%s"` format argument for 6.6's `-Wformat-security`. |
 
 ## Required edits before compiling
@@ -100,6 +100,6 @@ The following 14 missing stock modules were reconstructed from `analysis/decompi
 
 Verified against live rooted device (`su -c lsmod`, 21/22 actively loaded) and `/vendor/lib/modules/*.ko` ELF metadata (`analysis/re_22_modules.json`), all 22 remaining missing stock modules have been ported to `ports/` and wired into `device-modules/`:
 
-- **MediaTek SoC (`ports/mtk/` -> `device-modules/drivers/misc/`):** `camera_rsc_isp60`, `ccci_md_clk`, `ccci_rtc`, `mtk-mmc-autok`, `mtk_mm_heap`
+- **MediaTek SoC (`ports/mtk/` -> `device-modules/drivers/misc/lh8n/`):** `ccci_md_clk`, `ccci_rtc` (`camera_rsc_isp60`, `mtk-mmc-autok`, `mtk_mm_heap` removed due to symbol collisions / 6.6 obsolescence)
 - **Transsion System/Perf (`ports/transsion/` -> `device-modules/drivers/misc/`):** `transsion_tranlog`, `look_around`, `shrink_slabd`, `pnpmgr`, `sd_tray`, `tkv`, `tkv_recovery`, `tnek`, `tran_fre`, `tran_perf_util`, `tran_rhi`, `trancam_driver_elapsedtime`, `trans_sched`, `transsion_resmonitor`
 - **Power/USB (`ports/power/` -> `device-modules/drivers/power/supply/`):** `tran_battery_aging`, `tran_otg`, `usb_switch`

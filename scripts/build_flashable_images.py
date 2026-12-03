@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build ready-to-flash boot.img, vendor_boot.img, and dtbo.img from 6.6 CI outputs.
+"""Build ready-to-flash boot.img, vendor_boot.img, dtbo.img, and vendor_modules.
 
 Uses prebuilt/ramdisk/ (generic boot ramdisk, stripped vendor_boot ramdisk
 cpio, base modules.load, and v4 header metadata) plus the 6.6 Image.gz,
-lh8n.dtb, dtbo.img, and built .ko modules, assembling the final v4 images
-with AOSP mkbootimg.py.
+lh8n.dtb, dtbo.img, and built .ko modules, resolving transitive 6.6 module
+dependencies via depmod and assembling the v4 images with AOSP mkbootimg.py.
 """
 from pathlib import Path
 import argparse
@@ -28,16 +28,21 @@ ALIASES = {
     'fmradio_drv_mt6631.ko': 'fmradio_drv_mt6631_6635.ko',
 }
 
+# Touch stack must load before panels (panels call tran_call_tp_cmd_handle).
+EARLY = [
+    'tran_touch.ko',
+    'focaltech_noflash_common.ko',
+    'ilitek_common.ko',
+]
+
 # Ported LH8n 6.6 modules required in vendor_boot even if absent from the base load list.
 PRESERVE = [
     'tran_drm_panel_i2c.ko',
-    'tran_touch.ko',
     'opsMediator.ko',
-    'focaltech_noflash_common.ko',
-    'ilitek_common.ko',
     'gf_spi_tee.ko',
     'mcDrvModule.ko',
     'mcDrvModule-ffa.ko',
+    'mtk_battery_manager.ko',
     'tran_common_class.ko',
     'hl7138.ko',
     'prop_ta_class.ko',
@@ -56,11 +61,8 @@ PRESERVE = [
     'leds-aw22xxx.ko',
     'snd-soc-fs1599.ko',
     'tran_fp.ko',
-    'camera_rsc_isp60.ko',
     'ccci_md_clk.ko',
     'ccci_rtc.ko',
-    'mtk-mmc-autok.ko',
-    'mtk_mm_heap.ko',
     'look_around.ko',
     'pnpmgr.ko',
     'sd_tray.ko',
@@ -130,8 +132,10 @@ def strip_cpio_trailer(cpio_bytes: bytes) -> bytes:
     raise ValueError('TRAILER!!! not found in base cpio')
 
 
-def gen_depmod(moddir: Path, kobj: Path) -> str:
+def run_depmod(moddir: Path, kobj: Path, prefix: str = '/lib/modules/') -> tuple[str, dict[str, list[str]]]:
+    """Run depmod on moddir, rewrite modules.dep paths, and return (release, dep_map)."""
     release = (kobj / 'include/config/kernel.release').read_text().strip()
+    dep_map: dict[str, list[str]] = {}
     with tempfile.TemporaryDirectory() as td:
         td_path = Path(td)
         mdir = td_path / 'lib/modules' / release
@@ -142,21 +146,28 @@ def gen_depmod(moddir: Path, kobj: Path) -> str:
             src = kobj / name
             if src.exists():
                 shutil.copy2(src, mdir / name)
-        subprocess.run(['depmod', '-b', str(td_path), release], check=True, capture_output=True)
+        res = subprocess.run(['depmod', '-b', str(td_path), release], capture_output=True, text=True)
+        if res.returncode != 0:
+            raise RuntimeError(f'depmod failed ({res.returncode}): {res.stderr}')
+        if res.stderr.strip():
+            print(f'depmod warnings:\n{res.stderr.strip()}')
 
         def prefix_all(s: str) -> str:
-            return ' '.join('/lib/modules/' + x for x in s.split() if x)
+            return ' '.join(prefix + x for x in s.split() if x)
 
         lines = []
         for line in (mdir / 'modules.dep').read_text().splitlines():
             if not line.strip():
                 continue
             target, _, deps = line.partition(':')
+            t_name = Path(target.strip()).name
+            d_names = [Path(x).name for x in deps.split() if x]
+            dep_map[t_name] = d_names
             lines.append((prefix_all(target) + ': ' + prefix_all(deps)).rstrip())
         (moddir / 'modules.dep').write_text('\n'.join(lines) + '\n')
         for name in ('modules.alias', 'modules.softdep'):
             shutil.copy2(mdir / name, moddir / name)
-    return release
+    return release, dep_map
 
 
 def build_vendor_ramdisk(
@@ -166,8 +177,15 @@ def build_vendor_ramdisk(
     kobj: Path,
     out_lz4: Path,
     lz4_bin: str,
-) -> dict:
+) -> tuple[dict, set[str]]:
     built = {p.name: p for p in modules_dir.glob('*.ko')}
+
+    # Compute full 6.6 dependency graph across all built modules first.
+    with tempfile.TemporaryDirectory() as full_td:
+        full_moddir = Path(full_td)
+        for name, src in built.items():
+            os.symlink(src.resolve(), full_moddir / name)
+        _, full_deps = run_depmod(full_moddir, kobj)
 
     def resolve(name: str):
         if name in built:
@@ -180,6 +198,20 @@ def build_vendor_ramdisk(
     used_built = set()
     load = []
     missing = []
+    visiting = set()
+
+    def add_real(real: str, load_name: str | None = None):
+        if real in used_built or real in visiting:
+            return
+        visiting.add(real)
+        for dep in full_deps.get(real, ()):
+            if dep in built and dep not in used_built:
+                add_real(dep, dep)
+        visiting.remove(real)
+        staged_name = load_name or real
+        staged[staged_name] = built[real]
+        used_built.add(real)
+        load.append(staged_name)
 
     def add(name: str):
         real = resolve(name)
@@ -187,17 +219,14 @@ def build_vendor_ramdisk(
             if name.endswith('.ko'):
                 missing.append(name)
             return
-        if real in used_built:
-            return
-        staged[name] = built[real]
-        used_built.add(real)
-        load.append(name)
+        add_real(real, name)
 
+    for name in EARLY:
+        add(name)
     for name in base_load:
         add(name)
     for name in PRESERVE:
-        if name not in staged:
-            add(name)
+        add(name)
 
     with tempfile.TemporaryDirectory() as td:
         td_path = Path(td)
@@ -207,7 +236,7 @@ def build_vendor_ramdisk(
             shutil.copy2(srcmod, moddir / name)
         (moddir / 'modules.load').write_text('\n'.join(load) + '\n')
         (moddir / 'modules.load.recovery').write_text('\n'.join(load) + '\n')
-        release = gen_depmod(moddir, kobj)
+        release, _ = run_depmod(moddir, kobj, prefix='/lib/modules/')
 
         base_cpio_path = td_path / 'base.cpio'
         subprocess.run(['zstd', '-d', '-f', str(base_cpio_zst), '-o', str(base_cpio_path)],
@@ -236,7 +265,40 @@ def build_vendor_ramdisk(
         'modules': len(staged),
         'missing': missing,
         'release': release,
-    }
+    }, used_built
+
+
+def stage_vendor_modules(modules_dir: Path, kobj: Path, used_vb: set[str], out_dir: Path) -> int:
+    """Stage remaining 6.6 modules for /vendor/lib/modules (2nd-stage userspace)."""
+    vmod_dir = out_dir / 'vendor_modules'
+    if vmod_dir.exists():
+        shutil.rmtree(vmod_dir)
+    vmod_dir.mkdir(parents=True)
+
+    raw_ko = [p.name for p in sorted(modules_dir.glob('*.ko')) if p.name not in used_vb]
+    for name in raw_ko:
+        shutil.copy2(modules_dir / name, vmod_dir / name)
+    _, dep_map = run_depmod(vmod_dir, kobj, prefix='/vendor/lib/modules/')
+
+    load = []
+    visiting = set()
+    staged_set = set(raw_ko)
+    added = set()
+
+    def visit(n: str):
+        if n in added or n in visiting or n not in staged_set:
+            return
+        visiting.add(n)
+        for dep in dep_map.get(n, ()):
+            visit(dep)
+        visiting.remove(n)
+        added.add(n)
+        load.append(n)
+
+    for name in raw_ko:
+        visit(name)
+    (vmod_dir / 'modules.load').write_text('\n'.join(load) + '\n')
+    return len(load)
 
 
 def main():
@@ -285,13 +347,16 @@ def main():
     base_load = (ramdisk_dir / 'vendor-modules.load').read_text().split()
     with tempfile.TemporaryDirectory() as td:
         vramdisk_lz4 = Path(td) / 'vendor_ramdisk.lz4'
-        vb_info = build_vendor_ramdisk(
+        vb_info, used_vb = build_vendor_ramdisk(
             ramdisk_dir / 'vendor-ramdisk-base.cpio.zst',
             base_load,
             Path(args.modules_dir),
             Path(args.kobj),
             vramdisk_lz4,
             args.lz4,
+        )
+        assert vb_info['ramdisk_bytes'] <= vmeta['partition_size'], (
+            f'vendor_ramdisk ({vb_info["ramdisk_bytes"]}) exceeds LK window ({vmeta["partition_size"]})'
         )
         vboot_cmd = [
             'python3', args.mkbootimg,
@@ -314,8 +379,9 @@ def main():
         f'vendor_boot.img ({vboot_img.stat().st_size}) exceeds partition ({vmeta["partition_size"]})'
     )
 
-    # 3. Stage dtbo.img
+    # 3. Stage dtbo.img & 2nd-stage /vendor/lib/modules
     shutil.copy2(args.dtbo, dtbo_img)
+    vmod_count = stage_vendor_modules(Path(args.modules_dir), Path(args.kobj), used_vb, out_dir)
 
     manifest = {
         'boot': {'size': boot_img.stat().st_size, 'sha256': sha256_file(boot_img)},
@@ -325,12 +391,14 @@ def main():
             **vb_info,
         },
         'dtbo': {'size': dtbo_img.stat().st_size, 'sha256': sha256_file(dtbo_img)},
+        'vendor_modules_count': vmod_count,
     }
     (out_dir / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
 
     print(f'boot.img        {manifest["boot"]["size"]} B')
     print(f'vendor_boot.img {manifest["vendor_boot"]["size"]} B ({vb_info["modules"]} modules, ramdisk {vb_info["ramdisk_bytes"]} B)')
     print(f'dtbo.img        {manifest["dtbo"]["size"]} B')
+    print(f'vendor_modules/ {vmod_count} modules')
     if vb_info['missing']:
         print(f'missing load entries ({len(vb_info["missing"])}): {", ".join(vb_info["missing"])}')
 

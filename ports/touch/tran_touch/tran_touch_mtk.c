@@ -208,7 +208,6 @@ static int nvt_disp_notifier_callback(struct notifier_block *self,
 		if (*evdata == MTK_DISP_BLANK_UNBLANK ||
 		    *evdata == MTK_DISP_BLANK_UNBLANK_AFTER) {
 			tran_info("drm notify tp resume start\n");
-			mutex_lock(&g_tran_ts.dsp_lock);
 			queue_work(g_tran_ts.work_wq, &g_tran_ts.dsp_work);
 		}
 	} else if (event == MTK_DISP_EARLY_EVENT_BLANK) {

@@ -43,13 +43,13 @@ void tran_register_tp_func(void *func, int type)
 }
 EXPORT_SYMBOL_GPL(tran_register_tp_func);
 
-int tran_call_tp_cmd_handle(int cmd, void *data)
+int ops_mediator_call_tp_cmd_handle(int cmd, void *data)
 {
 	if (tp_cmd_handle_fn)
 		return tp_cmd_handle_fn(cmd, data);
 	return 0;
 }
-EXPORT_SYMBOL_GPL(tran_call_tp_cmd_handle);
+EXPORT_SYMBOL_GPL(ops_mediator_call_tp_cmd_handle);
 
 int tran_call_lcm_disable_vdd(void)
 {

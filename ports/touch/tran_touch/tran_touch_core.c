@@ -279,6 +279,7 @@ static void dsp_event_callback(struct work_struct *work)
 {
 	struct tran_ts_controller *ctrl = g_tran_ts.controller;
 
+	mutex_lock(&g_tran_ts.dsp_lock);
 	if (!g_tran_ts.probe_done) {
 		tran_info("vendor_probe_result is false!\n");
 	} else {

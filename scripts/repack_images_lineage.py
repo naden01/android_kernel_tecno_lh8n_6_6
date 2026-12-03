@@ -74,11 +74,8 @@ PRESERVE = [
     'leds-aw22xxx.ko',
     'snd-soc-fs1599.ko',
     'tran_fp.ko',
-    'camera_rsc_isp60.ko',
     'ccci_md_clk.ko',
     'ccci_rtc.ko',
-    'mtk-mmc-autok.ko',
-    'mtk_mm_heap.ko',
     'look_around.ko',
     'pnpmgr.ko',
     'sd_tray.ko',
@@ -167,14 +164,17 @@ def build_vendor_boot(extract_root, strip_recovery=False):
     vendor_ramdisk_size = struct.unpack_from('<I', src, 24)[0]
     dtb_size = struct.unpack_from('<I', src, 2100)[0]
     vrt_size, vrt_num, vrt_entsize = struct.unpack_from('<III', src, 2112)
+    bootconfig_size = struct.unpack_from('<I', src, 2124)[0]
     assert vrt_num == 1 and vrt_entsize == vrt_size
 
     ramdisk_lz4 = src[PAGE:PAGE + vendor_ramdisk_size]
     assert ramdisk_lz4[:4] == bytes.fromhex('02214c18'), 'live vendor ramdisk is not legacy LZ4'
     dtb_off = PAGE + align(vendor_ramdisk_size)
     table_off = dtb_off + align(dtb_size)
+    bootcfg_off = table_off + align(vrt_size)
     dtb = src[dtb_off:dtb_off + dtb_size]
     vrt = bytearray(src[table_off:table_off + vrt_size])
+    bootcfg = src[bootcfg_off:bootcfg_off + bootconfig_size] if bootconfig_size else b''
 
     if strip_recovery:
         # The live vendor ramdisk is already close to LK's 64 MiB ramdisk
@@ -198,7 +198,7 @@ def build_vendor_boot(extract_root, strip_recovery=False):
         return None
 
     live_load = (extract_root / 'lib/modules/modules.load').read_text().split()
-    old_load = (PKG / 'modules/modules.load.vendor_boot').read_text().split()
+    old_load = (PKG / 'modules/modules.load.vendor_boot').read_text().split() if ADD_OLD else []
 
     staged = {}
     used_built = set()
@@ -259,6 +259,9 @@ def build_vendor_boot(extract_root, strip_recovery=False):
     img += b'\0' * (align(len(img)) - len(img))
     img += vrt
     img += b'\0' * (align(len(img)) - len(img))
+    if bootcfg:
+        img += bootcfg
+        img += b'\0' * (align(len(img)) - len(img))
     assert len(img) <= len(src), f'vendor_boot.img grew past partition: {len(img)} > {len(src)}'
     img += b'\0' * (len(src) - len(img))
     (OUT / 'vendor_boot.img').write_bytes(img)

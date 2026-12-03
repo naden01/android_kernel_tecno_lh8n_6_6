@@ -83,8 +83,9 @@ for src in DTMOD.glob('modules.load.*'):
             keep.append(name)   # load list keeps stock name; alias file exists
             used.add(real)
     if 'vendor_boot' in src.name or 'recovery' in src.name:
-        early = [n for n in EARLY if n in built and n not in used]
-        late = [n for n in LATE if n in built and n not in used]
+        list_used = set(keep)
+        early = [n for n in EARLY if n in built and n not in list_used]
+        late = [n for n in LATE if n in built and n not in list_used]
         keep = early + keep + late
         used.update(early + late)
     (PKG / 'modules' / src.name).write_text('\n'.join(keep) + '\n')

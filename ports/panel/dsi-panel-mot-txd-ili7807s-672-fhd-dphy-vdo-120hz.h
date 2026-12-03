@@ -8,7 +8,7 @@
 
 
 #define FRAME_WIDTH			1080
-#define FRAME_HEIGHT		2400
+#define FRAME_HEIGHT		2460
 
 #define PHYSICAL_WIDTH              70081
 #define PHYSICAL_HEIGHT            155736

@@ -4,7 +4,7 @@
 #
 #   CLANG/KBT/OUT/JOBS may be overridden in the environment.
 # All sources live under work/lh8n-6.6 (see work/PORT_PLAN.md).
-set -u
+set -uo pipefail
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 REPO_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
 if [ -d "$REPO_ROOT/kernel" ] && [ -d "$REPO_ROOT/device-modules" ]; then
@@ -34,7 +34,10 @@ export PATH=$CLANG/bin:$PATH
 export LD_LIBRARY_PATH=$KBT/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 
 mkdir -p "$OUT"
-bash "$SCRIPT_DIR/apply_lh8n_ports.sh" > "$OUT/ports.log" 2>&1 || true
+bash "$SCRIPT_DIR/apply_lh8n_ports.sh" > "$OUT/ports.log" 2>&1 || {
+  echo "apply_lh8n_ports.sh failed; see $OUT/ports.log" >&2
+  exit 1
+}
 CFG=$R/$DM/kernel/configs/lh8n.config
 grep -q 'CONFIG_DRM_PANEL_LH8N_FT8726=' "$CFG" || cat >> "$CFG" <<'EOF'
 
@@ -62,13 +65,13 @@ mk() { make -j$JOBS "${FL[@]}" -C "$K" O=$KO "$@"; }
 
 log "config: start"
 cp "$K/arch/arm64/configs/gki_defconfig" "$KO/.config"
-mk olddefconfig > "$OUT/logs/config.log" 2>&1
+mk olddefconfig > "$OUT/logs/config.log" 2>&1 || { echo "olddefconfig failed" >&2; exit 1; }
 for c in mgk_64_k66.config mt6833_overlay.config gold.config lh8n.config; do
   (cd "$KO" && "$K/scripts/kconfig/merge_config.sh" -m -O "$KO" "$KO/.config" "$R/$DM/kernel/configs/$c") \
-    >> "$OUT/logs/config.log" 2>&1
-  mk olddefconfig >> "$OUT/logs/config.log" 2>&1
+    >> "$OUT/logs/config.log" 2>&1 || { echo "merge_config $c failed" >&2; exit 1; }
+  mk olddefconfig >> "$OUT/logs/config.log" 2>&1 || { echo "olddefconfig after $c failed" >&2; exit 1; }
 done
-mk prepare >> "$OUT/logs/config.log" 2>&1
+mk prepare >> "$OUT/logs/config.log" 2>&1 || { echo "prepare failed" >&2; exit 1; }
 log "config: $(grep -c '=' "$KO/.config") options, release $(cat "$KO/include/config/kernel.release")"
 
 log "kernel: building Image and in-tree modules"
@@ -76,21 +79,24 @@ mk Image modules module_scmversion=$SCM > "$OUT/logs/kernel.log" 2>&1
 rc=$?; [ $rc -eq 0 ] || FAIL=1
 log "kernel: rc $rc"
 
-# Board device tree. The sources are the byte-exact reconstruction of stock's
-# dtb.img / dtbo.img (work/dt/), so no board-specific nodes are lost.
+# Board device tree and overlay. Compile base DTB from lh8n.dts and DTBO
+# from lh8n_overlay.dts (not lh8n.dtb).
 D="$R/$DM/arch/arm64/boot/dts/mediatek"
 DI="$K/scripts/dtc/include-prefixes $R/$DM/include $R/$DM/arch/arm64/boot/dts $D"
-dt() {
+compile_dt() {
   clang -E -nostdinc $(printf -- '-I%s ' $DI) -undef -D__DTS__ -x assembler-with-cpp \
     -o "$OUT/dtb/$1.tmp" "$D/$1" >> "$OUT/logs/dtb.log" 2>&1 &&
   "$KO/scripts/dtc/dtc" -q -O dtb -o "$OUT/dtb/$2" -b 0 $(printf -- '-i%s ' $D $DI) -@ "$OUT/dtb/$1.tmp" \
-    >> "$OUT/logs/dtb.log" 2>&1 &&
-  "$KBT/bin/mkdtboimg" create "$OUT/dtb/$3" --page_size=2048 "$OUT/dtb/$2" \
     >> "$OUT/logs/dtb.log" 2>&1
   rc=$?; [ $rc -eq 0 ] || FAIL=1
-  log "$3: rc $rc"
+  log "$2: rc $rc"
 }
-dt lh8n.dts lh8n.dtb dtbo.img
+compile_dt lh8n.dts lh8n.dtb
+compile_dt lh8n_overlay.dts lh8n_overlay.dtbo
+"$KBT/bin/mkdtboimg" create "$OUT/dtb/dtbo.img" --page_size=2048 "$OUT/dtb/lh8n_overlay.dtbo" \
+  >> "$OUT/logs/dtb.log" 2>&1
+rc=$?; [ $rc -eq 0 ] || FAIL=1
+log "dtbo.img: rc $rc"
 
 # External modules. Cross-module symbol versions are accumulated from each
 # successful build instead of using another device's stock.symvers: the 5.10
@@ -139,8 +145,8 @@ ext() {
 
 # The ported touch modules are wired into the device-modules Makefile so
 # modpost sees all of their cross-symbols in a single pass.
+# Skip Xiaomi gold vendor/huaqin modules (FT3683G collides with LH8n focaltech,fts).
 ext "$DM"
-ext "$HQ"
 for m in connectivity/common connectivity/wlan/adaptor/build/connac1x \
     connectivity/wlan/core/gen4m/build/connac1x/6833 \
     connectivity/bt/mt66xx/wmt connectivity/gps/gps_stp connectivity/fmradio \
@@ -152,9 +158,9 @@ for m in connectivity/common connectivity/wlan/adaptor/build/connac1x \
 done
 
 rm -rf "$OUT/modules"; mkdir -p "$OUT/modules"
-find "$OUT" -name '*.ko' -not -path "$OUT/modules/*" -print0 | while IFS= read -r -d '' k; do
-  llvm-strip --strip-debug -o "$OUT/modules/$(basename "$k")" "$k"
-done
+while IFS= read -r -d '' k; do
+  llvm-strip --strip-debug -o "$OUT/modules/$(basename "$k")" "$k" || FAIL=1
+done < <(find "$OUT" -name '*.ko' -not -path "$OUT/modules/*" -print0)
 log "modules: $(ls "$OUT/modules" | wc -l); errors: $(grep -ch ' error:\|ERROR:' "$OUT"/logs/*.log | paste -sd+ | bc 2>/dev/null || echo 0)"
 if [ $FAIL -eq 0 ]; then
   log "BUILD OK: $OUT/modules, $OUT/dtb/lh8n.dtb, $OUT/dtb/dtbo.img"

@@ -49,28 +49,34 @@ jobs:
           path: ${{ runner.temp }}/lh8n-tools
           key: lh8n-aosp-tools-${{ env.CLANG_VER }}-v1
 
-      - name: Download AOSP Clang & kernel-build-tools (on cache miss)
+      - name: Download AOSP Clang, kernel-build-tools & mkbootimg (on cache miss)
         if: steps.cache-tools.outputs.cache-hit != 'true'
         run: |
+          set -o pipefail
           TOOLS_DIR="${RUNNER_TEMP}/lh8n-tools"
-          mkdir -p "${TOOLS_DIR}/clang" "${TOOLS_DIR}/kbt"
+          mkdir -p "${TOOLS_DIR}/clang" "${TOOLS_DIR}/kbt" "${TOOLS_DIR}/mkbootimg"
           curl -fsSL "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/android15-release/${CLANG_VER}.tar.gz" \
             | tar -xz -C "${TOOLS_DIR}/clang" &
           PID_CLANG=$!
           curl -fsSL "https://android.googlesource.com/kernel/prebuilts/build-tools/+archive/refs/heads/main-kernel-build-2024/linux-x86.tar.gz" \
             | tar -xz -C "${TOOLS_DIR}/kbt" &
           PID_KBT=$!
+          curl -fsSL "https://android.googlesource.com/platform/system/tools/mkbootimg/+archive/android15-release.tar.gz" \
+            | tar -xz -C "${TOOLS_DIR}/mkbootimg" &
+          PID_MKBOOT=$!
           wait $PID_CLANG
           wait $PID_KBT
+          wait $PID_MKBOOT
           "${TOOLS_DIR}/clang/bin/clang" --version
           "${TOOLS_DIR}/kbt/bin/pahole" --version
+          test -s "${TOOLS_DIR}/mkbootimg/mkbootimg.py"
 
       - name: Cache KERNEL_OBJ (incremental Kbuild)
         if: inputs.clean_build != true
         uses: actions/cache@v4
         with:
           path: out/KERNEL_OBJ
-          key: lh8n-kobj-${{ hashFiles('configs/lh8n-6.6.config', 'device-modules/kernel/configs/*.config', 'kernel/Makefile') }}
+          key: lh8n-kobj-${{ hashFiles('device-modules/kernel/configs/*.config', 'kernel/Makefile', 'scripts/build_lh8n_ports.sh') }}
           restore-keys: |
             lh8n-kobj-
 
@@ -113,21 +119,17 @@ jobs:
       - name: Build flashable boot.img, vendor_boot.img, and dtbo.img
         if: success()
         run: |
+          set -o pipefail
           MKBOOTIMG_DIR="${RUNNER_TEMP}/lh8n-tools/mkbootimg"
           MKBOOTIMG="${MKBOOTIMG_DIR}/mkbootimg.py"
           if [ ! -s "$MKBOOTIMG" ]; then
             mkdir -p "$MKBOOTIMG_DIR"
-            curl -fsSL "https://android.googlesource.com/platform/system/tools/mkbootimg/+archive/refs/heads/main.tar.gz" \
+            curl -fsSL "https://android.googlesource.com/platform/system/tools/mkbootimg/+archive/android15-release.tar.gz" \
               | tar -xz -C "$MKBOOTIMG_DIR"
           fi
           python3 scripts/build_flashable_images.py \
             --mkbootimg "$MKBOOTIMG" \
             --out out/flashable
-          (
-            cd out/flashable
-            python3 -m zipfile -c ../flashable-images.zip \
-              boot.img vendor_boot.img dtbo.img manifest.json
-          )
 
           {
             echo ""
@@ -161,10 +163,10 @@ jobs:
           path: out/dist/
           retention-days: 14
 
-      - name: Upload flashable-images.zip
+      - name: Upload flashable-images
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: flashable-images.zip
-          path: out/flashable-images.zip
+          name: flashable-images
+          path: out/flashable/
           retention-days: 14

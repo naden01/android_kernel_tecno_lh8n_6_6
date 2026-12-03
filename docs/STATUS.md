@@ -14,9 +14,9 @@
   - `gf_spi_tee.ko`, `mcDrvModule.ko`
 - Trustonic FF-A exit fix applied in
   `device-modules/drivers/tee/gud/610/MobiCoreDriver/main.c`.
-- DTB/DTBO kept byte-exact from live LH8n:
-  - DTB `192,153` B
-  - DTBO `192,217` B
+- Board DT & DTBO:
+  - `lh8n.dts` updated for 6.6 MT6833 bindings (`mediatek,mt6360`, `mediatek,mt6360-{chg,adc,led}`, `regulator { compatible = "mediatek,mt6360-regulator"; }`, `mediatek,mt6360_typec`, `mediatek,mt6833-spmi-m`, `mediatek,mt6833-clkbuf`, `mediatek,mt6853-cqdma`, `mediatek,scp-dvfs`, `mediatek,usb-boost`, `mediatek,dmaheap-mtk-sec-region`, `mediatek,battery manager`, `mmdvfs-dvfsrc-vcore-supply`).
+  - `scripts/build_lh8n_ports.sh` compiles `lh8n_overlay.dts` into `dtbo.img` (81 board fragments).
 - Release/vermagic controlled:
   `6.6.118-android15-8-g4d05d8779bfd-4k`, SCM `g4d05d8779bfd`.
 - Staged package produced with depmod metadata (`modules.dep`,
@@ -28,9 +28,8 @@
 - 31 live `modules.load` entries still have no 6.6 module. First-boot priorities
   are boot/display/touch/charging; camera/audio/fingerprint/haptic/LED remain
   incremental.
-- `CONFIG_DEBUG_INFO_BTF` and `CONFIG_DEBUG_INFO_BTF_MODULES` are disabled due
-  to a bundled libbpf/libelf build failure. This is a build workaround, not a
-  first-boot requirement.
+- `CONFIG_DEBUG_INFO_BTF=y` and `CONFIG_MODULE_ALLOW_BTF_MISMATCH=y` enabled for `vmlinux` on CI (`CONFIG_DEBUG_INFO_BTF_MODULES` kept off for out-of-tree modules).
+- Xiaomi `gold` donor leftovers stripped (`vendor/huaqin/kernel_modules/gold` skipped in build; `MI_DISP`, `MITEE_SUPPORT`, `SC8551X`, `LN8000`, `HQ_*`, `XIAOMI_SMART_CHG`, `SND_SOC_AW87XXX`, `DRM_PANEL_N17_*`, `TOUCHSCREEN_XIAOMI_TOUCHFEATURE`, `MIEV`, `BINDER_PRIO`, and `gold` `CUSTOM_KERNEL_IMGSENSOR` disabled in `lh8n.config`).
 - 5.10 `.ko` files are never reused. 6.6 modpost needs 5-field symvers lines;
   `vmlinux` and duplicate device-module exports must not be passed via
   `KBUILD_EXTRA_SYMBOLS`.
@@ -88,5 +87,11 @@
 
 - **Live `lsmod`:** `308 / 327` loaded modules match the `595` built 6.6 `.ko` modules (plus `fmradio_drv_mt6631` → `fmradio_drv_mt6631_6635.ko`, and built-in `=y` equivalents `CONFIG_REGMAP_SPMI=y`, `CONFIG_MTK_GPUFREQ_V2=y`, `CONFIG_MTK_LPM_DBG_COMMON=y`).
 - **Live `/vendor/lib/modules/modules.load`:** `144 / 153` entries match built 6.6 `.ko` modules. The 9 remaining entries are `adaptive-ts.ko` (superseded by `tran_touch.ko` + `focaltech_noflash_common.ko` + `ilitek_common.ko`), `defrag_gc_ko.ko` / `dev_gc.ko` / `read_ahead.ko` (4.19 storage helpers), `mtk_gpufreq_wrapper.ko` (`CONFIG_MTK_GPUFREQ_V2=y`), `atf_logger.ko`, `gpueb.ko`, `mtk_mdpm.ko` (`CONFIG_MTK_MDPM_LEGACY=m`), and `thermal_interface.ko`.
-- **Live DT hardware check:** `et5904@28` (`compatible = "tran,et5904"`, camera 4-LDO PMIC) is present in `lh8n.dts` / `lh8n_overlay.dts` and loaded on 5.10 (`et5904.ko`), with no 6.6 source yet (camera bringup is incremental after first boot).
-- **Repack script alignment:** Updated `scripts/repack_images_lineage.py` (`ALIASES` + `PRESERVE`) and `scripts/package_lh8n.py` (`ALIASES`) to include `fmradio_drv_mt6631.ko → fmradio_drv_mt6631_6635.ko` and all 45 ported LH8n modules so they are preserved during Lineage ramdisk repacking.
+- **Live DT hardware check:** `et5904@28` (`compatible = "tran,et5904"`) is present in `lh8n.dts` / `lh8n_overlay.dts` and loaded on 5.10 (`et5904.ko`); it supplies `ET5904LDO16` for `panel1@0` (`vdd-supply`) as well as camera LDOs, and still needs a 6.6 driver port.
+- **Repack & packaging alignment:** `scripts/build_flashable_images.py` resolves transitive 6.6 `depmod` dependencies, orders touch modules before panels (`EARLY`), stages 2nd-stage `/vendor/lib/modules/` (`vendor_modules/`), and checks `vendor_boot.img` partition limits. `scripts/repack_images_lineage.py` preserves v4 `bootconfig`, fixes `--live-only`, and aligns `ALIASES`/`PRESERVE` with `scripts/package_lh8n.py`.
+
+## Post-audit fixes applied
+
+- **Boot & DT:** Compiled `lh8n_overlay.dts` into `dtbo.img`; migrated `lh8n.dts` MT6360, SPMI, CLKBUF, CQDMA, SCP-DVFS, USB-boost, sec-heap, battery-manager, and MMDVFS bindings to 6.6; added `vendor_modules/` staging and transitive `depmod` resolution.
+- **Panics & symbol collisions:** Fixed `aw862xx_haptic.c` `container_of` panic, UAF, and `/sys/class/leds/vibrator` name collision; fixed `panel-ili7807s` weak-symbol NULL jump, `reset_gpio` use-after-put, `bias` GPIO probe, `1080x2460` resolution, and `lcm_shutdown`; fixed `panel-ft8725` `lcm_prepare`/`lcm_shutdown` and `get_mode_by_id()` NULL check; fixed `tran_touch` cross-thread mutex & async init; fixed `tran_drm_panel_i2c` `.remove()` & `"mediatek,I2C_LCD_BIAS"` match; renamed `opsMediator` `ops_mediator_call_tp_cmd_handle`; removed colliding/obsolete stubs (`camera_rsc_isp60`, `mtk-mmc-autok`, `mtk_mm_heap`) and 22 orphan files in `device-modules/drivers/misc/`.
+- **Safety & peripherals:** Fixed `hl7138.c` `TDIE`/`VTS` ADC formulas, `CHARGER_DEV_NOTIFY_*` enums, fault IRQ unmasks, `force_adc_en`, and `.kick_wdt`; implemented real I2C init/startup/shutdown in `snd-soc-fs1599.c`; wired `flashlights-aw36515.c` `platform_driver` (`pinctrl`) + `i2c_driver` (`"mediatek,strobe_main"`) + `flashlight_dev_register_by_device_id`; aligned `gf_spi_tee.c` with `"tran_fp"` DT/pinctrl; updated `ccci_rtc.c` to read `external-32k` nvmem cell; fixed `leds-aw22xxx.c` error handling and locking.

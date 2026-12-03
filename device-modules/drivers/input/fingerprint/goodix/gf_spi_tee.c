@@ -131,9 +131,8 @@ MODULE_PARM_DESC(bufsiz, "maximum data bytes for SPI message");
 
 #ifdef CONFIG_OF
 static const struct of_device_id gf_of_match[] = {
-	//{ .compatible = "mediatek,fingerprint", },
-	//{ .compatible = "mediatek,goodix-fp", },
-	{.compatible = "goodix,goodix-fp", },
+	{ .compatible = "tran_fp", },
+	{ .compatible = "goodix,goodix-fp", },
 	{ },
 };
 
@@ -235,6 +234,8 @@ static int gf_get_gpio_dts_info(struct gf_device *gf_dev)
 	gf_debug(DEBUG_LOG, "%s, from dts pinctrl\n", __func__);
 
 	node = of_find_compatible_node(NULL, NULL, "mediatek,goodix-fp");
+	if (!node)
+		node = of_find_compatible_node(NULL, NULL, "tran_fp");
 	gf_debug(ERR_LOG, "[gf][goodix_test] %s node = %p\n", __func__, node);
 	if (node) {
 		virq = irq_of_parse_and_map(node, 0);
@@ -271,6 +272,9 @@ static int gf_get_gpio_dts_info(struct gf_device *gf_dev)
 
 	gf_dev->pins_irq =
 	    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "goodix_irq");
+	if (IS_ERR(gf_dev->pins_irq))
+		gf_dev->pins_irq =
+		    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "gpio22_eint");
 	if (IS_ERR(gf_dev->pins_irq)) {
 		ret = PTR_ERR(gf_dev->pins_irq);
 		gf_debug(ERR_LOG, "%s can't find fingerprint pinctrl irq\n",
@@ -300,6 +304,9 @@ static int gf_get_gpio_dts_info(struct gf_device *gf_dev)
 
 	gf_dev->pins_reset_high =
 	    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "reset_high");
+	if (IS_ERR(gf_dev->pins_reset_high))
+		gf_dev->pins_reset_high =
+		    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "rst_out_one");
 	if (IS_ERR(gf_dev->pins_reset_high)) {
 		ret = PTR_ERR(gf_dev->pins_reset_high);
 		gf_debug(ERR_LOG,
@@ -309,6 +316,9 @@ static int gf_get_gpio_dts_info(struct gf_device *gf_dev)
 	}
 	gf_dev->pins_reset_low =
 	    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "reset_low");
+	if (IS_ERR(gf_dev->pins_reset_low))
+		gf_dev->pins_reset_low =
+		    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "rst_out_zero");
 	if (IS_ERR(gf_dev->pins_reset_low)) {
 		ret = PTR_ERR(gf_dev->pins_reset_low);
 		gf_debug(ERR_LOG,
@@ -318,6 +328,9 @@ static int gf_get_gpio_dts_info(struct gf_device *gf_dev)
 	}
 	gf_dev->pins_spi_mode =
 	    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "spi_mode");
+	if (IS_ERR(gf_dev->pins_spi_mode))
+		gf_dev->pins_spi_mode =
+		    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "spimode_default");
 	if (IS_ERR(gf_dev->pins_spi_mode)) {
 		ret = PTR_ERR(gf_dev->pins_spi_mode);
 		gf_debug(ERR_LOG,
@@ -479,6 +492,8 @@ static void gf_irq_gpio_cfg(struct gf_device *gf_dev)
 	//pinctrl_select_state(gf_dev->pinctrl_gpios, gf_dev->pins_irirq);
 
 	node = of_find_compatible_node(NULL, NULL, "mediatek,goodix-fp");
+	if (!node)
+		node = of_find_compatible_node(NULL, NULL, "tran_fp");
 	if (node) {
 		gf_dev->irq_num = irq_of_parse_and_map(node, 0);
 		gf_debug(INFO_LOG, "%s, gf_irq = %d\n", __func__,

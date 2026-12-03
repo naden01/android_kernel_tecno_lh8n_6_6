@@ -60,17 +60,24 @@ static void aw862xx_brightness_set(struct led_classdev *cdev,
 	schedule_work(&aw->vibrator_work);
 }
 
+static inline struct aw862xx *aw_from_dev(struct device *dev)
+{
+	struct led_classdev *cdev = dev_get_drvdata(dev);
+
+	return container_of(cdev, struct aw862xx, vib_dev);
+}
+
 static ssize_t duration_show(struct device *dev, struct device_attribute *attr,
 			     char *buf)
 {
-	struct aw862xx *aw = dev_get_drvdata(dev);
+	struct aw862xx *aw = aw_from_dev(dev);
 	return sysfs_emit(buf, "%d\n", aw->duration);
 }
 
 static ssize_t duration_store(struct device *dev, struct device_attribute *attr,
 			      const char *buf, size_t count)
 {
-	struct aw862xx *aw = dev_get_drvdata(dev);
+	struct aw862xx *aw = aw_from_dev(dev);
 	int val = 0;
 
 	if (kstrtoint(buf, 0, &val) == 0)
@@ -81,14 +88,14 @@ static ssize_t duration_store(struct device *dev, struct device_attribute *attr,
 static ssize_t activate_show(struct device *dev, struct device_attribute *attr,
 			     char *buf)
 {
-	struct aw862xx *aw = dev_get_drvdata(dev);
+	struct aw862xx *aw = aw_from_dev(dev);
 	return sysfs_emit(buf, "%d\n", aw->state);
 }
 
 static ssize_t activate_store(struct device *dev, struct device_attribute *attr,
 			      const char *buf, size_t count)
 {
-	struct aw862xx *aw = dev_get_drvdata(dev);
+	struct aw862xx *aw = aw_from_dev(dev);
 	int val = 0;
 
 	if (kstrtoint(buf, 0, &val) == 0) {
@@ -124,12 +131,12 @@ static int aw862xx_i2c_probe(struct i2c_client *client)
 	aw->timer.function = aw862xx_timer_func;
 	i2c_set_clientdata(client, aw);
 
-	aw->vib_dev.name = "vibrator";
+	aw->vib_dev.name = "awinic_vibrator";
 	aw->vib_dev.max_brightness = 255;
 	aw->vib_dev.brightness_set = aw862xx_brightness_set;
 	aw->vib_dev.groups = aw862xx_groups;
 
-	ret = devm_led_classdev_register(&client->dev, &aw->vib_dev);
+	ret = led_classdev_register(&client->dev, &aw->vib_dev);
 	if (ret)
 		return ret;
 
@@ -141,6 +148,7 @@ static void aw862xx_i2c_remove(struct i2c_client *client)
 {
 	struct aw862xx *aw = i2c_get_clientdata(client);
 
+	led_classdev_unregister(&aw->vib_dev);
 	hrtimer_cancel(&aw->timer);
 	cancel_work_sync(&aw->vibrator_work);
 }

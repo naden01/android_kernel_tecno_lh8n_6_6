@@ -23,7 +23,7 @@ LB = PKG / 'modules/modules.load.vendor_boot'
 
 def symbols(ko, defined):
     args = [str(NM), '--defined-only' if defined else '-u', str(ko)]
-    r = subprocess.run(args, capture_output=True, text=True)
+    r = subprocess.run(args, capture_output=True, text=True, check=True)
     out = set()
     for line in r.stdout.splitlines():
         p = line.split()
@@ -95,8 +95,9 @@ def visit(n):
         visit(d)
     visiting.discard(n)
     ordered.append(n)
-for n in initial_names:
-    visit(n)
+for n in initial:
+    f = PKG / 'modules/vendor_boot' / n
+    visit(f.name)
 for n in sorted(needed):
     visit(n)
 

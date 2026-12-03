@@ -3,11 +3,11 @@
 Work-in-progress 5.10 → 6.6 GKI kernel port for the **TECNO Pova 5 Pro 5G
 (`LH8n`, MT6833 / Dimensity 6080)**.
 
-This repository contains the source snapshot used for the successful 6.6 build,
-the LH8n-specific driver ports, build/repack scripts, final kernel config, and
-the complete reverse-engineering/boot-analysis documentation. It does **not**
-contain toolchains, build outputs, firmware dumps, flashable images, or device
-backups.
+This repository contains the source snapshot used for the 6.6 build,
+the LH8n-specific driver ports, build/repack scripts, final kernel config,
+base ramdisk prebuilts (`prebuilt/ramdisk/`), and the complete
+reverse-engineering/boot-analysis documentation. It does **not** contain
+toolchains, build outputs, firmware dumps, or device backups.
 
 > **Do not flash the 6.6 build to your only working slot.** The phone is
 > currently stable on slot `_a` with the known-good 5.10 Lineage kernel. The 6.6
@@ -22,10 +22,10 @@ backups.
 | GKI base | `e56cf6b09cca2151bcee244b3d334fb68685ff57` |
 | Same-SoC donor | `Star-caorui/android_kernel_xiaomi_gold` (MT6833, 6.6) |
 | Stock modules inventoried | 346 |
-| Built 6.6 modules | 559 across 13 successful external-module steps |
+| Built 6.6 modules | 592 across 12 external-module steps (after dropping 3 colliding/obsolete stubs & Xiaomi `gold` modules) |
 | `Image` / `Image.gz` | `30,575,104` B / `12,873,866` B |
-| DTB / DTBO | kept byte-exact from live LH8n (`192,153` B / `192,217` B) |
-| Source-less modules | 39 documented; 31 live `modules.load` entries remain without a 6.6 module |
+| DTB / DTBO | `lh8n.dts` (patched for 6.6 MT6360/SPMI/CLKBUF/CQDMA/battery-manager/MMDVFS) + `lh8n_overlay.dts` → `dtbo.img` |
+| Source-less modules | 39 documented; 36 ported/reconstructed in `ports/` (3 colliding/obsolete stubs removed) |
 | Phone state | slot `_a` boots Android 16/Lineage with `5.10.272-GrayRavens-Zenithed-Stable-KWS` |
 
 ## Repository layout
@@ -43,12 +43,12 @@ backups.
 
 ## Key decisions
 
-- Keep LH8n DTB/DTBO byte-exact; do not substitute Gold donor DT files.
+- Patch `lh8n.dts` only where 6.6 MT6833 drivers changed bindings (MT6360 MFD/regulator/Type-C, SPMI `mt6833-spmi-m`, CLKBUF, CQDMA, SCP DVFS, USB boost, sec heap, battery manager, MMDVFS) and compile `lh8n_overlay.dts` into `dtbo.img`.
 - Rebuild every module against the 6.6 `Module.symvers`; never reuse 5.10 `.ko` files.
+- Stage both `vendor_boot.img` (with transitive `depmod` resolution) and 2nd-stage `vendor_modules/` (`/vendor/lib/modules/`).
 - Use the live Lineage boot/vendor ramdisks, not stock Android 12 ramdisks.
 - Keep the vendor ramdisk under LK's ~64 MiB window.
-- Disable `CONFIG_DEBUG_INFO_BTF`/`CONFIG_DEBUG_INFO_BTF_MODULES` because the
-  bundled libbpf/libelf build fails with the available toolchain.
+- Enable `CONFIG_DEBUG_INFO_BTF=y` and `CONFIG_MODULE_ALLOW_BTF_MISMATCH=y` for `vmlinux` (with `CONFIG_DEBUG_INFO_BTF_MODULES` disabled for out-of-tree modules).
 - Enable `CONFIG_TEE=y`, `CONFIG_TRUSTONIC_TEE_SUPPORT=m`,
   `CONFIG_GOODIX_FINGERPRINT=m`; port FF-A exit fix for Trustonic on 6.6.
 - Port `hl7138` by dropping six unsupported `charger_ops` callbacks, not by

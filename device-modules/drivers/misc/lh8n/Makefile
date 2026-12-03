@@ -1,11 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0
 obj-m += aw862xx_haptic.o
 obj-m += tran_fp.o
-obj-m += camera_rsc_isp60.o
 obj-m += ccci_md_clk.o
 obj-m += ccci_rtc.o
-obj-m += mtk-mmc-autok.o
-obj-m += mtk_mm_heap.o
 obj-m += look_around.o
 obj-m += pnpmgr.o
 obj-m += sd_tray.o

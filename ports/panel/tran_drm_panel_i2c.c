@@ -24,7 +24,7 @@ int tran_panel_i2c_write_bytes(unsigned char addr, unsigned char value)
 
 	if (!client) {
 		pr_err("%s: ERROR!! client is null\n", __func__);
-		return 0;
+		return -ENODEV;
 	}
 
 	write_data[0] = addr;
@@ -46,7 +46,7 @@ int tran_panel_i2c_read_bytes(unsigned char addr, unsigned char *value)
 
 	if (!client) {
 		pr_err("%s: ERROR!! tran_panel_i2c_client is null\n", __func__);
-		return 0;
+		return -ENODEV;
 	}
 
 	buf[0] = addr;
@@ -71,13 +71,14 @@ static void tran_panel_i2c_remove(struct i2c_client *client)
 {
 	pr_info("%s: name=%s addr=0x%x\n", __func__, client->name, client->addr);
 	tran_panel_i2c_client = NULL;
-	i2c_unregister_device(client);
 }
 
 static const struct of_device_id tran_panel_i2c_of_match[] = {
 	{ .compatible = "mediatek,i2c_lcd_bias" },
+	{ .compatible = "mediatek,I2C_LCD_BIAS" },
 	{ }
 };
+MODULE_DEVICE_TABLE(of, tran_panel_i2c_of_match);
 
 static const struct i2c_device_id mtk_panel_i2c_id[] = {
 	{ I2C_ID_NAME, 0 },
