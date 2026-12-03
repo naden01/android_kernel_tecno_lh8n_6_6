@@ -29,8 +29,12 @@
 #include <miev/mievent.h>
 #endif
 
-/* gold's SIA81xx speaker amplifier driver, looked up at run time */
+/* gold's SIA81xx speaker amplifier driver, looked up at run time.
+ * hq_kallsyms.ko only exists with CONFIG_HQ_KALLSYMS (a gold donor leftover
+ * disabled for LH8n), so guard the lookup to keep modpost happy. */
+#if IS_ENABLED(CONFIG_HQ_KALLSYMS)
 extern unsigned long hq_kallsyms_lookup_name(const char *name);
+#endif
 int (*soc_aux_init_only_sia81xx)(struct platform_device *pdev,
 				 struct snd_soc_card *card) = NULL;
 
@@ -1149,7 +1153,9 @@ static int mt6833_mt6359_dev_probe(struct platform_device *pdev)
 	struct device_node *platform_node, *spk_node;
 	int ret, i;
 	struct snd_soc_dai_link *dai_link;
+#if IS_ENABLED(CONFIG_HQ_KALLSYMS)
 	unsigned long addr;
+#endif
 #if IS_ENABLED(CONFIG_MIEV)
 	struct misight_mievent *mievent;
 	struct timespec64 curTime;
@@ -1207,11 +1213,13 @@ static int mt6833_mt6359_dev_probe(struct platform_device *pdev)
 
 	card->dev = &pdev->dev;
 
+#if IS_ENABLED(CONFIG_HQ_KALLSYMS)
 	addr = hq_kallsyms_lookup_name("snd_soc_sipa:soc_aux_init_only_sia81xx");
 	if (unlikely(!addr))
 		pr_err("%s: look up  soc_aux_init_only_sia81xx failed!\n", __func__);
 	else
 		soc_aux_init_only_sia81xx = (void *)addr;
+#endif
 	if (!IS_ERR_OR_NULL(soc_aux_init_only_sia81xx)) {
 		pr_err("%s: start to call soc_aux_init_only_sia81xx\n", __func__);
 		ret = soc_aux_init_only_sia81xx(pdev, card);

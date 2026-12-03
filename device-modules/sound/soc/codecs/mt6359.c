@@ -27,8 +27,12 @@
 #if IS_ENABLED(CONFIG_SND_SOC_MT6359P_ACCDET)
 #include "mt6359p-accdet.h"
 #endif
-/* gold's AW87xxx speaker amplifier driver, looked up at run time */
+/* gold's AW87xxx speaker amplifier driver, looked up at run time.
+ * hq_kallsyms.ko only exists with CONFIG_HQ_KALLSYMS (a gold donor leftover
+ * disabled for LH8n), so guard the lookup to keep modpost happy. */
+#if IS_ENABLED(CONFIG_HQ_KALLSYMS)
 extern unsigned long hq_kallsyms_lookup_name(const char *name);
+#endif
 int (*aw87xxx_add_codec_controls)(void *codec) = NULL;
 
 #define MAX_DEBUG_WRITE_INPUT 256
@@ -6764,16 +6768,20 @@ static int mt6359_platform_driver_probe(struct platform_device *pdev)
 	struct mt6359_priv *priv;
 	int ret;
 	struct mt6397_chip *mt6397 = dev_get_drvdata(pdev->dev.parent);
+#if IS_ENABLED(CONFIG_HQ_KALLSYMS)
 	unsigned long addr;
+#endif
 
 	dev_info(&pdev->dev, "%s(), dev name %s\n",
 		 __func__, dev_name(&pdev->dev));
 
+#if IS_ENABLED(CONFIG_HQ_KALLSYMS)
 	addr = hq_kallsyms_lookup_name("snd_soc_aw87xx:aw87xxx_add_codec_controls");
 	if (unlikely(!addr))
 		pr_err("%s: look up  aw87xxx_add_codec_controls failed!\n", __func__);
 	else
 		aw87xxx_add_codec_controls = (void *)addr;
+#endif
 
 	priv = devm_kzalloc(&pdev->dev, sizeof(*priv), GFP_KERNEL);
 	if (!priv)
