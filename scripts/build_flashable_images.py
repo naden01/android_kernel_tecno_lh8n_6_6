@@ -1,0 +1,339 @@
+#!/usr/bin/env python3
+"""Build ready-to-flash boot.img, vendor_boot.img, and dtbo.img from 6.6 CI outputs.
+
+Uses prebuilt/ramdisk/ (generic boot ramdisk, stripped vendor_boot ramdisk
+cpio, base modules.load, and v4 header metadata) plus the 6.6 Image.gz,
+lh8n.dtb, dtbo.img, and built .ko modules, assembling the final v4 images
+with AOSP mkbootimg.py.
+"""
+from pathlib import Path
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+RAMDISK_DIR = REPO_ROOT / 'prebuilt/ramdisk'
+
+ALIASES = {
+    'ft8726_fhdp_dsi_vdo_tm_tm_lh8n.ko': 'panel-ft8726-fhdp-dsi-vdo-tm-lh8n.ko',
+    'ili7807s_fhdp_dsi_vdo_txd_boe_lh8n.ko': 'panel-ili7807s-fhdp-dsi-vdo-txd-boe-lh8n.ko',
+    'mali_kbase_mt6833.ko': 'mali_kbase_mt6833_r49.ko',
+    'mali_mgm_mt6833.ko': 'mali_mgm_mt6833_r49.ko',
+    'mali_prot_alloc_mt6833.ko': 'mali_prot_alloc_mt6833_r49.ko',
+    'wlan_drv_gen4m.ko': 'wlan_drv_gen4m_6833.ko',
+    'fmradio_drv_mt6631.ko': 'fmradio_drv_mt6631_6635.ko',
+}
+
+# Ported LH8n 6.6 modules required in vendor_boot even if absent from the base load list.
+PRESERVE = [
+    'tran_drm_panel_i2c.ko',
+    'tran_touch.ko',
+    'opsMediator.ko',
+    'focaltech_noflash_common.ko',
+    'ilitek_common.ko',
+    'gf_spi_tee.ko',
+    'mcDrvModule.ko',
+    'mcDrvModule-ffa.ko',
+    'tran_common_class.ko',
+    'hl7138.ko',
+    'prop_ta_class.ko',
+    'rfc_ta.ko',
+    'pca_rfc_ta.ko',
+    'mtk_tran_hvdcp20.ko',
+    'mtk_tran_tc30.ko',
+    'tran_auto_test.ko',
+    'tran_battery_aging.ko',
+    'tran_chg.ko',
+    'tran_otg.ko',
+    'tran_water_detect.ko',
+    'usb_switch.ko',
+    'aw862xx_haptic.ko',
+    'flashlights-aw36515.ko',
+    'leds-aw22xxx.ko',
+    'snd-soc-fs1599.ko',
+    'tran_fp.ko',
+    'camera_rsc_isp60.ko',
+    'ccci_md_clk.ko',
+    'ccci_rtc.ko',
+    'mtk-mmc-autok.ko',
+    'mtk_mm_heap.ko',
+    'look_around.ko',
+    'pnpmgr.ko',
+    'sd_tray.ko',
+    'shrink_slabd.ko',
+    'tkv.ko',
+    'tkv_recovery.ko',
+    'tnek.ko',
+    'tran_fre.ko',
+    'tran_perf_util.ko',
+    'tran_rhi.ko',
+    'trancam_driver_elapsedtime.ko',
+    'trans_sched.ko',
+    'transsion_resmonitor.ko',
+    'transsion_tranlog.ko',
+]
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open('rb') as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def make_newc_entry(name: str, data: bytes, mode: int = 0o100644, ino: int = 1) -> bytes:
+    """Serialize one SVR4 newc cpio entry."""
+    name_bytes = name.encode('utf-8') + b'\0'
+    hdr = (
+        f'070701'
+        f'{ino:08x}'
+        f'{mode:08x}'
+        f'{0:08x}'
+        f'{0:08x}'
+        f'{1:08x}'
+        f'{0:08x}'
+        f'{len(data):08x}'
+        f'{0:08x}'
+        f'{0:08x}'
+        f'{0:08x}'
+        f'{0:08x}'
+        f'{len(name_bytes):08x}'
+        f'{0:08x}'
+    ).encode('ascii')
+    rec = bytearray(hdr + name_bytes)
+    rec += b'\0' * ((-len(rec)) & 3)
+    rec += data
+    rec += b'\0' * ((-len(rec)) & 3)
+    return bytes(rec)
+
+
+def strip_cpio_trailer(cpio_bytes: bytes) -> bytes:
+    """Return cpio_bytes up to (excluding) the TRAILER!!! record."""
+    pos = 0
+    while pos < len(cpio_bytes):
+        if cpio_bytes[pos:pos + 6] != b'070701':
+            raise ValueError(f'Invalid cpio newc magic at offset {pos}')
+        namesize = int(cpio_bytes[pos + 94:pos + 102], 16)
+        filesize = int(cpio_bytes[pos + 54:pos + 62], 16)
+        name_end = pos + 110 + namesize
+        name = cpio_bytes[pos + 110:name_end - 1].decode('utf-8', errors='replace')
+        data_start = (name_end + 3) & ~3
+        rec_end = (data_start + filesize + 3) & ~3
+        if name == 'TRAILER!!!':
+            return cpio_bytes[:pos]
+        pos = rec_end
+    raise ValueError('TRAILER!!! not found in base cpio')
+
+
+def gen_depmod(moddir: Path, kobj: Path) -> str:
+    release = (kobj / 'include/config/kernel.release').read_text().strip()
+    with tempfile.TemporaryDirectory() as td:
+        td_path = Path(td)
+        mdir = td_path / 'lib/modules' / release
+        mdir.mkdir(parents=True)
+        for ko in moddir.glob('*.ko'):
+            os.symlink(ko.resolve(), mdir / ko.name)
+        for name in ('System.map', 'modules.builtin', 'modules.builtin.modinfo', 'modules.order'):
+            src = kobj / name
+            if src.exists():
+                shutil.copy2(src, mdir / name)
+        subprocess.run(['depmod', '-b', str(td_path), release], check=True, capture_output=True)
+
+        def prefix_all(s: str) -> str:
+            return ' '.join('/lib/modules/' + x for x in s.split() if x)
+
+        lines = []
+        for line in (mdir / 'modules.dep').read_text().splitlines():
+            if not line.strip():
+                continue
+            target, _, deps = line.partition(':')
+            lines.append((prefix_all(target) + ': ' + prefix_all(deps)).rstrip())
+        (moddir / 'modules.dep').write_text('\n'.join(lines) + '\n')
+        for name in ('modules.alias', 'modules.softdep'):
+            shutil.copy2(mdir / name, moddir / name)
+    return release
+
+
+def build_vendor_ramdisk(
+    base_cpio_zst: Path,
+    base_load: list[str],
+    modules_dir: Path,
+    kobj: Path,
+    out_lz4: Path,
+    lz4_bin: str,
+) -> dict:
+    built = {p.name: p for p in modules_dir.glob('*.ko')}
+
+    def resolve(name: str):
+        if name in built:
+            return name
+        if name in ALIASES and ALIASES[name] in built:
+            return ALIASES[name]
+        return None
+
+    staged = {}
+    used_built = set()
+    load = []
+    missing = []
+
+    def add(name: str):
+        real = resolve(name)
+        if not real:
+            if name.endswith('.ko'):
+                missing.append(name)
+            return
+        if real in used_built:
+            return
+        staged[name] = built[real]
+        used_built.add(real)
+        load.append(name)
+
+    for name in base_load:
+        add(name)
+    for name in PRESERVE:
+        if name not in staged:
+            add(name)
+
+    with tempfile.TemporaryDirectory() as td:
+        td_path = Path(td)
+        moddir = td_path / 'modules'
+        moddir.mkdir()
+        for name, srcmod in staged.items():
+            shutil.copy2(srcmod, moddir / name)
+        (moddir / 'modules.load').write_text('\n'.join(load) + '\n')
+        (moddir / 'modules.load.recovery').write_text('\n'.join(load) + '\n')
+        release = gen_depmod(moddir, kobj)
+
+        base_cpio_path = td_path / 'base.cpio'
+        subprocess.run(['zstd', '-d', '-f', str(base_cpio_zst), '-o', str(base_cpio_path)],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        prefix = strip_cpio_trailer(base_cpio_path.read_bytes())
+
+        extra = bytearray()
+        ino = 900000
+        for p in sorted(moddir.iterdir()):
+            extra += make_newc_entry(f'lib/modules/{p.name}', p.read_bytes(), mode=0o100644, ino=ino)
+            ino += 1
+        extra += make_newc_entry('TRAILER!!!', b'', mode=0, ino=0)
+
+        full_cpio = prefix + bytes(extra)
+        rem = len(full_cpio) % 512
+        if rem:
+            full_cpio += b'\0' * (512 - rem)
+
+        cpio_path = td_path / 'vendor_ramdisk.cpio'
+        cpio_path.write_bytes(full_cpio)
+        subprocess.run([lz4_bin, '-l', '-12', '-f', '-z', str(cpio_path), str(out_lz4)],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    return {
+        'ramdisk_bytes': out_lz4.stat().st_size,
+        'modules': len(staged),
+        'missing': missing,
+        'release': release,
+    }
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--image-gz', default=str(REPO_ROOT / 'out/dist/Image.gz'))
+    ap.add_argument('--dtb', default=str(REPO_ROOT / 'out/dtb/lh8n.dtb'))
+    ap.add_argument('--dtbo', default=str(REPO_ROOT / 'out/dtb/dtbo.img'))
+    ap.add_argument('--modules-dir', default=str(REPO_ROOT / 'out/modules'))
+    ap.add_argument('--kobj', default=str(REPO_ROOT / 'out/KERNEL_OBJ'))
+    ap.add_argument('--ramdisk-dir', default=str(RAMDISK_DIR))
+    ap.add_argument('--mkbootimg', default=os.environ.get('MKBOOTIMG', 'mkbootimg.py'))
+    ap.add_argument('--lz4', default=shutil.which('lz4') or 'lz4')
+    ap.add_argument('--out', default=str(REPO_ROOT / 'out/flashable'))
+    args = ap.parse_args()
+
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    ramdisk_dir = Path(args.ramdisk_dir)
+    meta = json.loads((ramdisk_dir / 'boot-meta.json').read_text())
+
+    boot_img = out_dir / 'boot.img'
+    vboot_img = out_dir / 'vendor_boot.img'
+    dtbo_img = out_dir / 'dtbo.img'
+
+    # 1. Build boot.img (v4)
+    bmeta = meta['boot']
+    boot_cmd = [
+        'python3', args.mkbootimg,
+        '--header_version', str(bmeta['header_version']),
+        '--pagesize', str(bmeta['pagesize']),
+        '--os_version', bmeta['os_version'],
+        '--os_patch_level', bmeta['os_patch_level'],
+        '--kernel', args.image_gz,
+        '--ramdisk', str(ramdisk_dir / 'boot-ramdisk.lz4'),
+        '--output', str(boot_img),
+    ]
+    if bmeta.get('cmdline'):
+        boot_cmd += ['--cmdline', bmeta['cmdline']]
+    subprocess.run(boot_cmd, check=True)
+    assert boot_img.stat().st_size <= bmeta['partition_size'], (
+        f'boot.img ({boot_img.stat().st_size}) exceeds partition ({bmeta["partition_size"]})'
+    )
+
+    # 2. Build vendor_boot.img (v4)
+    vmeta = meta['vendor_boot']
+    base_load = (ramdisk_dir / 'vendor-modules.load').read_text().split()
+    with tempfile.TemporaryDirectory() as td:
+        vramdisk_lz4 = Path(td) / 'vendor_ramdisk.lz4'
+        vb_info = build_vendor_ramdisk(
+            ramdisk_dir / 'vendor-ramdisk-base.cpio.zst',
+            base_load,
+            Path(args.modules_dir),
+            Path(args.kobj),
+            vramdisk_lz4,
+            args.lz4,
+        )
+        vboot_cmd = [
+            'python3', args.mkbootimg,
+            '--header_version', str(vmeta['header_version']),
+            '--pagesize', str(vmeta['pagesize']),
+            '--base', vmeta['base'],
+            '--kernel_offset', vmeta['kernel_offset'],
+            '--ramdisk_offset', vmeta['ramdisk_offset'],
+            '--tags_offset', vmeta['tags_offset'],
+            '--dtb_offset', vmeta['dtb_offset'],
+            '--dtb', args.dtb,
+            '--vendor_cmdline', vmeta['cmdline'],
+            '--vendor_ramdisk', str(vramdisk_lz4),
+            '--vendor_boot', str(vboot_img),
+        ]
+        if vmeta.get('board'):
+            vboot_cmd += ['--board', vmeta['board']]
+        subprocess.run(vboot_cmd, check=True)
+    assert vboot_img.stat().st_size <= vmeta['partition_size'], (
+        f'vendor_boot.img ({vboot_img.stat().st_size}) exceeds partition ({vmeta["partition_size"]})'
+    )
+
+    # 3. Stage dtbo.img
+    shutil.copy2(args.dtbo, dtbo_img)
+
+    manifest = {
+        'boot': {'size': boot_img.stat().st_size, 'sha256': sha256_file(boot_img)},
+        'vendor_boot': {
+            'size': vboot_img.stat().st_size,
+            'sha256': sha256_file(vboot_img),
+            **vb_info,
+        },
+        'dtbo': {'size': dtbo_img.stat().st_size, 'sha256': sha256_file(dtbo_img)},
+    }
+    (out_dir / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+
+    print(f'boot.img        {manifest["boot"]["size"]} B')
+    print(f'vendor_boot.img {manifest["vendor_boot"]["size"]} B ({vb_info["modules"]} modules, ramdisk {vb_info["ramdisk_bytes"]} B)')
+    print(f'dtbo.img        {manifest["dtbo"]["size"]} B')
+    if vb_info['missing']:
+        print(f'missing load entries ({len(vb_info["missing"])}): {", ".join(vb_info["missing"])}')
+
+
+if __name__ == '__main__':
+    main()

@@ -110,6 +110,37 @@ jobs:
             echo "- **Kernel release:** $(cat out/KERNEL_OBJ/include/config/kernel.release)"
           } | tee out/dist/summary.md >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Build flashable boot.img, vendor_boot.img, and dtbo.img
+        if: success()
+        run: |
+          MKBOOTIMG="${RUNNER_TEMP}/lh8n-tools/mkbootimg.py"
+          if [ ! -s "$MKBOOTIMG" ]; then
+            mkdir -p "$(dirname "$MKBOOTIMG")"
+            curl -fsSL "https://android.googlesource.com/platform/system/tools/mkbootimg/+/refs/heads/main/mkbootimg.py?format=TEXT" \
+              | base64 -d > "$MKBOOTIMG"
+          fi
+          python3 scripts/build_flashable_images.py \
+            --mkbootimg "$MKBOOTIMG" \
+            --out out/flashable
+          (
+            cd out/flashable
+            python3 -m zipfile -c ../flashable-images.zip \
+              boot.img vendor_boot.img dtbo.img manifest.json
+          )
+
+          {
+            echo ""
+            echo "### Flashable Images (\`flashable-images.zip\`)"
+            echo ""
+            echo "| Image | Size (bytes) | SHA256 |"
+            echo "| --- | ---: | --- |"
+            for f in boot.img vendor_boot.img dtbo.img; do
+              sz=$(stat -c%s "out/flashable/$f")
+              sum=$(sha256sum "out/flashable/$f" | awk '{print $1}')
+              echo "| \`$f\` | $sz | \`$sum\` |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload build logs (always)
         if: always()
         uses: actions/upload-artifact@v4
@@ -127,4 +158,12 @@ jobs:
         with:
           name: lh8n-6.6-artifacts
           path: out/dist/
+          retention-days: 14
+
+      - name: Upload flashable-images.zip
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flashable-images.zip
+          path: out/flashable-images.zip
           retention-days: 14
