@@ -19,6 +19,7 @@ enum hq_chargermanager_event {
 	HQ_CHGMGR_EVT_PLUG_IN,
 };
 
+#if IS_ENABLED(CONFIG_HQ_NOTIFY)
 extern int hq_charger_notifier_register(struct notifier_block *nb);
 extern int hq_charger_notifier_unregister(struct notifier_block *nb);
 extern int hq_charger_notifier_call_chain(unsigned long event, void *data);
@@ -31,5 +32,19 @@ extern int hq_chargermanager_notifier_call_chain(unsigned long event, void *data
 extern int hq_fg_notifier_register(struct notifier_block *nb);
 extern int hq_fg_notifier_unregister(struct notifier_block *nb);
 extern int hq_fg_notifier_call_chain(unsigned long event, void *data);
+#else
+static inline int hq_charger_notifier_register(struct notifier_block *nb) { return 0; }
+static inline int hq_charger_notifier_unregister(struct notifier_block *nb) { return 0; }
+static inline int hq_charger_notifier_call_chain(unsigned long event, void *data) { return 0; }
+static inline int hq_cp_notifier_register(struct notifier_block *nb) { return 0; }
+static inline int hq_cp_notifier_unregister(struct notifier_block *nb) { return 0; }
+static inline int hq_cp_notifier_call_chain(unsigned long event, void *data) { return 0; }
+static inline int hq_chargermanager_notifier_register(struct notifier_block *nb) { return 0; }
+static inline int hq_chargermanager_notifier_unregister(struct notifier_block *nb) { return 0; }
+static inline int hq_chargermanager_notifier_call_chain(unsigned long event, void *data) { return 0; }
+static inline int hq_fg_notifier_register(struct notifier_block *nb) { return 0; }
+static inline int hq_fg_notifier_unregister(struct notifier_block *nb) { return 0; }
+static inline int hq_fg_notifier_call_chain(unsigned long event, void *data) { return 0; }
+#endif
 
 #endif /* __HQ_NOTIFY_H__ */

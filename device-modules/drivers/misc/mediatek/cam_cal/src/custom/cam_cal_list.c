@@ -13,12 +13,14 @@
 #define MAX_EEPROM_SIZE_16K 0x4000
 
 /* gold's depth sensors keep their calibration in the sensor's OTP, read by its driver */
+#if IS_ENABLED(CONFIG_HQ_SYSFS_SUPPORT)
 extern unsigned int sc202cs_aac_read_otp_info(struct i2c_client *client,
 	unsigned int addr, unsigned char *data, unsigned int size);
 extern unsigned int sc202cs_sunny_read_otp_info(struct i2c_client *client,
 	unsigned int addr, unsigned char *data, unsigned int size);
 extern unsigned int sc202cs_sunny2_read_otp_info(struct i2c_client *client,
 	unsigned int addr, unsigned char *data, unsigned int size);
+#endif
 
 struct stCAM_CAL_LIST_STRUCT g_camCalList[] = {
 	{OV16A1Q_AAC_FRONT_SENSOR_ID, 0xA2, Common_read_region, MAX_EEPROM_SIZE_16K},
@@ -28,9 +30,11 @@ struct stCAM_CAL_LIST_STRUCT g_camCalList[] = {
 	{OV08D10_SUNNY_ULTRA_SENSOR_ID, 0xA0, Common_read_region, MAX_EEPROM_SIZE_16K},
 	{S5KHM6_SEMCO_MAIN_SENSOR_ID, 0xA2, Common_read_region, MAX_EEPROM_SIZE_16K},
 	{OV50D40_SUNNY_MAIN_SENSOR_ID, 0xA2, Common_read_region, MAX_EEPROM_SIZE_16K},
+#if IS_ENABLED(CONFIG_HQ_SYSFS_SUPPORT)
 	{SC202CS_AAC_DEPTH_SENSOR_ID, 0x6C, sc202cs_aac_read_otp_info},
 	{SC202CS_SUNNY_DEPTH_SENSOR_ID, 0x6C, sc202cs_sunny_read_otp_info},
 	{SC202CS_SUNNY2_DEPTH_SENSOR_ID, 0x6C, sc202cs_sunny2_read_otp_info},
+#endif
 	{SC202PCS_AAC_MACRO_SENSOR_ID, 0xA4, Common_read_region, MAX_EEPROM_SIZE_16K},
 	{S5KHM6_AAC_MAIN_SENSOR_ID, 0xA2, Common_read_region, MAX_EEPROM_SIZE_16K},
 	{SC202PCS_SUNNY_MACRO_SENSOR_ID, 0xA4, Common_read_region, MAX_EEPROM_SIZE_16K},

@@ -337,6 +337,7 @@ EXPORT_SYMBOL(get_ufs_xiaomi);
 
 void mievent_upload(int eventid, char *key, char *value)
 {
+#if IS_ENABLED(CONFIG_MIEV)
 	struct misight_mievent *event;
 
 	if (!key || !value)
@@ -346,6 +347,7 @@ void mievent_upload(int eventid, char *key, char *value)
 	if (cdev_tevent_add_str(event, key, value) != -1)
 		cdev_tevent_write(event);
 	cdev_tevent_destroy(event);
+#endif
 }
 
 static inline void ufsdbg_set_err_state(const char *err_reason)
