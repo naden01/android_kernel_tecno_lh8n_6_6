@@ -213,8 +213,12 @@ static int nvt_disp_notifier_callback(struct notifier_block *self,
 	} else if (event == MTK_DISP_EARLY_EVENT_BLANK) {
 		if (*evdata == MTK_DISP_BLANK_POWERDOWN) {
 			tran_info("drm notify tp suspends start\n");
-			mutex_lock(&g_tran_ts.dsp_lock);
+			/* dsp_event_callback() takes dsp_lock, so cancel the
+			 * work first or cancel_work_sync() deadlocks against
+			 * a running dsp_work waiting on dsp_lock.
+			 */
 			cancel_work_sync(&g_tran_ts.dsp_work);
+			mutex_lock(&g_tran_ts.dsp_lock);
 
 			if (!g_tran_ts.probe_done) {
 				tran_info("vendor_probe_result is false!\n");

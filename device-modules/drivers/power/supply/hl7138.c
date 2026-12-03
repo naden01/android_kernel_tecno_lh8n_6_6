@@ -85,6 +85,7 @@ enum hl7138_notify {
 	HL7138_NOTIFY_VBATOVP,
 	HL7138_NOTIFY_VOUTOVP,
 	HL7138_NOTIFY_VDROVP,
+	HL7138_NOTIFY_CHG_FAULT,
 	HL7138_NOTIFY_MAX,
 };
 
@@ -157,14 +158,14 @@ static const struct hl7138_desc hl7138_desc_defval = {
 	.ibusocp = 4250000,
 	.wdt = 500000,
 	.gpp_conf = 1,
-	.state_chg_i_masked = true,
-	.reg_i_masked = true,
-	.ts_temp_i_masked = true,
-	.v_ok_i_masked = true,
-	.cur_i_masked = true,
-	.short_i_masked = true,
-	.wdog_i_masked = true,
-	.protocol_i_masked = true,
+	.state_chg_i_masked = false,
+	.reg_i_masked = false,
+	.ts_temp_i_masked = false,
+	.v_ok_i_masked = false,
+	.cur_i_masked = false,
+	.short_i_masked = false,
+	.wdog_i_masked = false,
+	.protocol_i_masked = false,
 	.vbat_reg_dis = true,
 	.ibat_reg_dis = true,
 	.iin_reg_dis = true,
@@ -504,21 +505,40 @@ static int hl7138_short_sts_irq_handler(struct hl7138_chip *chip)
 	return 0;
 }
 
+/*
+ * Latching hardware fault (FET/Cfly short, thermal shutdown, watchdog
+ * expiry): stop the 2:1 direct-charge pump immediately instead of only
+ * logging, then let the notify thread tell the charger framework that
+ * charging was halted by a safety fault (SAFETY_TIMEOUT latches charging
+ * off until the next plug-in).
+ */
+static void hl7138_fault_stop_charging(struct hl7138_chip *chip, const char *fault)
+{
+	dev_err(chip->dev, "%s: %s asserted, disabling charging\n", __func__, fault);
+
+	mutex_lock(&chip->adc_lock);
+	chip->force_adc_en = false;
+	mutex_unlock(&chip->adc_lock);
+
+	hl7138_clr_bits(chip, HL7138_REG_CTRL0, HL7138_CHG_EN_MASK);
+	hl7138_set_notify(chip, HL7138_NOTIFY_CHG_FAULT);
+}
+
 static int hl7138_fet_short_sts_irq_handler(struct hl7138_chip *chip)
 {
-	dev_info(chip->dev, "%s\n", __func__);
+	hl7138_fault_stop_charging(chip, "fet_short_sts");
 	return 0;
 }
 
 static int hl7138_cfly_short_sts_irq_handler(struct hl7138_chip *chip)
 {
-	dev_info(chip->dev, "%s\n", __func__);
+	hl7138_fault_stop_charging(chip, "cfly_short_sts");
 	return 0;
 }
 
 static int hl7138_wdog_sts_irq_handler(struct hl7138_chip *chip)
 {
-	dev_info(chip->dev, "%s\n", __func__);
+	hl7138_fault_stop_charging(chip, "wdog_sts");
 	return 0;
 }
 
@@ -530,7 +550,7 @@ static int hl7138_dev_mode_sts_irq_handler(struct hl7138_chip *chip)
 
 static int hl7138_thsd_sts_irq_handler(struct hl7138_chip *chip)
 {
-	dev_info(chip->dev, "%s\n", __func__);
+	hl7138_fault_stop_charging(chip, "thsd_sts");
 	return 0;
 }
 
@@ -619,19 +639,23 @@ static int hl7138_notify_task_threadfn(void *data)
 		mutex_unlock(&chip->notify_lock);
 
 		if (notify & BIT(HL7138_NOTIFY_IBUSUCPF))
-			charger_dev_notify(chip->chg_dev, 9);
+			charger_dev_notify(chip->chg_dev, CHARGER_DEV_NOTIFY_IBUSUCP_FALL);
 		if (notify & BIT(HL7138_NOTIFY_VBUSOVPALM))
-			charger_dev_notify(chip->chg_dev, 8);
+			charger_dev_notify(chip->chg_dev, CHARGER_DEV_NOTIFY_VBUSOVP_ALARM);
 		if (notify & BIT(HL7138_NOTIFY_VBATOVPALM))
-			charger_dev_notify(chip->chg_dev, 0);
+			charger_dev_notify(chip->chg_dev, CHARGER_DEV_NOTIFY_VBATOVP_ALARM);
 		if (notify & BIT(HL7138_NOTIFY_IBUSOCP))
-			charger_dev_notify(chip->chg_dev, 7);
+			charger_dev_notify(chip->chg_dev, CHARGER_DEV_NOTIFY_IBUSOCP);
 		if (notify & BIT(HL7138_NOTIFY_VBUSOVP))
-			charger_dev_notify(chip->chg_dev, 1);
+			charger_dev_notify(chip->chg_dev, CHARGER_DEV_NOTIFY_VBUS_OVP);
 		if (notify & BIT(HL7138_NOTIFY_IBATOCP))
-			charger_dev_notify(chip->chg_dev, 10);
+			charger_dev_notify(chip->chg_dev, CHARGER_DEV_NOTIFY_IBATOCP);
 		if (notify & BIT(HL7138_NOTIFY_VBATOVP))
-			charger_dev_notify(chip->chg_dev, 11);
+			charger_dev_notify(chip->chg_dev, CHARGER_DEV_NOTIFY_BAT_OVP);
+		if (notify & BIT(HL7138_NOTIFY_VOUTOVP))
+			charger_dev_notify(chip->chg_dev, CHARGER_DEV_NOTIFY_VOUTOVP);
+		if (notify & BIT(HL7138_NOTIFY_CHG_FAULT))
+			charger_dev_notify(chip->chg_dev, CHARGER_DEV_NOTIFY_SAFETY_TIMEOUT);
 
 		pm_relax(chip->dev);
 	}
@@ -680,7 +704,13 @@ static int hl7138_plug_out(struct charger_device *chg_dev)
 
 	dev_info(chip->dev, "%s\n", __func__);
 	hl7138_i2c_write8(chip, HL7138_REG_INT_MSK, 0xc0);
+	/* Keep force_adc_en and ADC_CTRL0 consistent under adc_lock so
+	 * hl7138_get_adc() cannot race with the ADC being switched off.
+	 */
+	mutex_lock(&chip->adc_lock);
+	chip->force_adc_en = false;
 	hl7138_i2c_write8(chip, HL7138_REG_ADC_CTRL0, 0x00);
+	mutex_unlock(&chip->adc_lock);
 	return 0;
 }
 
@@ -692,7 +722,10 @@ static int hl7138_enable_chg(struct charger_device *chg_dev, bool en)
 
 	dev_info(chip->dev, "%s %d\n", __func__, en);
 	if (en) {
+		mutex_lock(&chip->adc_lock);
+		chip->force_adc_en = true;
 		ret = hl7138_set_bits(chip, HL7138_REG_ADC_CTRL0, HL7138_ADC_EN_MASK);
+		mutex_unlock(&chip->adc_lock);
 		if (ret < 0)
 			return ret;
 		hl7138_clr_bits(chip, HL7138_REG_CTRL2, HL7138_WDT_DIS_MASK);
@@ -700,7 +733,10 @@ static int hl7138_enable_chg(struct charger_device *chg_dev, bool en)
 		ret = hl7138_set_bits(chip, HL7138_REG_CTRL0, HL7138_CHG_EN_MASK);
 	} else {
 		ret = hl7138_clr_bits(chip, HL7138_REG_CTRL0, HL7138_CHG_EN_MASK);
+		mutex_lock(&chip->adc_lock);
+		chip->force_adc_en = false;
 		hl7138_clr_bits(chip, HL7138_REG_ADC_CTRL0, HL7138_ADC_EN_MASK);
+		mutex_unlock(&chip->adc_lock);
 		hl7138_set_bits(chip, HL7138_REG_CTRL2, HL7138_WDT_DIS_MASK);
 	}
 
@@ -862,8 +898,10 @@ static int hl7138_get_adc(struct charger_device *chg_dev, enum adc_channel chan,
 		val = raw * 2200;
 		break;
 	case HL7138_ADC_VTS:
+		val = raw * 1000;
+		break;
 	case HL7138_ADC_TDIE:
-		val = 25;
+		val = (int)((raw * 625) / 10000);
 		break;
 	default:
 		ret = -ENOTSUPP;
@@ -911,10 +949,19 @@ static int hl7138_rfc_reset(struct charger_device *chg_dev)
 	return 0;
 }
 
+static int hl7138_kick_wdt(struct charger_device *chg_dev)
+{
+	struct hl7138_chip *chip = charger_dev_get_drvdata(chg_dev);
+
+	/* Re-writing CTRL2 resets the watchdog counter when WDT is enabled. */
+	return hl7138_clr_bits(chip, HL7138_REG_CTRL2, HL7138_WDT_DIS_MASK);
+}
+
 static const struct charger_ops hl7138_chg_ops = {
 	.plug_out = hl7138_plug_out,
 	.enable = hl7138_enable_chg,
 	.is_enabled = hl7138_is_chg_enabled,
+	.kick_wdt = hl7138_kick_wdt,
 	.set_ibusocp = hl7138_set_ibusocp,
 	.set_vbusovp = hl7138_set_vbusovp,
 	.set_ibatocp = hl7138_set_ibatocp,
@@ -980,8 +1027,20 @@ static int hl7138_parse_dt(struct hl7138_chip *chip)
 
 	for (i = 0; i < ARRAY_SIZE(hl7138_dtprops_bool); i++) {
 		const struct hl7138_dtprop_bool *p = &hl7138_dtprops_bool[i];
+		u32 val = 0;
 
-		if (of_property_read_bool(child, p->name))
+		/*
+		 * The live DT writes these flags either as bare booleans
+		 * (standalone node) or as u32 cells such as
+		 * state_chg_i_masked = <0x00> (master node).  A plain
+		 * of_property_read_bool() treats mere presence as true, so
+		 * the master node's <0x00> (unmasked) values would mask
+		 * every fault IRQ.  Prefer the u32 value and fall back to
+		 * boolean presence for zero-length properties.
+		 */
+		if (of_property_read_u32(child, p->name, &val) == 0)
+			*(bool *)((u8 *)desc + p->offset) = !!val;
+		else if (of_property_read_bool(child, p->name))
 			*(bool *)((u8 *)desc + p->offset) = true;
 	}
 

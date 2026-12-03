@@ -407,7 +407,6 @@ static int tpd_probe(struct platform_device *pdev)
 		return 0;
 	}
 
-	INIT_WORK(&g_tran_ts.match_work, controller_match_work);
 	INIT_WORK(&g_tran_ts.dsp_work, dsp_event_callback);
 	INIT_WORK(&g_tran_ts.usb_work, usb_event_callback);
 	init_completion(&g_tran_ts.init_done);
@@ -541,6 +540,12 @@ static int __init tpd_device_init(void)
 		}
 		tran_info("bootmode %d load touch !\n", mode);
 	}
+
+	/* register_ts_controller() queues match_work from touch IC probes,
+	 * which can run before tpd_probe() initializes it.  Init it here so
+	 * match_work.func is never NULL when queued.
+	 */
+	INIT_WORK(&g_tran_ts.match_work, controller_match_work);
 
 	g_tran_ts.init_wq = create_singlethread_workqueue("tpd_init_queue");
 	INIT_WORK(&g_tran_ts.init_work, tpd_init_work_callback);

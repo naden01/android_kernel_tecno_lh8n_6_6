@@ -900,19 +900,23 @@ static void lcm_shutdown(struct mipi_dsi_device *dsi)
 		mdelay(2);
 
 		ctx->bias_neg = devm_gpiod_get_index(ctx->dev, "bias", 1, GPIOD_OUT_HIGH);
-		if (IS_ERR(ctx->bias_neg))
+		if (IS_ERR(ctx->bias_neg)) {
 			pr_err("[error]%s: cannot get bias_neg %ld\n",
 			       __func__, PTR_ERR(ctx->bias_neg));
-		gpiod_set_value(ctx->bias_neg, 0);
-		devm_gpiod_put(ctx->dev, ctx->bias_neg);
+		} else {
+			gpiod_set_value(ctx->bias_neg, 0);
+			devm_gpiod_put(ctx->dev, ctx->bias_neg);
+		}
 		mdelay(5);
 
 		ctx->bias_pos = devm_gpiod_get_index(ctx->dev, "bias", 0, GPIOD_OUT_HIGH);
-		if (IS_ERR(ctx->bias_pos))
+		if (IS_ERR(ctx->bias_pos)) {
 			pr_err("[error]%s: cannot get bias_pos %ld\n",
 			       __func__, PTR_ERR(ctx->bias_pos));
-		gpiod_set_value(ctx->bias_pos, 0);
-		devm_gpiod_put(ctx->dev, ctx->bias_pos);
+		} else {
+			gpiod_set_value(ctx->bias_pos, 0);
+			devm_gpiod_put(ctx->dev, ctx->bias_pos);
+		}
 		tran_is_lcm_poweroff = true;
 	}
 	pr_info("%s End\n", __func__);

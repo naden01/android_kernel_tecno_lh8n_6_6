@@ -85,6 +85,7 @@ enum hl7138_notify {
 	HL7138_NOTIFY_VBATOVP,
 	HL7138_NOTIFY_VOUTOVP,
 	HL7138_NOTIFY_VDROVP,
+	HL7138_NOTIFY_CHG_FAULT,
 	HL7138_NOTIFY_MAX,
 };
 
@@ -504,21 +505,40 @@ static int hl7138_short_sts_irq_handler(struct hl7138_chip *chip)
 	return 0;
 }
 
+/*
+ * Latching hardware fault (FET/Cfly short, thermal shutdown, watchdog
+ * expiry): stop the 2:1 direct-charge pump immediately instead of only
+ * logging, then let the notify thread tell the charger framework that
+ * charging was halted by a safety fault (SAFETY_TIMEOUT latches charging
+ * off until the next plug-in).
+ */
+static void hl7138_fault_stop_charging(struct hl7138_chip *chip, const char *fault)
+{
+	dev_err(chip->dev, "%s: %s asserted, disabling charging\n", __func__, fault);
+
+	mutex_lock(&chip->adc_lock);
+	chip->force_adc_en = false;
+	mutex_unlock(&chip->adc_lock);
+
+	hl7138_clr_bits(chip, HL7138_REG_CTRL0, HL7138_CHG_EN_MASK);
+	hl7138_set_notify(chip, HL7138_NOTIFY_CHG_FAULT);
+}
+
 static int hl7138_fet_short_sts_irq_handler(struct hl7138_chip *chip)
 {
-	dev_info(chip->dev, "%s\n", __func__);
+	hl7138_fault_stop_charging(chip, "fet_short_sts");
 	return 0;
 }
 
 static int hl7138_cfly_short_sts_irq_handler(struct hl7138_chip *chip)
 {
-	dev_info(chip->dev, "%s\n", __func__);
+	hl7138_fault_stop_charging(chip, "cfly_short_sts");
 	return 0;
 }
 
 static int hl7138_wdog_sts_irq_handler(struct hl7138_chip *chip)
 {
-	dev_info(chip->dev, "%s\n", __func__);
+	hl7138_fault_stop_charging(chip, "wdog_sts");
 	return 0;
 }
 
@@ -530,7 +550,7 @@ static int hl7138_dev_mode_sts_irq_handler(struct hl7138_chip *chip)
 
 static int hl7138_thsd_sts_irq_handler(struct hl7138_chip *chip)
 {
-	dev_info(chip->dev, "%s\n", __func__);
+	hl7138_fault_stop_charging(chip, "thsd_sts");
 	return 0;
 }
 
@@ -634,6 +654,8 @@ static int hl7138_notify_task_threadfn(void *data)
 			charger_dev_notify(chip->chg_dev, CHARGER_DEV_NOTIFY_BAT_OVP);
 		if (notify & BIT(HL7138_NOTIFY_VOUTOVP))
 			charger_dev_notify(chip->chg_dev, CHARGER_DEV_NOTIFY_VOUTOVP);
+		if (notify & BIT(HL7138_NOTIFY_CHG_FAULT))
+			charger_dev_notify(chip->chg_dev, CHARGER_DEV_NOTIFY_SAFETY_TIMEOUT);
 
 		pm_relax(chip->dev);
 	}
@@ -682,7 +704,13 @@ static int hl7138_plug_out(struct charger_device *chg_dev)
 
 	dev_info(chip->dev, "%s\n", __func__);
 	hl7138_i2c_write8(chip, HL7138_REG_INT_MSK, 0xc0);
+	/* Keep force_adc_en and ADC_CTRL0 consistent under adc_lock so
+	 * hl7138_get_adc() cannot race with the ADC being switched off.
+	 */
+	mutex_lock(&chip->adc_lock);
+	chip->force_adc_en = false;
 	hl7138_i2c_write8(chip, HL7138_REG_ADC_CTRL0, 0x00);
+	mutex_unlock(&chip->adc_lock);
 	return 0;
 }
 
@@ -694,17 +722,21 @@ static int hl7138_enable_chg(struct charger_device *chg_dev, bool en)
 
 	dev_info(chip->dev, "%s %d\n", __func__, en);
 	if (en) {
+		mutex_lock(&chip->adc_lock);
 		chip->force_adc_en = true;
 		ret = hl7138_set_bits(chip, HL7138_REG_ADC_CTRL0, HL7138_ADC_EN_MASK);
+		mutex_unlock(&chip->adc_lock);
 		if (ret < 0)
 			return ret;
 		hl7138_clr_bits(chip, HL7138_REG_CTRL2, HL7138_WDT_DIS_MASK);
 		hl7138_internal_voltage_protection(chip);
 		ret = hl7138_set_bits(chip, HL7138_REG_CTRL0, HL7138_CHG_EN_MASK);
 	} else {
-		chip->force_adc_en = false;
 		ret = hl7138_clr_bits(chip, HL7138_REG_CTRL0, HL7138_CHG_EN_MASK);
+		mutex_lock(&chip->adc_lock);
+		chip->force_adc_en = false;
 		hl7138_clr_bits(chip, HL7138_REG_ADC_CTRL0, HL7138_ADC_EN_MASK);
+		mutex_unlock(&chip->adc_lock);
 		hl7138_set_bits(chip, HL7138_REG_CTRL2, HL7138_WDT_DIS_MASK);
 	}
 
@@ -995,8 +1027,20 @@ static int hl7138_parse_dt(struct hl7138_chip *chip)
 
 	for (i = 0; i < ARRAY_SIZE(hl7138_dtprops_bool); i++) {
 		const struct hl7138_dtprop_bool *p = &hl7138_dtprops_bool[i];
+		u32 val = 0;
 
-		if (of_property_read_bool(child, p->name))
+		/*
+		 * The live DT writes these flags either as bare booleans
+		 * (standalone node) or as u32 cells such as
+		 * state_chg_i_masked = <0x00> (master node).  A plain
+		 * of_property_read_bool() treats mere presence as true, so
+		 * the master node's <0x00> (unmasked) values would mask
+		 * every fault IRQ.  Prefer the u32 value and fall back to
+		 * boolean presence for zero-length properties.
+		 */
+		if (of_property_read_u32(child, p->name, &val) == 0)
+			*(bool *)((u8 *)desc + p->offset) = !!val;
+		else if (of_property_read_bool(child, p->name))
 			*(bool *)((u8 *)desc + p->offset) = true;
 	}
 
