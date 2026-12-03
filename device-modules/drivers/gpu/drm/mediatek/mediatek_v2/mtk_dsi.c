@@ -6360,11 +6360,13 @@ static void mtk_dsi_encoder_disable(struct drm_encoder *encoder)
 	mtk_output_dsi_disable(dsi, NULL, false);
 	if (is_bdg_supported())
 		bdg_common_deinit(DISP_BDG_DSI0, NULL, dsi);
+#ifdef CONFIG_MI_DISP
 	if (dsi->panel && dsi->ext->funcs->power_down && lcm_power_inited) {
 		dsi->ext->funcs->power_down(dsi->panel);
 		DDPINFO("lcm power down after dsi\n");
 		lcm_power_inited = 0;
 	}
+#endif
 
 	CRTC_MMP_MARK(index, dsi_suspend, 3, 0);
 
@@ -6428,11 +6430,13 @@ static void mtk_dsi_encoder_enable(struct drm_encoder *encoder)
 		DDP_PROFILE("[PROFILE] %s before notify end\n", __func__);
 	}
 
+#ifdef CONFIG_MI_DISP
 	if (dsi->panel && dsi->ext->funcs && dsi->ext->funcs->init_power && !lcm_power_inited) {
 		dsi->ext->funcs->init_power(dsi->panel);
 		DDPINFO("lcm power up before dsi\n");
 		lcm_power_inited = 1;
 	}
+#endif
 
 	if (is_bdg_supported())
 		mtk_output_bdg_enable(dsi, false);
@@ -14049,6 +14053,7 @@ static int mtk_dsi_io_cmd(struct mtk_ddp_comp *comp, struct cmdq_pkt *handle,
 		return mtk_mipi_dsi_read_gce(dsi, handle, crtc, cmd_msg);
 	}
 		break;
+#ifdef CONFIG_MI_DISP
 	case MI_DSI_SET_CABC_MODE:
 	{
 		struct mtk_dsi *dsi =
@@ -14072,6 +14077,7 @@ static int mtk_dsi_io_cmd(struct mtk_ddp_comp *comp, struct cmdq_pkt *handle,
 		}
 	}
 		break;
+#endif
 	case DSI_MSYNC_SWITCH_TE_LEVEL:
 	{
 		unsigned int *fps_level = (unsigned int *)params;

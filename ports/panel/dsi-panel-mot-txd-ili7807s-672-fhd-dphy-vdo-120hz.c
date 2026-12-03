@@ -833,7 +833,7 @@ static int panel_ext_reset(struct drm_panel *panel, int on)
 
 static enum mtk_lcm_version panel_get_lcm_version(void)
 {
-	return MTK_LEGACY_LCM_DRV_WITH_BACKLIGHTCLASS;
+	return MTK_LEGACY_LCM_DRV;
 }
 
 //MMI_STOPSHIP <#if 1>

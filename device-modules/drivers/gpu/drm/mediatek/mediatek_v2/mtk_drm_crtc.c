@@ -2439,9 +2439,11 @@ int mtk_drm_set_cabc_mode(struct drm_crtc *crtc, unsigned int mode)
 			mtk_crtc->gce_obj.event[EVENT_CABC_EOF]);
 	}
 
+#ifdef CONFIG_MI_DISP
 	/* set cabc mode */
 	if (comp->funcs && comp->funcs->io_cmd)
 		comp->funcs->io_cmd(comp, cmdq_handle, MI_DSI_SET_CABC_MODE, &mode);
+#endif
 	if (is_frame_mode) {
 		cmdq_pkt_set_event(cmdq_handle,
 			mtk_crtc->gce_obj.event[EVENT_CABC_EOF]);
