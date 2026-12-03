@@ -5743,7 +5743,7 @@
 			};
 
 			mt6359p_clock_buffer {
-				compatible = "mediatek,mt6833-clkbuf";
+				compatible = "mediatek,mt6359p-clkbuf";
 				mediatek,xo-mode-num = <0x04>;
 				mediatek,xo-buf-support = <0x01 0x01 0x01 0x01 0x00 0x00 0x01>;
 				mediatek,xo-buf-allow-control = <0x00 0x01 0x01 0x01 0x00 0x00 0x01>;
@@ -5758,6 +5758,21 @@
 				mediatek,enable;
 				clkbuf_ctl = <0xc8>;
 				phandle = <0x1b7>;
+				XO-SOC {
+					xo-id = <0x00>;
+				};
+				XO-WCN {
+					xo-id = <0x01>;
+				};
+				XO-NFC {
+					xo-id = <0x02>;
+				};
+				XO-CEL {
+					xo-id = <0x03>;
+				};
+				XO-EXT {
+					xo-id = <0x06>;
+				};
 			};
 
 			mtk_dynamic_loading_throttling {
@@ -5785,25 +5800,49 @@
 	srclken-rc@1000f800 {
 		compatible = "mediatek,srclken-rc";
 		reg = <0x00 0x1000f800 0x00 0x100 0x00 0x1000f900 0x00 0x1f0>;
-		mediatek,subsys-ctl = "suspend", "rf", "deep_idle", "rsv", "gps", "bt", "wifi", "conn_mcu", "co-ant", "nfc", "ufs", "scp", "rsv";
-		suspend-ctl = "XO_SOC";
-		rf-ctl = "XO_WCN";
-		deep_idle-ctl = "XO_SOC";
-		gps-ctl = "XO_CEL";
-		bt-ctl = "XO_WCN";
-		wifi-ctl = "XO_WCN";
-		conn_mcu-ctl = "XO_WCN";
-		nfc-ctl = "XO_NFC";
 		mediatek,enable;
 		phandle = <0xca>;
+		suspend {
+			xo-buf = "XO_SOC";
+			sub-id = <0x01>;
+		};
+		rf {
+			xo-buf = "XO_WCN";
+			sub-id = <0x02>;
+		};
+		dpidle {
+			xo-buf = "XO_SOC";
+			sub-id = <0x03>;
+		};
+		gps {
+			xo-buf = "XO_CEL";
+			sub-id = <0x05>;
+		};
+		bt {
+			xo-buf = "XO_WCN";
+			sub-id = <0x06>;
+		};
+		wifi {
+			xo-buf = "XO_WCN";
+			sub-id = <0x07>;
+		};
+		coant {
+			xo-buf = "XO_WCN";
+			sub-id = <0x09>;
+		};
+		nfc {
+			xo-buf = "XO_NFC";
+			sub-id = <0x0a>;
+		};
 	};
 
 	clock_buffer_ctrl {
-		compatible = "mediatek,clock_buffer_ctrl";
+		compatible = "mediatek,mt6833-clkbuf";
 		mediatek,xo-buf-hwbblpm-mask = <0x01 0x00 0x00 0x00 0x00 0x00 0x00>;
 		mediatek,xo-buf-hwbblpm-bypass = <0x00 0x00 0x00 0x00 0x00 0x00 0x00>;
+		pmic = <0x1b7>;
 		pmif = <0xc9 0x00>;
-		srclken_rc = <0xca>;
+		srclken-rc = <0xca>;
 		mediatek,enable;
 		phandle = <0xc8>;
 	};
@@ -5975,6 +6014,25 @@
 
 	mtk_sec_dmaheap {
 		compatible = "mediatek,dmaheap-mtk-sec-region";
+		heap-name = "mtk_prot_region";
+		trusted-mem-type = <0x01>;
+		region-heap-align-name = "mtk_prot_region-aligned";
+		iommus = <0x59 0x00>;
+	};
+
+	mtk_sec_dmaheap_svp {
+		compatible = "mediatek,dmaheap-mtk-sec-region";
+		heap-name = "mtk_svp_region";
+		trusted-mem-type = <0x00>;
+		region-heap-align-name = "mtk_svp_region-aligned";
+		iommus = <0x59 0x00>;
+	};
+
+	mtk_sec_dmaheap_wfd {
+		compatible = "mediatek,dmaheap-mtk-sec-region";
+		heap-name = "mtk_wfd_region";
+		trusted-mem-type = <0x02>;
+		region-heap-align-name = "mtk_wfd_region-aligned";
 		iommus = <0x59 0x00>;
 	};
 
