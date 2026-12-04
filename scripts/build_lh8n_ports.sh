@@ -47,6 +47,11 @@ CONFIG_DRM_PANEL_LH8N_ILI7807S=m
 EOF
 
 rm -rf $OUT/$DM $OUT/vendor $OUT/modules $OUT/logs $OUT/dtb
+# The CI cache restores out/KERNEL_OBJ (and restore-keys can pull an older
+# snapshot), so drop every stale *.ko under $OUT before building. Otherwise a
+# removed or renamed module from a previous run leaks into $OUT/modules via the
+# find below. Object files stay cached, so incremental rebuilds stay fast.
+find "$OUT" -name '*.ko' -delete 2>/dev/null || true
 mkdir -p "$KO" "$OUT/logs" "$OUT/dtb"
 FAIL=0
 log() { echo "$(date +%T) $*" | tee -a "$OUT/logs/build.txt"; }
