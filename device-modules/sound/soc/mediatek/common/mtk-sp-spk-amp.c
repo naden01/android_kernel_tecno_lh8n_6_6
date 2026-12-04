@@ -28,6 +28,28 @@
 #include "aw87339.h"
 #endif
 
+/*
+ * Presence detect for FourSemi FS15xx smart PAs (FS1599 on lh8n).
+ * The DT nodes come from the board overlay and exist from boot, so this
+ * does not depend on the codec driver having been loaded yet.
+ */
+static int fs15xx_i2c_probe(struct i2c_client *client,
+			  const struct i2c_device_id *device_id)
+{
+	struct device_node *np;
+	int ret = -ENODEV;
+
+	for (np = of_find_compatible_node(NULL, NULL, "foursemi,fs15xx");
+	     np; np = of_find_compatible_node(np, NULL, "foursemi,fs15xx")) {
+		if (of_device_is_available(np)) {
+			ret = 0;
+			of_node_put(np);
+			break;
+		}
+	}
+	return ret;
+}
+
 /* adsp relate */
 #if IS_ENABLED(CONFIG_SND_SOC_MTK_AUDIO_DSP)
 #include "../audio_dsp/mtk-dsp-common.h"
@@ -72,6 +94,12 @@ static struct mtk_spk_i2c_ctrl mtk_spk_list[MTK_SPK_TYPE_NUM] = {
 		.codec_name = "tfa98xx",
 	},
 #endif /* CONFIG_SND_SOC_TFA9874 */
+
+	[MTK_SPK_FOURSEMI_FS16XX] = {
+		.i2c_probe = fs15xx_i2c_probe,
+		.codec_dai_name = "fs1599-aif",
+		.codec_name = "fs1599",
+	},
 };
 
 static int mtk_spk_i2c_probe(struct i2c_client *client)

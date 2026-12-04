@@ -1198,6 +1198,8 @@ static int mt6833_mt6359_dev_probe(struct platform_device *pdev)
 			if (ret < 0) {
 				dev_err(&pdev->dev,
 					"Speaker Codec get_dai_link fail: %d\n", ret);
+				if (ret == -EPROBE_DEFER)
+					return -EPROBE_DEFER;
 				return -EINVAL;
 			}
 		} else if (!strcmp(dai_link->name, "Speaker Codec Ref")) {
@@ -1206,6 +1208,8 @@ static int mt6833_mt6359_dev_probe(struct platform_device *pdev)
 			if (ret < 0) {
 				dev_err(&pdev->dev,
 					"Speaker Codec Ref get_dai_link fail: %d\n", ret);
+				if (ret == -EPROBE_DEFER)
+					return -EPROBE_DEFER;
 				return -EINVAL;
 			}
 		}

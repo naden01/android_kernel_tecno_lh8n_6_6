@@ -1,4 +1,5 @@
 /dts-v1/;
+/plugin/;
 
 / {
 
@@ -522,9 +523,10 @@
 
 		__overlay__ {
 
-			fs15xx_pa@34 {
+			fs15xx_pa_34: fs15xx_pa@34 {
 				compatible = "foursemi,fs15xx";
 				reg = <0x34>;
+				#sound-dai-cells = <0x00>;
 				status = "okay";
 			};
 		};
@@ -535,9 +537,10 @@
 
 		__overlay__ {
 
-			fs15xx_pa@35 {
+			fs15xx_pa_35: fs15xx_pa@35 {
 				compatible = "foursemi,fs15xx";
 				reg = <0x35>;
+				#sound-dai-cells = <0x00>;
 				status = "okay";
 			};
 		};
@@ -2450,6 +2453,16 @@
 			mediatek,kpd-hw-recovery-key = <0x00>;
 			mediatek,kpd-hw-factory-key = <0x01>;
 			status = "okay";
+		};
+	};
+
+	fragment@81 {
+		target = <0x1e4>;
+
+		__overlay__ {
+			mediatek,speaker-codec {
+				sound-dai = <&fs15xx_pa_34 &fs15xx_pa_35>;
+			};
 		};
 	};
 

@@ -9,7 +9,7 @@
 #include <linux/platform_device.h>
 #include <linux/of.h>
 #include <linux/mutex.h>
-#include <linux/hrtimer.h>
+#include <linux/delay.h>
 #include <linux/workqueue.h>
 #include <linux/pinctrl/consumer.h>
 #include "flashlight.h"
@@ -22,6 +22,31 @@
 #define AW36515_REG_LED1_TORCH	0x05
 #define AW36515_REG_LED2_TORCH	0x06
 #define AW36515_REG_TIMING	0x08
+#define AW36515_CHANNELS		2
+#define AW36515_ENABLE_BOOST	0x08
+#define AW36515_ENABLE_FLASH	0x04
+
+/* Brightness register values from the LH8n stock driver. */
+static const u8 aw36515_torch_level_sub[] = { 0x7f, 0x7f };
+static const u8 aw36515_flash_level_sub[] = { 0x19, 0x4c };
+static const u8 aw36515_torch_level[30] = {
+	0x0f, 0x30, 0x52, 0x73, 0x94, 0xb5, 0xd6,
+};
+static const u8 aw36515_flash_level[] = {
+	0x03, 0x0b, 0x14, 0x1c, 0x24, 0x2d, 0x35, 0x3d, 0x45, 0x4e,
+	0x56, 0x5e, 0x67, 0x6f, 0x77, 0x80, 0x88, 0x90, 0x99, 0xa1,
+	0xa9, 0xb1, 0xba, 0xc2, 0xca, 0xd3, 0xdb, 0xe3, 0xec, 0xf4,
+};
+
+struct aw36515_chip;
+
+struct aw36515_channel {
+	struct aw36515_chip *chip;
+	struct delayed_work timeout_work;
+	unsigned int timeout_ms;
+	int level;
+	int id;
+};
 
 struct aw36515_chip {
 	struct i2c_client *client;
@@ -29,8 +54,8 @@ struct aw36515_chip {
 	struct pinctrl_state *hwen_high;
 	struct pinctrl_state *hwen_low;
 	struct mutex lock;
-	int level_ch1;
-	int level_ch2;
+	struct aw36515_channel channel[AW36515_CHANNELS];
+	u8 enable_mask;
 };
 
 static struct aw36515_chip *g_aw36515;
@@ -51,7 +76,7 @@ static int aw36515_write_reg(struct i2c_client *client, u8 reg, u8 val)
 	return i2c_smbus_write_byte_data(client, reg, val);
 }
 
-static void aw36515_pinctrl_set(bool high)
+static int aw36515_pinctrl_set(bool high)
 {
 	struct pinctrl *p = aw36515_pinctrl;
 	struct pinctrl_state *st = high ? aw36515_hwen_high : aw36515_hwen_low;
@@ -60,46 +85,144 @@ static void aw36515_pinctrl_set(bool high)
 		p = g_aw36515->pinctrl;
 		st = high ? g_aw36515->hwen_high : g_aw36515->hwen_low;
 	}
-	if (p && !IS_ERR_OR_NULL(st))
-		pinctrl_select_state(p, st);
+	if (!p || IS_ERR_OR_NULL(st))
+		return -ENODEV;
+	return pinctrl_select_state(p, st);
+}
+
+static int aw36515_level_count(int channel)
+{
+	return channel == 0 ? ARRAY_SIZE(aw36515_flash_level_sub) :
+			      ARRAY_SIZE(aw36515_flash_level);
+}
+
+static int aw36515_max_torch_level(int channel)
+{
+	return channel == 0 ? 0 : 6;
+}
+
+static u8 aw36515_enable_value(struct aw36515_chip *chip, u8 mask)
+{
+	u8 value = mask;
+	int i;
+
+	if (!mask)
+		return 0;
+	value |= AW36515_ENABLE_BOOST;
+	for (i = 0; i < AW36515_CHANNELS; i++) {
+		if ((mask & BIT(i)) &&
+		    chip->channel[i].level > aw36515_max_torch_level(i))
+			value |= AW36515_ENABLE_FLASH;
+	}
+	return value;
+}
+
+/* The caller holds chip->lock and has asserted HWEN. */
+static int aw36515_write_level(struct aw36515_chip *chip, int channel)
+{
+	int level = chip->channel[channel].level;
+	u8 torch = channel == 0 ? aw36515_torch_level_sub[level] :
+				 aw36515_torch_level[level];
+	u8 flash = channel == 0 ? aw36515_flash_level_sub[level] :
+				 aw36515_flash_level[level];
+	int ret;
+
+	ret = aw36515_write_reg(chip->client, AW36515_REG_LED1_TORCH + channel, torch);
+	if (ret < 0)
+		return ret;
+	return aw36515_write_reg(chip->client, AW36515_REG_LED1_FLASH + channel, flash);
+}
+
+static int aw36515_enable_locked(struct aw36515_chip *chip, int channel, bool enable)
+{
+	u8 mask = enable ? chip->enable_mask | BIT(channel) :
+			   chip->enable_mask & ~BIT(channel);
+	int ret, err;
+
+	if (enable) {
+		if (!chip->enable_mask) {
+			ret = aw36515_pinctrl_set(true);
+			if (ret)
+				return ret;
+			usleep_range(500, 1000);
+			ret = aw36515_write_reg(chip->client, AW36515_REG_TIMING, 0x0f);
+			if (ret < 0)
+				goto out;
+		}
+		ret = aw36515_write_level(chip, channel);
+		if (ret < 0)
+			goto out;
+	} else if (!(chip->enable_mask & BIT(channel))) {
+		return 0;
+	}
+
+	ret = aw36515_write_reg(chip->client, AW36515_REG_ENABLE,
+				aw36515_enable_value(chip, mask));
+	if (!ret)
+		chip->enable_mask = mask;
+out:
+	if (!chip->enable_mask || (!enable && !mask)) {
+		err = aw36515_pinctrl_set(false);
+		if (!err)
+			chip->enable_mask = 0;
+		if (!ret)
+			ret = err;
+	}
+	return ret;
+}
+
+static void aw36515_timeout(struct work_struct *work)
+{
+	struct aw36515_channel *channel =
+		container_of(to_delayed_work(work), struct aw36515_channel, timeout_work);
+	struct aw36515_chip *chip = channel->chip;
+
+	mutex_lock(&chip->lock);
+	aw36515_enable_locked(chip, channel->id, false);
+	mutex_unlock(&chip->lock);
 }
 
 static int aw36515_enable(int channel, int enable)
 {
-	if (!g_aw36515 || !g_aw36515->client)
+	struct aw36515_chip *chip = g_aw36515;
+	int ret;
+
+	if (!chip || !chip->client)
 		return -ENODEV;
+	if (channel < 0 || channel >= AW36515_CHANNELS)
+		return -EINVAL;
 
-	mutex_lock(&g_aw36515->lock);
-	if (enable) {
-		u8 val = (channel == 0) ? 0x09 : 0x0a;
-
-		aw36515_pinctrl_set(true);
-		aw36515_write_reg(g_aw36515->client, AW36515_REG_ENABLE, val);
-	} else {
-		aw36515_write_reg(g_aw36515->client, AW36515_REG_ENABLE, 0x00);
-		aw36515_pinctrl_set(false);
-	}
-	mutex_unlock(&g_aw36515->lock);
-	return 0;
+	cancel_delayed_work_sync(&chip->channel[channel].timeout_work);
+	mutex_lock(&chip->lock);
+	ret = aw36515_enable_locked(chip, channel, enable);
+	if (!ret && enable && chip->channel[channel].timeout_ms)
+		schedule_delayed_work(&chip->channel[channel].timeout_work,
+				      msecs_to_jiffies(chip->channel[channel].timeout_ms));
+	mutex_unlock(&chip->lock);
+	return ret;
 }
 
 static int aw36515_set_level(int channel, int level)
 {
-	if (!g_aw36515 || !g_aw36515->client)
-		return -ENODEV;
+	struct aw36515_chip *chip = g_aw36515;
+	int ret = 0;
 
-	mutex_lock(&g_aw36515->lock);
-	if (channel == 0) {
-		g_aw36515->level_ch1 = level;
-		aw36515_write_reg(g_aw36515->client, AW36515_REG_LED1_TORCH,
-				  (u8)level);
-	} else {
-		g_aw36515->level_ch2 = level;
-		aw36515_write_reg(g_aw36515->client, AW36515_REG_LED2_TORCH,
-				  (u8)level);
+	if (!chip || !chip->client)
+		return -ENODEV;
+	if (channel < 0 || channel >= AW36515_CHANNELS)
+		return -EINVAL;
+
+	mutex_lock(&chip->lock);
+	chip->channel[channel].level = clamp(level, 0, aw36515_level_count(channel) - 1);
+	/* Cache while disabled: I2C cannot be used with HWEN low. */
+	if (chip->enable_mask & BIT(channel)) {
+		ret = aw36515_write_level(chip, channel);
+		if (!ret)
+			ret = aw36515_write_reg(chip->client, AW36515_REG_ENABLE,
+						aw36515_enable_value(chip, chip->enable_mask));
 	}
-	mutex_unlock(&g_aw36515->lock);
-	return 0;
+	mutex_unlock(&chip->lock);
+	return ret;
 }
 
 static int aw36515_open(void) { return 0; }
@@ -113,22 +236,58 @@ static int aw36515_ioctl(unsigned int cmd, unsigned long arg)
 	if (!fl_arg)
 		return -EINVAL;
 	channel = fl_arg->channel;
+	if (channel < 0 || channel >= AW36515_CHANNELS)
+		return -EINVAL;
 
 	switch (cmd) {
 	case FLASH_IOC_SET_ONOFF:
 		return aw36515_enable(channel, fl_arg->arg);
 	case FLASH_IOC_SET_DUTY:
 		return aw36515_set_level(channel, fl_arg->arg);
-	default:
+	case FLASH_IOC_GET_DUTY_NUMBER:
+		fl_arg->arg = aw36515_level_count(channel);
 		return 0;
+	case FLASH_IOC_GET_MAX_TORCH_DUTY:
+		fl_arg->arg = aw36515_max_torch_level(channel);
+		return 0;
+	case FLASH_IOC_SET_TIME_OUT_TIME_MS:
+		if (fl_arg->arg < 0)
+			return -EINVAL;
+		if (!g_aw36515)
+			return -ENODEV;
+		mutex_lock(&g_aw36515->lock);
+		g_aw36515->channel[channel].timeout_ms = fl_arg->arg;
+		mutex_unlock(&g_aw36515->lock);
+		return 0;
+	default:
+		return -ENOTTY;
 	}
 }
 
 static ssize_t aw36515_strobe_store(struct flashlight_arg arg)
 {
-	aw36515_set_level(arg.channel, arg.level);
-	aw36515_enable(arg.channel, 1);
-	return 0;
+	struct aw36515_chip *chip = g_aw36515;
+	unsigned int timeout_ms;
+	int ret, err;
+
+	if (arg.dur < 0)
+		return -EINVAL;
+	ret = aw36515_set_level(arg.channel, arg.level);
+	if (ret)
+		return ret;
+
+	mutex_lock(&chip->lock);
+	timeout_ms = chip->channel[arg.channel].timeout_ms;
+	chip->channel[arg.channel].timeout_ms = 0;
+	mutex_unlock(&chip->lock);
+	ret = aw36515_enable(arg.channel, 1);
+	if (!ret)
+		msleep(arg.dur);
+	err = aw36515_enable(arg.channel, 0);
+	mutex_lock(&chip->lock);
+	chip->channel[arg.channel].timeout_ms = timeout_ms;
+	mutex_unlock(&chip->lock);
+	return ret ? ret : err;
 }
 
 static int aw36515_set_driver(int set)
@@ -147,7 +306,7 @@ static struct flashlight_operations aw36515_ops = {
 static int aw36515_i2c_probe(struct i2c_client *client)
 {
 	struct aw36515_chip *chip;
-	int i;
+	int i, ret;
 
 	chip = devm_kzalloc(&client->dev, sizeof(*chip), GFP_KERNEL);
 	if (!chip)
@@ -162,9 +321,19 @@ static int aw36515_i2c_probe(struct i2c_client *client)
 		chip->pinctrl = NULL;
 	}
 	mutex_init(&chip->lock);
+	for (i = 0; i < AW36515_CHANNELS; i++) {
+		chip->channel[i].chip = chip;
+		chip->channel[i].id = i;
+		chip->channel[i].timeout_ms = 100;
+		INIT_DELAYED_WORK(&chip->channel[i].timeout_work, aw36515_timeout);
+	}
 	i2c_set_clientdata(client, chip);
 	g_aw36515 = chip;
-	aw36515_pinctrl_set(true);
+	ret = aw36515_pinctrl_set(false);
+	if (ret) {
+		g_aw36515 = NULL;
+		return ret;
+	}
 
 	for (i = 0; i < ARRAY_SIZE(aw36515_dev_id); i++) {
 		if (flashlight_dev_register_by_device_id(&aw36515_dev_id[i], &aw36515_ops)) {
@@ -182,10 +351,13 @@ static int aw36515_i2c_probe(struct i2c_client *client)
 
 static void aw36515_i2c_remove(struct i2c_client *client)
 {
+	struct aw36515_chip *chip = i2c_get_clientdata(client);
 	int i;
 
 	for (i = 0; i < ARRAY_SIZE(aw36515_dev_id); i++)
 		flashlight_dev_unregister_by_device_id(&aw36515_dev_id[i]);
+	for (i = 0; i < AW36515_CHANNELS; i++)
+		cancel_delayed_work_sync(&chip->channel[i].timeout_work);
 	aw36515_pinctrl_set(false);
 	g_aw36515 = NULL;
 }
@@ -221,8 +393,8 @@ static int aw36515_platform_probe(struct platform_device *pdev)
 	if (!IS_ERR(aw36515_pinctrl)) {
 		aw36515_hwen_high = pinctrl_lookup_state(aw36515_pinctrl, "aw36515hwen_high");
 		aw36515_hwen_low = pinctrl_lookup_state(aw36515_pinctrl, "aw36515hwen_low");
-		if (!IS_ERR_OR_NULL(aw36515_hwen_high))
-			pinctrl_select_state(aw36515_pinctrl, aw36515_hwen_high);
+		if (!IS_ERR_OR_NULL(aw36515_hwen_low))
+			pinctrl_select_state(aw36515_pinctrl, aw36515_hwen_low);
 	} else {
 		aw36515_pinctrl = NULL;
 	}

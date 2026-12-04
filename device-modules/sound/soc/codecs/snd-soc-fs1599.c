@@ -29,6 +29,10 @@
 struct fs1599_priv {
 	struct i2c_client *client;
 	struct mutex lock;
+	struct snd_soc_component_driver component;
+	struct snd_soc_dai_driver dai;
+	struct snd_soc_dapm_widget output;
+	struct snd_soc_dapm_route route;
 	bool initialized;
 	bool powered;
 };
@@ -91,7 +95,9 @@ static int fs1599_reg_init(struct fs1599_priv *fs)
 	int ret, retry;
 
 	for (retry = 0; retry < 5; retry++) {
-		fs1599_reg_write(fs, FS1599_REG_SYSCTRL, FS1599_SYSCTRL_RESET);
+		ret = fs1599_reg_write(fs, FS1599_REG_SYSCTRL, FS1599_SYSCTRL_RESET);
+		if (ret < 0)
+			continue;
 		usleep_range(15000, 15100);
 		ret = fs1599_reg_write(fs, FS1599_REG_SYSCTRL, FS1599_SYSCTRL_PWDN);
 		if (ret < 0)
@@ -103,25 +109,40 @@ static int fs1599_reg_init(struct fs1599_priv *fs)
 		}
 	}
 	dev_warn(&fs->client->dev, "fs1599 init status=0x%04x\n", status);
-	return ret;
+	return ret < 0 ? ret : -ETIMEDOUT;
 }
 
 static int fs1599_start_up(struct fs1599_priv *fs)
 {
 	int ret = 0;
 
-	if (!fs->initialized)
-		fs1599_reg_init(fs);
+	if (!fs->initialized) {
+		ret = fs1599_reg_init(fs);
+		if (ret)
+			goto out;
+	}
 
-	ret |= fs1599_reg_write(fs, FS1599_REG_ACCKEY, FS1599_ACCKEY_UNLOCK);
-	ret |= fs1599_reg_write(fs, FS1599_REG_BSTCTRL, 0x0010);
-	ret |= fs1599_reg_write(fs, FS1599_REG_SYSCTRL, FS1599_SYSCTRL_PWRON);
-	ret |= fs1599_reg_write(fs, FS1599_REG_AMPCTRL, FS1599_AMPCTRL_ON);
+	ret = fs1599_reg_write(fs, FS1599_REG_ACCKEY, FS1599_ACCKEY_UNLOCK);
+	if (ret)
+		goto out;
+	ret = fs1599_reg_write(fs, FS1599_REG_BSTCTRL, 0x0010);
+	if (ret)
+		goto out;
+	ret = fs1599_reg_write(fs, FS1599_REG_SYSCTRL, FS1599_SYSCTRL_PWRON);
+	if (ret)
+		goto out;
+	ret = fs1599_reg_write(fs, FS1599_REG_AMPCTRL, FS1599_AMPCTRL_ON);
+	if (ret)
+		goto out;
 	usleep_range(10000, 10100);
-	ret |= fs1599_reg_write(fs, FS1599_REG_BSTCTRL, 0x0000);
-	ret |= fs1599_reg_write(fs, FS1599_REG_ACCKEY, 0x0000);
-	if (!ret)
-		fs->powered = true;
+	ret = fs1599_reg_write(fs, FS1599_REG_BSTCTRL, 0x0000);
+	if (ret)
+		goto out;
+	ret = fs1599_reg_write(fs, FS1599_REG_ACCKEY, 0x0000);
+	if (ret)
+		goto out;
+	fs->powered = true;
+out:
 	return ret;
 }
 
@@ -129,10 +150,15 @@ static int fs1599_shut_down(struct fs1599_priv *fs)
 {
 	int ret = 0;
 
-	ret |= fs1599_reg_write(fs, FS1599_REG_AMPCTRL, 0x0000);
+	ret = fs1599_reg_write(fs, FS1599_REG_AMPCTRL, 0x0000);
+	if (ret)
+		goto out;
 	usleep_range(20000, 20100);
-	ret |= fs1599_reg_write(fs, FS1599_REG_SYSCTRL, FS1599_SYSCTRL_PWDN);
+	ret = fs1599_reg_write(fs, FS1599_REG_SYSCTRL, FS1599_SYSCTRL_PWDN);
+	if (ret)
+		goto out;
 	fs->powered = false;
+out:
 	return ret;
 }
 
@@ -141,15 +167,16 @@ static int fs1599_hw_params(struct snd_pcm_substream *substream,
 			    struct snd_soc_dai *dai)
 {
 	struct fs1599_priv *fs = snd_soc_component_get_drvdata(dai->component);
+	int ret = 0;
 
 	if (!fs || !fs->client)
 		return -ENODEV;
 
 	mutex_lock(&fs->lock);
 	if (!fs->initialized)
-		fs1599_reg_init(fs);
+		ret = fs1599_reg_init(fs);
 	mutex_unlock(&fs->lock);
-	return 0;
+	return ret;
 }
 
 static int fs1599_mute(struct snd_soc_dai *dai, int mute, int direction)
@@ -159,6 +186,10 @@ static int fs1599_mute(struct snd_soc_dai *dai, int mute, int direction)
 
 	if (!fs || !fs->client)
 		return -ENODEV;
+
+	/* The I2S0 reference link must not change playback power. */
+	if (direction != SNDRV_PCM_STREAM_PLAYBACK)
+		return 0;
 
 	mutex_lock(&fs->lock);
 	if (mute)
@@ -174,14 +205,15 @@ static const struct snd_soc_dai_ops fs1599_dai_ops = {
 	.mute_stream = fs1599_mute,
 };
 
-static struct snd_soc_dai_driver fs1599_dai = {
+static const struct snd_soc_dai_driver fs1599_dai = {
 	.name = "fs1599-aif",
 	.playback = {
 		.stream_name = "Playback",
 		.channels_min = 1,
 		.channels_max = 2,
 		.rates = SNDRV_PCM_RATE_8000_48000,
-		.formats = SNDRV_PCM_FMTBIT_S16_LE | SNDRV_PCM_FMTBIT_S24_LE,
+		.formats = SNDRV_PCM_FMTBIT_S16_LE | SNDRV_PCM_FMTBIT_S24_LE |
+			   SNDRV_PCM_FMTBIT_S32_LE,
 	},
 	.ops = &fs1599_dai_ops,
 };
@@ -193,6 +225,7 @@ static const struct snd_soc_component_driver soc_component_dev_fs1599 = {
 static int fs1599_i2c_probe(struct i2c_client *client)
 {
 	struct fs1599_priv *fs1599;
+	const char *speaker_name;
 
 	fs1599 = devm_kzalloc(&client->dev, sizeof(*fs1599), GFP_KERNEL);
 	if (!fs1599)
@@ -202,11 +235,35 @@ static int fs1599_i2c_probe(struct i2c_client *client)
 	mutex_init(&fs1599->lock);
 	i2c_set_clientdata(client, fs1599);
 
+	/*
+	 * Chip init is best-effort: the component must always register so
+	 * the sound card can bind; power-up retries it on first use.
+	 */
 	fs1599_reg_init(fs1599);
 
-	return devm_snd_soc_register_component(&client->dev,
-					       &soc_component_dev_fs1599,
-					       &fs1599_dai, 1);
+	/* Keep the two codecs' DAIs and DAPM endpoints distinct. */
+	fs1599->dai = fs1599_dai;
+	fs1599->dai.name = devm_kasprintf(&client->dev, GFP_KERNEL,
+					 "fs1599-aif-%s", dev_name(&client->dev));
+	fs1599->dai.playback.stream_name = devm_kasprintf(&client->dev, GFP_KERNEL,
+					 "fs1599-%s Playback", dev_name(&client->dev));
+	speaker_name = devm_kasprintf(&client->dev, GFP_KERNEL,
+				     "fs1599-%s Speaker", dev_name(&client->dev));
+	if (!fs1599->dai.name || !fs1599->dai.playback.stream_name || !speaker_name)
+		return -ENOMEM;
+
+	fs1599->output = SND_SOC_DAPM_OUTPUT(speaker_name);
+	fs1599->route.sink = speaker_name;
+	fs1599->route.source = fs1599->dai.playback.stream_name;
+	fs1599->component = soc_component_dev_fs1599;
+	fs1599->component.name = dev_name(&client->dev);
+	fs1599->component.dapm_widgets = &fs1599->output;
+	fs1599->component.num_dapm_widgets = 1;
+	fs1599->component.dapm_routes = &fs1599->route;
+	fs1599->component.num_dapm_routes = 1;
+
+	return devm_snd_soc_register_component(&client->dev, &fs1599->component,
+					       &fs1599->dai, 1);
 }
 
 static void fs1599_i2c_remove(struct i2c_client *client)

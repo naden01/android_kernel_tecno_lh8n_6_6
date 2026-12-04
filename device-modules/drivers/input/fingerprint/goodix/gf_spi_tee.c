@@ -228,12 +228,13 @@ static int gf_get_gpio_dts_info(struct gf_device *gf_dev)
 	int ret;
 	int virq;
 
-	struct device_node *node = NULL;
-	struct platform_device *pdev = NULL;
+	struct device_node *node;
 
 	gf_debug(DEBUG_LOG, "%s, from dts pinctrl\n", __func__);
 
-	node = of_find_compatible_node(NULL, NULL, "mediatek,goodix-fp");
+	node = of_node_get(gf_dev->spi->dev.of_node);
+	if (!node)
+		node = of_find_compatible_node(NULL, NULL, "mediatek,goodix-fp");
 	if (!node)
 		node = of_find_compatible_node(NULL, NULL, "tran_fp");
 	gf_debug(ERR_LOG, "[gf][goodix_test] %s node = %p\n", __func__, node);
@@ -252,34 +253,29 @@ static int gf_get_gpio_dts_info(struct gf_device *gf_dev)
 			 "[gf][goodix_test] %s CONFIG_MTK_EIC not define\n",
 			 __func__);
 #endif
-		pdev = of_find_device_by_node(node);
-		if (pdev) {
-			gf_dev->pinctrl_gpios = devm_pinctrl_get(&pdev->dev);
-			if (IS_ERR(gf_dev->pinctrl_gpios)) {
-				ret = PTR_ERR(gf_dev->pinctrl_gpios);
-				gf_debug(ERR_LOG,
-					 "%s can't find fingerprint pinctrl\n",
-					 __func__);
-				return ret;
-			}
-		} else {
-			gf_debug(ERR_LOG, "%s platform device is null\n",
-				 __func__);
-		}
+		of_node_put(node);
 	} else {
 		gf_debug(ERR_LOG, "%s device node is null\n", __func__);
+		return -ENODEV;
+	}
+
+	gf_dev->pinctrl_gpios = devm_pinctrl_get(&gf_dev->spi->dev);
+	if (IS_ERR(gf_dev->pinctrl_gpios)) {
+		ret = PTR_ERR(gf_dev->pinctrl_gpios);
+		gf_debug(ERR_LOG, "%s can't find fingerprint pinctrl\n", __func__);
+		return ret;
 	}
 
 	gf_dev->pins_irq =
 	    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "goodix_irq");
 	if (IS_ERR(gf_dev->pins_irq))
 		gf_dev->pins_irq =
-		    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "gpio22_eint");
+		    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "tran_fp_pin_irq");
 	if (IS_ERR(gf_dev->pins_irq)) {
 		ret = PTR_ERR(gf_dev->pins_irq);
 		gf_debug(ERR_LOG, "%s can't find fingerprint pinctrl irq\n",
 			 __func__);
-		//return ret;
+		return ret;
 	}
 
 	gf_debug(ERR_LOG, "[gf][goodix_test] %s goodix_irq found\n", __func__);
@@ -306,7 +302,7 @@ static int gf_get_gpio_dts_info(struct gf_device *gf_dev)
 	    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "reset_high");
 	if (IS_ERR(gf_dev->pins_reset_high))
 		gf_dev->pins_reset_high =
-		    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "rst_out_one");
+		    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "tran_fp_reset_high");
 	if (IS_ERR(gf_dev->pins_reset_high)) {
 		ret = PTR_ERR(gf_dev->pins_reset_high);
 		gf_debug(ERR_LOG,
@@ -318,7 +314,7 @@ static int gf_get_gpio_dts_info(struct gf_device *gf_dev)
 	    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "reset_low");
 	if (IS_ERR(gf_dev->pins_reset_low))
 		gf_dev->pins_reset_low =
-		    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "rst_out_zero");
+		    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "tran_fp_reset_low");
 	if (IS_ERR(gf_dev->pins_reset_low)) {
 		ret = PTR_ERR(gf_dev->pins_reset_low);
 		gf_debug(ERR_LOG,
@@ -330,7 +326,7 @@ static int gf_get_gpio_dts_info(struct gf_device *gf_dev)
 	    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "spi_mode");
 	if (IS_ERR(gf_dev->pins_spi_mode))
 		gf_dev->pins_spi_mode =
-		    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "spimode_default");
+		    pinctrl_lookup_state(gf_dev->pinctrl_gpios, "tran_fp_spi_default");
 	if (IS_ERR(gf_dev->pins_spi_mode)) {
 		ret = PTR_ERR(gf_dev->pins_spi_mode);
 		gf_debug(ERR_LOG,
@@ -338,16 +334,23 @@ static int gf_get_gpio_dts_info(struct gf_device *gf_dev)
 			 __func__);
 		return ret;
 	}
-	pinctrl_select_state(gf_dev->pinctrl_gpios, gf_dev->pins_spi_mode);
+	ret = pinctrl_select_state(gf_dev->pinctrl_gpios, gf_dev->pins_spi_mode);
+	if (ret)
+		return ret;
 
 	gf_debug(DEBUG_LOG, "%s, get pinctrl success!\n", __func__);
 #endif
-	gf_dev->vreg = devm_regulator_get(&gf_dev->spi->dev, "fp_vdd_vreg");
-	//gf_dev->vreg = devm_regulator_get(&pdev->dev, "fp_vdd_vreg");
-	if (IS_ERR_OR_NULL(gf_dev->vreg)) {
+	/* Do not let a dummy supply hide the legacy supply fallback. */
+	gf_dev->vreg = devm_regulator_get_optional(&gf_dev->spi->dev, "vmch");
+	if (IS_ERR(gf_dev->vreg)) {
+		if (PTR_ERR(gf_dev->vreg) == -EPROBE_DEFER)
+			return -EPROBE_DEFER;
+		gf_dev->vreg = devm_regulator_get(&gf_dev->spi->dev, "fp_vdd_vreg");
+	}
+	if (IS_ERR(gf_dev->vreg)) {
 		dev_err(&gf_dev->spi->dev,
-			"fp_vdd_vreg regulator get failed!\n");
-		return -EPERM;
+			"fingerprint regulator get failed!\n");
+		return PTR_ERR(gf_dev->vreg);
 	}
 	return 0;
 }
@@ -365,6 +368,8 @@ static int gf_get_sensor_dts_info(void)
 	u32 value = 0;
 
 	node = of_find_compatible_node(NULL, NULL, "goodix,goodix-fp");
+	if (!node)
+		node = of_find_compatible_node(NULL, NULL, "tran_fp");
 	if (node) {
 		of_property_read_u32(node, "netlink-event", &value);
 		gf_debug(DEBUG_LOG, "%s, get netlink event[%d] from dts\n",
@@ -2246,7 +2251,11 @@ static int gf_probe(struct spi_device *spi)
 
 	/* get gpio info from dts or defination */
 	// printk("goodix goto test switch miso pin mode\n");
-	gf_get_gpio_dts_info(gf_dev);
+	status = gf_get_gpio_dts_info(gf_dev);
+	if (status) {
+		kfree(gf_dev->spi_buffer);
+		goto err_buf;
+	}
 	gf_get_sensor_dts_info();
 
 	//pr_err("%s() switch miso pin mode\n", __func__);
