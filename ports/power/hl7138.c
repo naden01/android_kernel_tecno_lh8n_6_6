@@ -723,8 +723,10 @@ static int hl7138_enable_chg(struct charger_device *chg_dev, bool en)
 	dev_info(chip->dev, "%s %d\n", __func__, en);
 	if (en) {
 		mutex_lock(&chip->adc_lock);
-		chip->force_adc_en = true;
 		ret = hl7138_set_bits(chip, HL7138_REG_ADC_CTRL0, HL7138_ADC_EN_MASK);
+		/* Preserve the previous ADC state if the I2C operation fails. */
+		if (ret == 0)
+			chip->force_adc_en = true;
 		mutex_unlock(&chip->adc_lock);
 		if (ret < 0)
 			return ret;
