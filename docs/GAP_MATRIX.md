@@ -1,5 +1,18 @@
 # LH8n stock module -> source gap matrix
 
+This is the original source-discovery inventory. Its `missing` category means
+no published source was found during that inventory; it does not mean the
+current tree lacks a reconstructed driver. Current build and runtime status is
+tracked in [STATUS.md](STATUS.md), with source mappings in
+[PORT_DETAILS.md](PORT_DETAILS.md).
+
+The December 4, 2026 follow-up fixes `gf_spi_tee`, both FS1599 codec instances,
+and AW36515 channel/HWEN state. All three modules compiled and linked in
+[CI run `47297961588`](https://github.com/naden01/android_kernel_tecno_lh8n_6_6/actions/runs/47297961588)
+at `48dcaf738` (569 modules, 0 build errors, 0 modpost warnings). On-device
+peripheral behavior remains to be validated; the historical inventory below is
+retained unchanged.
+
 Total stock modules: **346**
 
 | Status | Count | Meaning |

@@ -22,11 +22,24 @@ toolchains, build outputs, firmware dumps, or device backups.
 | GKI base | `e56cf6b09cca2151bcee244b3d334fb68685ff57` |
 | Same-SoC donor | `Star-caorui/android_kernel_xiaomi_gold` (MT6833, 6.6) |
 | Stock modules inventoried | 346 |
-| Built 6.6 modules | 592 across 12 external-module steps (after dropping 3 colliding/obsolete stubs & Xiaomi `gold` modules) |
-| `Image` / `Image.gz` | `30,575,104` B / `12,873,866` B |
-| DTB / DTBO | `lh8n.dts` (patched for 6.6 MT6360/SPMI/CLKBUF/CQDMA/battery-manager/MMDVFS) + `lh8n_overlay.dts` → `dtbo.img` |
+| Verified source build | `48dcaf738`, CI run [`47297961588`](https://github.com/naden01/android_kernel_tecno_lh8n_6_6/actions/runs/47297961588), December 4, 2026 |
+| Built 6.6 modules | **569**, **0 build errors**, **0 modpost warnings**; all external-module steps returned `0` |
+| Build artifacts | `Image`, `Image.gz`, modules archive, DTB/DTBO, and flashable images uploaded by the verified CI run |
+| DTB / DTBO | `lh8n.dts` (6.6 board bindings) + `lh8n_overlay.dts` (82 fragments, including the stereo-codec routing fix) → `dtbo.img` |
 | Source-less modules | 39 documented; 36 ported/reconstructed in `ports/` (3 colliding/obsolete stubs removed) |
 | Phone state | slot `_a` boots Android 16/Lineage with `5.10.272-GrayRavens-Zenithed-Stable-KWS` |
+
+The December 4 peripheral fixes cover the Goodix SPI DT/pinctrl/regulator
+binding, both FS1599 codec instances and their ASoC routes, AW36515 HWEN and
+per-channel state, and the HL7138 ADC-enable error path. Local checks confirmed
+zero drift across 80 staged source files and successful DT overlay application.
+XO-EXT remains `xo-id = <0x06>` because that is the driver's `EXTBUF7` array
+index. See [`docs/PORT_DETAILS.md`](docs/PORT_DETAILS.md#peripheral-audit-fixes-december-4-2026)
+for the changes and [`docs/STATUS.md`](docs/STATUS.md) for validation limits.
+The [P0 and integration fix record](docs/PORT_DETAILS.md#boot-safety-dt-and-ci-audit-fixes-december-4-2026)
+also covers the earlier touch, charging, panel, DT, source-sync, and CI fixes.
+On-device fingerprint, stereo playback, and flashlight operation with this
+6.6 build still need testing.
 
 ## Repository layout
 

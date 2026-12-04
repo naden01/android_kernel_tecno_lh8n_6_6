@@ -2,6 +2,28 @@
 
 81 fragments decompiled from the stock `dtbo.img`.
 
+## 6.6 port delta (December 4, 2026)
+
+The inventory below describes the original 81 stock fragments. The maintained
+`device-modules/arch/arm64/boot/dts/mediatek/lh8n_overlay.dts` now has **82**:
+`fragment@0` through `fragment@80`, plus the port's `fragment@81`.
+
+- The source adds `/plugin/` so new local label references receive relocation
+  fixups alongside the existing literal fixup nodes.
+- `fragment@20` and `fragment@21` label `fs15xx_pa@34` and `fs15xx_pa@35` as
+  `fs15xx_pa_34` and `fs15xx_pa_35`, with `#sound-dai-cells = <0>` on each.
+- `fragment@81` targets base phandle `0x1e4` (the current `sound` node) and sets
+  `mediatek,speaker-codec/sound-dai` to both codec labels. Recheck this target if
+  replacing the reconstructed base DTB. Local compile/application checks
+  confirmed that both references resolve to the intended merged codec nodes.
+- Fingerprint uses the SPI `fingerprint@0` node's `tran_fp_*` pinctrl names and
+  `vmch-supply`; the separate `/odm/fingerprint` node is not the SPI pinctrl owner.
+- The board keeps XO-EXT `xo-id = <0x06>`: the MT6359P driver's zero-based
+  table maps `[6]` to `EXTBUF7`/`XO_EXT_VOTE` and has no index `[7]`.
+
+See [port details](PORT_DETAILS.md#peripheral-audit-fixes-december-4-2026) for the
+corresponding driver changes and [status](STATUS.md) for CI and runtime limits.
+
 ## fragment@0
 
 

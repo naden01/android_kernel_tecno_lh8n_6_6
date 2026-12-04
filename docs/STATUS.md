@@ -1,10 +1,35 @@
 # Build and port status
 
+## Latest verified source build — December 4, 2026
+
+- Source commit: `48dcaf73838b4ec83136930a1d2d13f975d03c62`.
+- CI: [`47297961588`](https://github.com/naden01/android_kernel_tecno_lh8n_6_6/actions/runs/47297961588),
+  **success**; completed at `2026-12-04 08:48:44 UTC`.
+- **569 modules, 0 build errors, 0 modpost warnings**. All external-module
+  steps returned `0`; `logs/build.txt` ends with `BUILD OK`.
+- The complete build-log artifact was checked, including the compile and link
+  entries for `gf_spi_tee.ko`, `snd-soc-fs1599.ko`, and
+  `flashlights-aw36515.ko`.
+- Kernel/module artifacts and flashable `boot.img`, `vendor_boot.img`, and
+  `dtbo.img` were packaged and uploaded successfully.
+- Local validation: `bash scripts/apply_lh8n_ports.sh`, zero drift across 80
+  staged source files, DTB/DTBO compilation and overlay application, merged DT
+  binding checks, and FS1599/AW36515 fault-injection checks all passed.
+- Commits: `ddf6a9a51` (P1 peripherals) and `48dcaf738` (HL7138 ADC state).
+  See [port details](PORT_DETAILS.md#peripheral-audit-fixes-december-4-2026).
+- The [P0 and integration fix record](PORT_DETAILS.md#boot-safety-dt-and-ci-audit-fixes-december-4-2026)
+  covers the preserved changes from `5577f2f7b`, `d2f4f9413`, `37dbaa9af`, and
+  `f80c4f770`, including touch, charging, panel, DT, source-sync, and CI fixes.
+
+These results verify the build and the listed local checks. They do not establish
+on-device functionality or daily-driver readiness. Older build counts and device
+observations below are retained with their historical context.
+
 ## Green
 
-- 6.6 GKI kernel `Image` built: `30,575,104` B.
-- `Image.gz`: `12,873,866` B.
-- External module build: **595 modules**, 13 build steps, all `rc 0` (CI run `46872652577`).
+- 6.6 GKI `Image` and `Image.gz` built; use the verified CI run's artifact summary
+  for build-specific sizes and SHA256 hashes.
+- External module build: **569 modules**, all steps `rc 0` (CI run `47297961588`).
 - Required ported modules are present:
   - `tran_touch.ko`, `focaltech_noflash_common.ko`, `ilitek_common.ko`
   - `panel-ft8726-fhdp-dsi-vdo-tm-lh8n.ko`
@@ -12,11 +37,13 @@
   - `tran_drm_panel_i2c.ko`
   - `tran_common_class.ko`, `hl7138.ko`
   - `gf_spi_tee.ko`, `mcDrvModule.ko`
+  - `snd-soc-fs1599.ko`, `flashlights-aw36515.ko`
 - Trustonic FF-A exit fix applied in
   `device-modules/drivers/tee/gud/610/MobiCoreDriver/main.c`.
 - Board DT & DTBO:
-  - `lh8n.dts` updated for 6.6 MT6833 bindings (`mediatek,mt6360`, `mediatek,mt6360-{chg,adc,led}`, `regulator { compatible = "mediatek,mt6360-regulator"; }`, `mediatek,mt6360_typec`, `mediatek,mt6833-spmi-m`, `mediatek,mt6833-clkbuf`, `mediatek,mt6853-cqdma`, `mediatek,scp-dvfs`, `mediatek,usb-boost`, `mediatek,dmaheap-mtk-sec-region`, `mediatek,battery manager`, `mmdvfs-dvfsrc-vcore-supply`).
-  - `scripts/build_lh8n_ports.sh` compiles `lh8n_overlay.dts` into `dtbo.img` (81 board fragments).
+  - `lh8n.dts` updated for 6.6 MT6833 bindings (`mediatek,mt6360`, `mediatek,mt6360-{chg,adc,led}`, `regulator { compatible = "mediatek,mt6360-regulator"; }`, `mediatek,mt6360_typec`, `mediatek,mt6833-spmi-m`, `mediatek,mt6833-clkbuf` controller and `mediatek,mt6359p-clkbuf` PMIC, `mediatek,mt6853-cqdma`, `mediatek,scp-dvfs`, `mediatek,usb-boost`, `mediatek,dmaheap-mtk-sec-region`, `mediatek,battery manager`, `mmdvfs-dvfsrc-vcore-supply`).
+  - `scripts/build_lh8n_ports.sh` compiles `lh8n_overlay.dts` into `dtbo.img`
+    (82 fragments: 81 stock fragments plus `fragment@81` for stereo codec routing).
 - Release/vermagic controlled:
   `6.6.118-android15-8-g4d05d8779bfd-4k`, SCM `g4d05d8779bfd`.
 - Staged package produced with depmod metadata (`modules.dep`,
@@ -24,10 +51,20 @@
 
 ## Known limitations
 
-- 39 stock modules have no source (`GAP_MATRIX.md`, `RE_DEEP_DIVE.md`).
-- 31 live `modules.load` entries still have no 6.6 module. First-boot priorities
-  are boot/display/touch/charging; camera/audio/fingerprint/haptic/LED remain
-  incremental.
+- The original inventory identified 39 stock modules without published source
+  (`GAP_MATRIX.md`, `RE_DEEP_DIVE.md`). Reconstructed ports are buildable, but
+  their runtime coverage varies; source availability and successful compilation
+  are not proof of full stock behavior.
+- Packaging reports **13 stock load-list entries without a matching built `.ko`**:
+  `mkp.ko`, `dbgtop-drm.ko`, `mtk-lpm-dbg-mt6833.ko`, `mtk_mm_heap.ko`,
+  `mtk-mml-legacy.ko`, `et5904.ko`, `meta.ko`, `regmap-spmi.ko`,
+  `mtk-mmc-autok.ko`, `pidmap.ko`, `isee.ko`, `rt-regmap.ko`, and
+  `rt4831a_drv.ko`. This is the stock-list-to-build comparison, not a report of
+  13 failed builds or 13 built modules missing from the package. The same list
+  appeared in the earlier green run `47052845025`.
+- Fingerprint TA communication, both stereo speakers, independent flashlight
+  channels/timeouts, and charging error recovery still need on-device checks
+  with the new 6.6 images.
 - `CONFIG_DEBUG_INFO_BTF=y` and `CONFIG_MODULE_ALLOW_BTF_MISMATCH=y` enabled for `vmlinux` on CI (`CONFIG_DEBUG_INFO_BTF_MODULES` kept off for out-of-tree modules).
 - Xiaomi `gold` donor leftovers stripped (`vendor/huaqin/kernel_modules/gold` skipped in build; `MI_DISP`, `MITEE_SUPPORT`, `SC8551X`, `LN8000`, `HQ_*`, `XIAOMI_SMART_CHG`, `SND_SOC_AW87XXX`, `DRM_PANEL_N17_*`, `TOUCHSCREEN_XIAOMI_TOUCHFEATURE`, `MIEV`, `BINDER_PRIO`, and `gold` `CUSTOM_KERNEL_IMGSENSOR` disabled in `lh8n.config`).
 - 5.10 `.ko` files are never reused. 6.6 modpost needs 5-field symvers lines;
@@ -50,13 +87,15 @@
 
 ## Next technical work
 
-1. Rebuild 6.6 flashable images from the now-working slot `_a` live ramdisks.
+1. Use the flashable images from the verified source build above and check the
+   recorded artifact sizes and hashes before testing.
 2. Keep vendor ramdisk below LK's 64 MiB window (`--strip-recovery` variant).
 3. Decide the intended LK version for the inactive slot and verify by hash;
    unsigned test images are safest with the older B LK's full AVB bypass set.
 4. Flash inactive slot only, with a verified 5.10 fallback.
-5. Bring up missing source-less modules incrementally: display/touch/charging
-   first, then camera/audio/fingerprint/haptic/LED.
+5. Validate the peripheral fixes on the test build: fingerprint probe/TEE,
+   left and right speaker playback, flashlight channel isolation and timeout,
+   then charging and the remaining camera/haptic/LED gaps.
 
 ## Incremental port update
 
@@ -85,6 +124,9 @@
 
 ## Live device audit (slot `_a`, 5.10.272 vs 6.6 build)
 
+This comparison used the earlier 595-module build; it is not the module count or
+load-list coverage of CI run `47297961588`.
+
 - **Live `lsmod`:** `308 / 327` loaded modules match the `595` built 6.6 `.ko` modules (plus `fmradio_drv_mt6631` → `fmradio_drv_mt6631_6635.ko`, and built-in `=y` equivalents `CONFIG_REGMAP_SPMI=y`, `CONFIG_MTK_GPUFREQ_V2=y`, `CONFIG_MTK_LPM_DBG_COMMON=y`).
 - **Live `/vendor/lib/modules/modules.load`:** `144 / 153` entries match built 6.6 `.ko` modules. The 9 remaining entries are `adaptive-ts.ko` (superseded by `tran_touch.ko` + `focaltech_noflash_common.ko` + `ilitek_common.ko`), `defrag_gc_ko.ko` / `dev_gc.ko` / `read_ahead.ko` (4.19 storage helpers), `mtk_gpufreq_wrapper.ko` (`CONFIG_MTK_GPUFREQ_V2=y`), `atf_logger.ko`, `gpueb.ko`, `mtk_mdpm.ko` (`CONFIG_MTK_MDPM_LEGACY=m`), and `thermal_interface.ko`.
 - **Live DT hardware check:** `et5904@28` (`compatible = "tran,et5904"`) is present in `lh8n.dts` / `lh8n_overlay.dts` and loaded on 5.10 (`et5904.ko`); it supplies `ET5904LDO16` for `panel1@0` (`vdd-supply`) as well as camera LDOs, and still needs a 6.6 driver port.
@@ -95,3 +137,17 @@
 - **Boot & DT:** Compiled `lh8n_overlay.dts` into `dtbo.img`; migrated `lh8n.dts` MT6360, SPMI, CLKBUF, CQDMA, SCP-DVFS, USB-boost, sec-heap, battery-manager, and MMDVFS bindings to 6.6; added `vendor_modules/` staging and transitive `depmod` resolution.
 - **Panics & symbol collisions:** Fixed `aw862xx_haptic.c` `container_of` panic, UAF, and `/sys/class/leds/vibrator` name collision; fixed `panel-ili7807s` weak-symbol NULL jump, `reset_gpio` use-after-put, `bias` GPIO probe, `1080x2460` resolution, and `lcm_shutdown`; fixed `panel-ft8725` `lcm_prepare`/`lcm_shutdown` and `get_mode_by_id()` NULL check; fixed `tran_touch` cross-thread mutex & async init; fixed `tran_drm_panel_i2c` `.remove()` & `"mediatek,I2C_LCD_BIAS"` match; renamed `opsMediator` `ops_mediator_call_tp_cmd_handle`; removed colliding/obsolete stubs (`camera_rsc_isp60`, `mtk-mmc-autok`, `mtk_mm_heap`) and 22 orphan files in `device-modules/drivers/misc/`.
 - **Safety & peripherals:** Fixed `hl7138.c` `TDIE`/`VTS` ADC formulas, `CHARGER_DEV_NOTIFY_*` enums, fault IRQ unmasks, `force_adc_en`, and `.kick_wdt`; implemented real I2C init/startup/shutdown in `snd-soc-fs1599.c`; wired `flashlights-aw36515.c` `platform_driver` (`pinctrl`) + `i2c_driver` (`"mediatek,strobe_main"`) + `flashlight_dev_register_by_device_id`; aligned `gf_spi_tee.c` with `"tran_fp"` DT/pinctrl; updated `ccci_rtc.c` to read `external-32k` nvmem cell; fixed `leds-aw22xxx.c` error handling and locking.
+
+### December 4 peripheral audit follow-up
+
+- `ddf6a9a51` fixes the remaining Goodix binding, FS1599 stereo/ASoC wiring,
+  and AW36515 sequencing/channel bugs. `37dbaa9af` had synchronized the earlier
+  source versions; it did not contain these follow-up fixes.
+- `48dcaf738` sets `hl7138.force_adc_en` only after the ADC-enable write succeeds,
+  while retaining the existing `adc_lock` protection.
+- XO-EXT stays at `6`: `clkbuf-pmic.c` indexes the `dcxo-6359p.c` table directly,
+  and `[6]` is `EXTBUF7`/`XO_EXT_VOTE`; there is no `[7]`. The `<7>` in
+  `mt6359p.dtsi` does not justify changing the board's correct zero-based index.
+- The P0 fixes from `5577f2f7b`, `d2f4f9413`, `37dbaa9af`, and `f80c4f770`
+  remain intact, including touch work ordering, HL7138 fault safety, panel bias
+  guards, 6.6 base-DT bindings, stale-module cleanup, and the tools-cache `-v2` key.
