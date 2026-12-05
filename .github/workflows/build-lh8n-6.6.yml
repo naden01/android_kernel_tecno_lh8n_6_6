@@ -120,6 +120,7 @@ jobs:
         if: success()
         run: |
           set -o pipefail
+          export PATH="${RUNNER_TEMP}/lh8n-tools/clang/bin:$PATH"
           MKBOOTIMG_DIR="${RUNNER_TEMP}/lh8n-tools/mkbootimg"
           MKBOOTIMG="${MKBOOTIMG_DIR}/mkbootimg.py"
           if [ ! -s "$MKBOOTIMG" ]; then
