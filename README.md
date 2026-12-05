@@ -22,12 +22,19 @@ toolchains, build outputs, firmware dumps, or device backups.
 | GKI base | `e56cf6b09cca2151bcee244b3d334fb68685ff57` |
 | Same-SoC donor | `Star-caorui/android_kernel_xiaomi_gold` (MT6833, 6.6) |
 | Stock modules inventoried | 346 |
-| Verified source build | `48dcaf738`, CI run [`47297961588`](https://github.com/naden01/android_kernel_tecno_lh8n_6_6/actions/runs/47297961588), December 4, 2026 |
-| Built 6.6 modules | **569**, **0 build errors**, **0 modpost warnings**; all external-module steps returned `0` |
+| Verified source build | `dfbcabfd4`, CI run [`47494288930`](https://github.com/naden01/android_kernel_tecno_lh8n_6_6/actions/runs/47494288930), December 5, 2026 |
+| Built 6.6 modules | **568**, **0 build errors**, **0 modpost warnings**; all external-module steps returned `0` |
 | Build artifacts | `Image`, `Image.gz`, modules archive, DTB/DTBO, and flashable images uploaded by the verified CI run |
 | DTB / DTBO | `lh8n.dts` (6.6 board bindings) + `lh8n_overlay.dts` (82 fragments, including the stereo-codec routing fix) → `dtbo.img` |
 | Source-less modules | 39 documented; 36 ported/reconstructed in `ports/` (3 colliding/obsolete stubs removed) |
 | Phone state | slot `_a` boots Android 16/Lineage with `5.10.272-GrayRavens-Zenithed-Stable-KWS` |
+
+The first supplied 6.6 boot log records an early init panic. The December 5
+build corrects the duplicate SCPSYS provider, missing PMIC-wrapper resource,
+and bootloader log-header mismatch; a fresh on-device boot test is pending.
+See the [Phase 2 bringup record](docs/PHASE2_BRINGUP.md) for evidence and checks.
+The count dropped from 569 to 568 because the conflicting dummy SCPSYS module
+is no longer built.
 
 The December 4 peripheral fixes cover the Goodix SPI DT/pinctrl/regulator
 binding, both FS1599 codec instances and their ASoC routes, AW36515 HWEN and

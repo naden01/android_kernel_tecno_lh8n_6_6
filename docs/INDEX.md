@@ -5,7 +5,7 @@
 The [Phase 2 bringup record](PHASE2_BRINGUP.md) tracks the December 5 early
 bootloop, its source corrections, and the camera/LED/haptic work that follows.
 
-1. [`STATUS.md`](STATUS.md) — verified December 4 build (`48dcaf738`, 569 modules,
+1. [`STATUS.md`](STATUS.md) — verified December 5 build (`dfbcabfd4`, 568 modules,
    0 errors/modpost warnings), current fixes, and remaining runtime checks.
 2. [`KERNEL_BOOTABILITY_ANALYSIS.md`](KERNEL_BOOTABILITY_ANALYSIS.md) — answer to “can the 6.6 kernel make a slot unbootable?”
 3. [`LK_SLOT_ANALYSIS.md`](LK_SLOT_ANALYSIS.md) — analysis of the user’s `lk_b → lk_a` flash and the current slot-specific LK difference.

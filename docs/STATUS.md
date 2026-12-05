@@ -6,15 +6,16 @@ The supplied ramoops console from the December 4 build records first-stage
 `init` exiting with status 127 and a kernel panic at about 0.65 seconds. This
 confirms an early reboot loop. The SCPSYS duplicate provider, missing PMIC-wrapper
 resource, and legacy log-store header mismatch are covered in
-[Phase 2 bootloop triage](PHASE2_BRINGUP.md). Corrections need a new CI build and
-on-device boot test; the green build below is not proof of successful boot.
+[Phase 2 bootloop triage](PHASE2_BRINGUP.md). The corrections passed CI run
+`47494288930`; a fresh on-device boot test is still required. The green build
+below is not proof of successful boot.
 
-## Latest verified source build — December 4, 2026
+## Latest verified source build — December 5, 2026
 
-- Source commit: `48dcaf73838b4ec83136930a1d2d13f975d03c62`.
-- CI: [`47297961588`](https://github.com/naden01/android_kernel_tecno_lh8n_6_6/actions/runs/47297961588),
-  **success**; completed at `2026-12-04 08:48:44 UTC`.
-- **569 modules, 0 build errors, 0 modpost warnings**. All external-module
+- Source commit: `dfbcabfd4458ced7239be793d0989bc7baa588f2`.
+- CI: [`47494288930`](https://github.com/naden01/android_kernel_tecno_lh8n_6_6/actions/runs/47494288930),
+  **success**; completed at `2026-12-05 08:01:02 UTC`.
+- **568 modules, 0 build errors, 0 modpost warnings**. All external-module
   steps returned `0`; `logs/build.txt` ends with `BUILD OK`.
 - The complete build-log artifact was checked, including the compile and link
   entries for `gf_spi_tee.ko`, `snd-soc-fs1599.ko`, and
@@ -22,10 +23,17 @@ on-device boot test; the green build below is not proof of successful boot.
 - Kernel/module artifacts and flashable `boot.img`, `vendor_boot.img`, and
   `dtbo.img` were packaged and uploaded successfully.
 - Local validation: `bash scripts/apply_lh8n_ports.sh`, zero drift across 80
-  staged source files, DTB/DTBO compilation and overlay application, merged DT
-  binding checks, and FS1599/AW36515 fault-injection checks all passed.
-- Commits: `ddf6a9a51` (P1 peripherals) and `48dcaf738` (HL7138 ADC state).
-  See [port details](PORT_DETAILS.md#peripheral-audit-fixes-december-4-2026).
+  staged source files, and the Kbuild, legacy/64-bit log-header ABI, and
+  merged-DT regression checks all passed.
+- Downloaded artifacts confirm `CONFIG_MTK_LOG_STORE_LEGACY=y`, both wrapper
+  register ranges, the real SCPSYS modules, and the absence of the dummy module.
+  `mtk-scpsys-mt6833.ko` declares its dependency on `mtk-scpsys`.
+- `dfbcabfd4` contains the boot-triage corrections. The previous peripheral
+  baseline, `48dcaf738` / CI run `47297961588`, built 569 modules; removing the
+  conflicting dummy SCPSYS module accounts for the new count of 568.
+- The `ddf6a9a51` P1 fixes and `48dcaf738` HL7138 ADC-state fix remain present.
+  See [port details](PORT_DETAILS.md#peripheral-audit-fixes-december-4-2026) for
+  their earlier DT and FS1599/AW36515 fault-injection checks.
 - The [P0 and integration fix record](PORT_DETAILS.md#boot-safety-dt-and-ci-audit-fixes-december-4-2026)
   covers the preserved changes from `5577f2f7b`, `d2f4f9413`, `37dbaa9af`, and
   `f80c4f770`, including touch, charging, panel, DT, source-sync, and CI fixes.
@@ -38,7 +46,7 @@ observations below are retained with their historical context.
 
 - 6.6 GKI `Image` and `Image.gz` built; use the verified CI run's artifact summary
   for build-specific sizes and SHA256 hashes.
-- External module build: **569 modules**, all steps `rc 0` (CI run `47297961588`).
+- External module build: **568 modules**, all steps `rc 0` (CI run `47494288930`).
 - Required ported modules are present:
   - `tran_touch.ko`, `focaltech_noflash_common.ko`, `ilitek_common.ko`
   - `panel-ft8726-fhdp-dsi-vdo-tm-lh8n.ko`
@@ -57,6 +65,8 @@ observations below are retained with their historical context.
   `6.6.118-android15-8-g4d05d8779bfd-4k`, SCM `g4d05d8779bfd`.
 - Staged package produced with depmod metadata (`modules.dep`,
   `modules.alias`, `modules.softdep`) and pruned load lists.
+- PMIC wrapper supplies both `pwrap` and `spi_mst`; LH8n uses the legacy
+  32-bit bootloader log-store header. Only the functional SCPSYS core is built.
 
 ## Known limitations
 

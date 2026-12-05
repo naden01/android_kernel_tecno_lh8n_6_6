@@ -58,6 +58,7 @@ Important LH8n-specific settings in `device-modules/kernel/configs/lh8n.config`:
 CONFIG_DEBUG_INFO_BTF=y
 CONFIG_MODULE_ALLOW_BTF_MISMATCH=y
 # CONFIG_DEBUG_INFO_BTF_MODULES is not set
+CONFIG_MTK_LOG_STORE_LEGACY=y
 CONFIG_DRM_PANEL_LH8N_FT8726=m
 CONFIG_DRM_PANEL_LH8N_ILI7807S=m
 CONFIG_TRAN_COMMON_CLASS=m
@@ -185,8 +186,12 @@ For headless builds without a local x86_64 Linux machine, use
   - `flashable-images`: `out/flashable/`, including the three flashable images
     and the staged second-stage vendor modules.
 
-Verified baseline: source commit `48dcaf738`,
-[run `47297961588`](https://github.com/naden01/android_kernel_tecno_lh8n_6_6/actions/runs/47297961588)
-(December 4, 2026) — **569 modules, 0 build errors, 0 modpost warnings**.
+Verified baseline: source commit `dfbcabfd4`,
+[run `47494288930`](https://github.com/naden01/android_kernel_tecno_lh8n_6_6/actions/runs/47494288930)
+(December 5, 2026) — **568 modules, 0 build errors, 0 modpost warnings**.
+The dummy SCPSYS module is deliberately absent; the real MT6833 driver depends
+on `mtk-scpsys`. The built config selects the legacy log-store header and the
+built DTB supplies the missing wrapper resource. See the
+[Phase 2 verification record](PHASE2_BRINGUP.md#ci-and-artifact-verification-december-5-2026).
 Check the complete build-log artifact for errors and modpost diagnostics as well
 as the workflow conclusion. Hardware validation remains separate.

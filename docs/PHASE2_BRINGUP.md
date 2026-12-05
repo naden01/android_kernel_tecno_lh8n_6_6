@@ -59,9 +59,40 @@ and compile/apply the DT overlay. The merged-DT checks cover the new wrapper
 resource and the preserved XO-EXT and stereo bindings. The local 80-file
 canonical-source comparison also passed with zero drift.
 
-Full kernel/module CI and a fresh on-device boot are required before calling
-the reboot loop resolved. The earlier green CI run verifies compilation of the
-previous source tree; it did not establish that this phone completed boot.
+The full kernel/module CI result is recorded below. A fresh on-device boot is
+still required before calling the reboot loop resolved. Neither the previous
+green build nor this one establishes that this phone completed boot.
+
+### CI and artifact verification (December 5, 2026)
+
+- Source: `dfbcabfd4458ced7239be793d0989bc7baa588f2`.
+- [CI run `47494288930`](https://github.com/naden01/android_kernel_tecno_lh8n_6_6/actions/runs/47494288930)
+  completed successfully at `2026-12-05 08:01:02 UTC`.
+- Checked all 17 complete build-log files: **568 modules, 0 build errors,
+  0 modpost warnings**. All build steps returned `0`; image packaging and
+  all artifact uploads succeeded. The 13 unmatched stock load-list entries
+  are unchanged from the previous build.
+- The downloaded `modules.tar.zst` contains exactly 568 modules and no
+  `scpsys-dummy.ko`. It includes both real SCPSYS modules, `log_store.ko`, and
+  the previously fixed fingerprint, FS1599, and flashlight modules.
+- The downloaded config contains `CONFIG_MTK_LOG_STORE_LEGACY=y` and retains
+  `CONFIG_DEBUG_INFO_BTF=y` with module BTF disabled. The downloaded DTB has
+  `reg-names = "pwrap", "spi_mst"` with ranges `0x10026000`/`0x1000` and
+  `0x10028000`/`0x1000`.
+- Sizes and SHA256 hashes for the downloaded `Image`, `Image.gz`, DTB, DTBO,
+  and module archive all match the CI artifact summary.
+
+Static inspection of the built module metadata confirmed that
+`mtk-scpsys-mt6833.ko` declares `depends=mtk-scpsys` (REA evidence
+`ev_1ca920e76a126ab498cf540c3872ee0dca68a4163a1a723436127d7a15e3fe4d`).
+The real core and log-store module were inspected as
+`ev_5942ef531401f720c95aaf630ffed95c565d0dcdaca2006f6de8976b98c75278`
+and `ev_19e178cf8b64f0a1526910c5def9871e3b99b7e5dcd597d9adaf7e08726373a5`.
+This is file/metadata verification; these modules were not loaded on the phone.
+
+The local CI watcher exited on an API connection timeout while the GitHub job
+continued. The final GitHub conclusion and downloaded logs establish success;
+the watcher's nonzero exit was not a build failure.
 
 ### Remaining observations in this console
 
