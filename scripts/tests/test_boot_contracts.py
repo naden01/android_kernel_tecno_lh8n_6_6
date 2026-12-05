@@ -410,6 +410,14 @@ int main(void)
 }
 ''')
 
+    def test_mmc_host_free_null_dev_comp(self):
+        """Cleanup must survive probe errors before dev_comp is assigned."""
+        src = (ROOT / 'device-modules/drivers/mmc/host/mtk-mmc.c').read_text()
+        start = src.index('host_free:')
+        end = src.index('mmc_free_host(mmc);', start)
+        block = src[start:end]
+        self.assertIn('host->dev_comp && host->dev_comp->infra_check.enable', block)
+
     def test_merged_board_dt(self):
         """Check the PMIC resource and retain the audited XO/stereo bindings."""
         dts = DM / 'arch/arm64/boot/dts/mediatek'
