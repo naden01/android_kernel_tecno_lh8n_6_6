@@ -20,6 +20,8 @@ import shutil
 import subprocess
 import tempfile
 
+from build_flashable_images import available_modules, validate_module_exports
+
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
 ROOT = Path(os.environ.get('LH8N_ROOT', str(REPO_ROOT if (REPO_ROOT / 'out').exists() else Path('/home/naze/kernel'))))
@@ -43,7 +45,8 @@ ALIASES = {
     'fmradio_drv_mt6631.ko': 'fmradio_drv_mt6631_6635.ko',
 }
 
-built = {p.name for p in MODDIR.glob('*.ko')}
+validate_module_exports(MODDIR, OUT / 'KERNEL_OBJ')
+built = set(available_modules(MODDIR))
 stock_names = {n for f in DTMOD.glob('modules.load.*') for n in f.read_text().split() if n.endswith('.ko')}
 
 def resolve(name):

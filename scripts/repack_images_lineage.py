@@ -20,6 +20,8 @@ import struct
 import subprocess
 import tempfile
 
+from build_flashable_images import available_modules, validate_module_exports
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ROOT = Path(os.environ.get('LH8N_ROOT', str(REPO_ROOT if (REPO_ROOT / 'out').exists() else Path('/home/naze/kernel'))))
 BACKUP = Path(os.environ.get('LH8N_BACKUP', str(ROOT / 'work/device-backups/20261128-172647')))
@@ -59,7 +61,6 @@ PRESERVE = [
     'ilitek_common.ko',
     'gf_spi_tee.ko',
     'mcDrvModule.ko',
-    'mcDrvModule-ffa.ko',
     'tran_common_class.ko',
     'hl7138.ko',
     'prop_ta_class.ko',
@@ -192,7 +193,8 @@ def build_vendor_boot(extract_root, strip_recovery=False):
                 if p.is_file():
                     p.unlink()
 
-    built = {p.name: p for p in BUILT.glob('*.ko')}
+    validate_module_exports(BUILT, KOBJ)
+    built = available_modules(BUILT)
 
     def resolve(name):
         if name in built:

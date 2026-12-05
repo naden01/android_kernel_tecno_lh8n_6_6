@@ -261,6 +261,29 @@ int main(void) {
                 for stock, actual in expected.items():
                     self.assertEqual(aliases.get(stock), actual)
 
+    def test_packaged_module_selection(self):
+        """Exclude colliding alternatives before depmod and reject new collisions."""
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        import build_flashable_images as images
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            (directory / 'Module.symvers').write_text('')
+            providers = [('device-apc-common.ko', 'device-apc-mt6765.ko'),
+                         ('mcDrvModule.ko', 'mcDrvModule-ffa.ko'),
+                         ('mt6359p_battery.ko', 'mt6379-battery.ko'),
+                         ('cmdq_helper_inf.ko', 'mdp_drv_dummy.ko')]
+            for i, pair in enumerate(providers):
+                for name in pair:
+                    run('clang', '-c', '-x', 'c', '-', '-o', str(directory / name),
+                        input=f'const int __ksymtab_shared{i} = 0;')
+            self.assertEqual(set(images.available_modules(directory)),
+                             {pair[0] for pair in providers})
+            images.validate_module_exports(directory, directory)
+            run('clang', '-c', '-x', 'c', '-', '-o', str(directory / 'unexpected.ko'),
+                input='const int __ksymtab_shared0 = 0;')
+            with self.assertRaisesRegex(RuntimeError, 'shared0'):
+                images.validate_module_exports(directory, directory)
+
     def test_single_scpsys_provider(self):
         """Evaluate Kbuild's module list, rather than searching Makefile text."""
         objects = run(

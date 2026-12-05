@@ -12,6 +12,8 @@ import shutil
 import subprocess
 import sys
 
+from build_flashable_images import available_modules
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ROOT = Path(os.environ.get('LH8N_ROOT', str(REPO_ROOT if (REPO_ROOT / 'out').exists() else Path('/home/naze/kernel'))))
 OUT = Path(os.environ.get('LH8N_OUT', str(ROOT / 'out' if (ROOT / 'out').exists() else ROOT / 'work/lh8n-6.6/out')))
@@ -37,7 +39,7 @@ def symbols(ko, defined):
     return out
 
 provider = {}
-for ko in sorted(MODS.glob('*.ko')):
+for ko in sorted(available_modules(MODS).values()):
     for s in symbols(ko, True):
         provider.setdefault(s, ko.name)
 

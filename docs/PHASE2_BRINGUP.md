@@ -34,6 +34,39 @@ supplier assertions. No touch, LPM, DRAMC, log-store, PMIC-wrapper, or SCPSYS
 changes are part of this MMQoS correction. A fresh complete build and on-device
 boot test are required; local regression checks do not establish boot success.
 
+### Packaged-module audit of CI run 47519651587
+
+The MMQoS correction at `a6f32d0a524f73a8e734d58f314b03d117620adf`
+built successfully in run `47519651587` on December 5, 2026. Downloaded
+artifacts contain 563 modules, the corrected DTB inside `vendor_boot.img`,
+and matching image/archive hashes. Full logs contain no build errors or
+modpost warnings, but do contain compiler warnings in vendor sources.
+
+These flashable images are **not an accepted boot-test baseline**. Checking
+their actual 206-entry first-stage load list found 25 duplicate exports:
+Trustonic FF-A/non-FF-A, MT6379/MT6359P battery, MT6765/common DEVAPC, and
+dummy/helper MDP providers. The existing build gate checked 157 stock-listed
+modules before packaging; dependency expansion and `PRESERVE` added the
+conflicting alternatives later. Across both automatically loaded partitions,
+the original 563 modules have 58 duplicate exported symbols.
+
+Packaging now shares an explicit LH8n selection policy before dependency
+resolution and in both boot stages. It excludes 17 alternative modules while
+retaining MT6833 DEVAPC/MDP, MT6359P battery, non-FF-A Trustonic, normal UFS,
+the current GT9896S implementation, the MT6833 MMDEBUG stub, and normal CCU.
+The raw build archive is unchanged. The existing duplicate-export checker
+also validates the complete selected module set before flashable packaging;
+the original stock-list build gate remains intact. Legacy packaging/repacking
+and its symbol-provider resolver use the same selection policy.
+
+Checking the downloaded build with that policy yields 546 deployable modules,
+zero duplicate exports, and no newly unresolved exports in the retained
+modules. A local repack of those real modules produces 202 first-stage and
+344 second-stage modules; checking their combined exports also finds zero
+duplicates. All ten boot-contract tests pass, including rejection of a new
+unlisted conflicting provider. A replacement CI build and a fresh device boot
+are still required.
+
 ## Bootloop triage — December 5, 2026
 
 The supplied `console-ramoops-0` records an early kernel panic, before Android

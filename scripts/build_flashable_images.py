@@ -15,8 +15,41 @@ import shutil
 import subprocess
 import tempfile
 
+from check_module_exports import check_modules
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RAMDISK_DIR = REPO_ROOT / 'prebuilt/ramdisk'
+
+# Keep one provider per export across both boot stages, before depmod chooses
+# dependencies. These alternatives are built by the multi-SoC donor config.
+EXCLUDED_MODULES = {
+    'device-apc-common-legacy.ko', 'device-apc-mt6765.ko',  # MT6833 uses common + mt6833.
+    'mcDrvModule-ffa.ko',  # LH8n uses the non-FF-A Trustonic transport.
+    'mt6379-battery.ko',  # LH8n has the MT6359P gauge.
+    'ufs-mediatek-mod-ise.ko',
+    'legacy_gt9896s.ko',
+    'mtk-mmdebug-vcp.ko',  # MT6833 uses the VCP stub.
+    'mtk_ccu_mssv.ko',
+    'mdp_drv_dummy.ko', 'mdp_drv_mt6761.ko', 'mdp_drv_mt6765.ko',
+    'mdp_drv_mt6768.ko', 'mdp_drv_mt6781.ko', 'mdp_drv_mt6853.ko',
+    'mdp_drv_mt6877.ko', 'mdp_drv_mt6893.ko', 'mdp_drv_mt6991.ko',
+}
+
+
+def available_modules(directory: Path) -> dict[str, Path]:
+    return {p.name: p for p in directory.glob('*.ko') if p.name not in EXCLUDED_MODULES}
+
+
+def validate_module_exports(directory: Path, kobj: Path):
+    with tempfile.TemporaryDirectory() as td:
+        selected = Path(td)
+        for name, module in available_modules(directory).items():
+            os.symlink(module.resolve(), selected / name)
+        result = check_modules(selected, 'llvm-nm', kobj / 'Module.symvers')
+    if result['duplicates']:
+        raise RuntimeError('Packaged modules have duplicate exports: ' + json.dumps(result['duplicates']))
+    print(f'Packaged module exports: {result["modules"]} modules, 0 duplicate symbols')
+
 
 ALIASES = {
     'mtk-lpm.ko': 'mtk-lpm-legacy.ko',
@@ -45,7 +78,6 @@ PRESERVE = [
     'opsMediator.ko',
     'gf_spi_tee.ko',
     'mcDrvModule.ko',
-    'mcDrvModule-ffa.ko',
     'mtk_battery_manager.ko',
     'tran_common_class.ko',
     'hl7138.ko',
@@ -182,7 +214,8 @@ def build_vendor_ramdisk(
     out_lz4: Path,
     lz4_bin: str,
 ) -> tuple[dict, set[str]]:
-    built = {p.name: p for p in modules_dir.glob('*.ko')}
+    validate_module_exports(modules_dir, kobj)
+    built = available_modules(modules_dir)
 
     # Compute full 6.6 dependency graph across all built modules first.
     with tempfile.TemporaryDirectory() as full_td:
@@ -279,7 +312,7 @@ def stage_vendor_modules(modules_dir: Path, kobj: Path, used_vb: set[str], out_d
         shutil.rmtree(vmod_dir)
     vmod_dir.mkdir(parents=True)
 
-    raw_ko = [p.name for p in sorted(modules_dir.glob('*.ko')) if p.name not in used_vb]
+    raw_ko = sorted(available_modules(modules_dir).keys() - used_vb)
     for name in raw_ko:
         shutil.copy2(modules_dir / name, vmod_dir / name)
     _, dep_map = run_depmod(vmod_dir, kobj, prefix='/vendor/lib/modules/')
