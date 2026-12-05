@@ -5,8 +5,11 @@ Run with: python3 scripts/tests/test_boot_contracts.py
 Requires clang, make, dtc, fdtoverlay, and fdtget on PATH.
 """
 from pathlib import Path
+import ast
+import json
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -23,6 +26,241 @@ def run(*args, **kwargs):
 
 
 class BootContracts(unittest.TestCase):
+    def run_c_fixture(self, source):
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / 'check'
+            run('clang', '-std=gnu11', '-Wall', '-Werror', '-x', 'c', '-',
+                '-o', str(binary), input=source)
+            run(str(binary))
+
+    def test_touch_panel_tag_layouts(self):
+        source = (ROOT / 'ports/touch/tran_touch/tran_touch_mtk.c').read_text()
+        tag = source[source.index('struct tag_videolfb {'):
+                     source.index('static ssize_t tp_final_fw_version_show')]
+        decoder = source[source.index('static int mtk_videolfb_lcm_name'):
+                         source.index('static int mtk_find_lcm_name')]
+        self.run_c_fixture(r'''
+#include <stdint.h>
+#include <stddef.h>
+#include <string.h>
+#include <assert.h>
+typedef uint32_t u32;
+typedef uint64_t u64;
+#define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
+#define min_t(t,a,b) ((t)(a) < (t)(b) ? (t)(a) : (t)(b))
+''' + tag + decoder + r'''
+int main(void) {
+    const char *names[] = {"ft8726_fhdp_dsi_vdo_tm_tm_lh8n",
+                           "ili7807s_fhdp_dsi_vdo_txd_boe_lh8n"};
+    unsigned char data[128];
+    char output[64];
+    for (int offset = 20; offset <= 24; offset += 4) {
+        for (int i = 0; i < 2; i++) {
+            memset(data, 0, sizeof(data));
+            if (offset == 24) data[20] = 0x9c;
+            memcpy(data + offset, names[i], strlen(names[i]) + 1);
+            assert(mtk_videolfb_lcm_name(data, offset + strlen(names[i]) + 1, output));
+            assert(!strcmp(output, names[i]));
+        }
+    }
+    memset(data, 'x', sizeof(data));
+    assert(!mtk_videolfb_lcm_name(data, sizeof(data), output) && !output[0]);
+    memset(data, 0, sizeof(data));
+    memset(data + 20, 'x', 64); /* An overlong name must not match its suffix. */
+    assert(!mtk_videolfb_lcm_name(data, 85, output) && !output[0]);
+    data[20 + 63] = 0;
+    assert(mtk_videolfb_lcm_name(data, 84, output) && strlen(output) == 63);
+    memset(data, 0, sizeof(data));
+    data[20] = 0x9c;
+    assert(!mtk_videolfb_lcm_name(data, 24, output) && !output[0]);
+    assert(!mtk_videolfb_lcm_name(data, 0, output) && !output[0]);
+    assert(!mtk_videolfb_lcm_name(data, -1, output) && !output[0]);
+    assert(!mtk_videolfb_lcm_name(NULL, 64, output) && !output[0]);
+    assert(!mtk_videolfb_lcm_name(data, 64, NULL));
+    return 0;
+}
+''')
+
+    def test_touch_supplier_selection(self):
+        source = (ROOT / 'ports/touch/tran_touch/tran_touch_core.c').read_text()
+        matcher = source[source.index('static struct tran_ts_controller *check_support_ic'):
+                         source.index('static void controller_match_work')]
+        self.run_c_fixture(r'''
+#include <stddef.h>
+#include <string.h>
+#include <assert.h>
+#define tran_info(...) ((void)0)
+#define tran_err(...) ((void)0)
+struct list_head { struct list_head *next, *prev; };
+#define container_of(p,t,m) ((t *)((char *)(p) - offsetof(t,m)))
+#define list_for_each_entry(p,h,m) \
+    for (struct list_head *n = (h)->next; \
+         n != (h) && ((p) = container_of(n, __typeof__(*(p)), m), 1); n = n->next)
+static void list_init(struct list_head *h) { h->next = h->prev = h; }
+static void list_add(struct list_head *n, struct list_head *h) {
+    n->next = h; n->prev = h->prev; h->prev->next = n; h->prev = n;
+}
+struct tran_ts_core;
+struct tran_ts_controller {
+    const char *vendor, *ic_name;
+    const char **support_list;
+    struct tran_ts_core *ts;
+};
+struct tran_supplier_info { const char *name; int id; struct list_head list; };
+struct tran_controller_node { struct tran_ts_controller *controller; struct list_head list; };
+struct platform_ops { int (*find_lcm_name)(char *); };
+struct platform { struct platform_ops *ops; };
+struct tran_ts_core {
+    struct platform *platform;
+    struct list_head supplier_list, controller_list;
+    struct tran_supplier_info *supplier;
+    struct tran_ts_controller *controller;
+    int list_lock;
+} g_tran_ts;
+static void mutex_lock(int *m) { assert(!*m); *m = 1; }
+static void mutex_unlock(int *m) { assert(*m); *m = 0; }
+static const char *panel_name;
+static int find_name(char *name) { strcpy(name, panel_name); return !!*panel_name; }
+''' + matcher + r'''
+int main(void) {
+    const char *ft_support[] = {"ft8725", "ft8726", NULL};
+    const char *ili_support[] = {"ili7807s", NULL};
+    struct tran_ts_controller ft = {.vendor="focaltech", .support_list=ft_support};
+    struct tran_ts_controller ili = {.vendor="ilitek", .support_list=ili_support};
+    struct tran_controller_node ft_node = {.controller=&ft}, ili_node = {.controller=&ili};
+    struct tran_supplier_info tm = {.id=0, .name="ft8726_fhdp_dsi_vdo_tm_tm_lh8n, focaltech, ft8726"};
+    struct tran_supplier_info txd = {.id=1, .name="ili7807s_fhdp_dsi_vdo_txd_boe_lh8n, ilitek, ili7807s"};
+    struct platform_ops ops = {.find_lcm_name=find_name};
+    struct platform platform = {.ops=&ops};
+    g_tran_ts.platform = &platform;
+    list_init(&g_tran_ts.supplier_list); list_init(&g_tran_ts.controller_list);
+    list_add(&tm.list, &g_tran_ts.supplier_list); list_add(&txd.list, &g_tran_ts.supplier_list);
+    list_add(&ft_node.list, &g_tran_ts.controller_list); list_add(&ili_node.list, &g_tran_ts.controller_list);
+    panel_name = "ft8726_fhdp_dsi_vdo_tm_tm_lh8n";
+    assert(match_tp_controller() == &ft && !strcmp(ft.ic_name, "ft8726"));
+    g_tran_ts.controller = NULL;
+    panel_name = "ili7807s_fhdp_dsi_vdo_txd_boe_lh8n";
+    assert(match_tp_controller() == &ili && !strcmp(ili.ic_name, "ili7807s"));
+    g_tran_ts.controller = NULL;
+    panel_name = "";
+    assert(!match_tp_controller());
+    panel_name = "unrecognized_panel";
+    assert(!match_tp_controller() && !g_tran_ts.supplier);
+    list_init(&g_tran_ts.supplier_list);
+    panel_name = "ft8726_fhdp_dsi_vdo_tm_tm_lh8n";
+    assert(!match_tp_controller());
+    return 0;
+}
+''')
+
+    def test_touch_probe_order(self):
+        source = (ROOT / 'ports/touch/tran_touch/tran_touch_core.c').read_text()
+        worker = source[source.index('static void controller_match_work'):
+                        source.index('static void dsp_event_callback')]
+        probe = source[source.index('static int tpd_probe('):
+                       source.index('static int tpd_remove(')]
+        self.run_c_fixture(r'''
+#include <stddef.h>
+#include <string.h>
+#include <assert.h>
+#define tran_info(...) ((void)0)
+#define tran_err(...) ((void)0)
+#define tran_func_in() ((void)0)
+#define tran_func_out() ((void)0)
+#define INIT_WORK(p,fn) ((void)0)
+#define TRAN_ACTIVE_MODE 1
+struct work_struct { int unused; };
+struct platform_device { struct { void *of_node; } dev; };
+struct controller_ops { void (*init)(void); };
+struct tran_ts_controller { struct controller_ops *ops; };
+struct platform_ops { void (*plat_init)(void *); };
+struct platform { struct platform_ops *ops; };
+static struct {
+    struct platform_device *pdev;
+    struct platform *platform;
+    struct tran_ts_controller *controller;
+    struct work_struct match_work, dsp_work, usb_work;
+    void *init_wq, *work_wq;
+    int list_lock, init_done, state;
+} g_tran_ts;
+static int registered, suppliers_ready, matches, initializations;
+static void init_controller(void) { assert(suppliers_ready); initializations++; g_tran_ts.init_done = 1; }
+static struct controller_ops ctrl_ops = {.init=init_controller};
+static struct tran_ts_controller ctrl = {.ops=&ctrl_ops};
+static void mutex_lock(int *m) { assert(!*m); *m = 1; }
+static void mutex_unlock(int *m) { assert(*m); *m = 0; }
+static void init_completion(int *c) { *c = 0; }
+static unsigned long wait_for_completion_timeout(int *c, int timeout) { return *c; }
+static void *create_singlethread_workqueue(const char *name) { return &ctrl; }
+static void tran_parse_dt(void *node) { assert(g_tran_ts.list_lock); suppliers_ready = !!node; }
+static void gesture_init(void *ts) {}
+static void tran_node_init(void *ts) {}
+static struct tran_ts_controller *match_tp_controller(void) {
+    matches++;
+    if (!registered || !suppliers_ready) return NULL;
+    return g_tran_ts.controller = &ctrl;
+}
+static void controller_match_work(struct work_struct *work);
+static int queue_work(void *queue, struct work_struct *work) {
+    assert(!g_tran_ts.list_lock); controller_match_work(work); return 1;
+}
+''' + worker + probe + r'''
+int main(void) {
+    struct platform_ops ops = {0};
+    struct platform platform = {.ops=&ops};
+    struct platform_device device = {.dev={.of_node=&ctrl}};
+    g_tran_ts.platform = &platform;
+    registered = 1;
+    controller_match_work(&g_tran_ts.match_work);
+    assert(!matches && !initializations); /* Controllers arrived first. */
+    assert(tpd_probe(&device) == 0 && initializations == 1);
+    memset(&g_tran_ts, 0, sizeof(g_tran_ts));
+    g_tran_ts.platform = &platform;
+    registered = suppliers_ready = matches = initializations = 0;
+    assert(tpd_probe(&device) == 0 && !initializations); /* Core arrived first. */
+    registered = 1;
+    queue_work(g_tran_ts.init_wq, &g_tran_ts.match_work);
+    assert(initializations == 1);
+    return 0;
+}
+''')
+
+    def test_module_export_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            a, b = directory / 'a.ko', directory / 'b.ko'
+            for output, source in [(a, 'int ordinary; const int __ksymtab_shared = 0;'),
+                                   (b, 'int ordinary;')]:
+                run('clang', '-c', '-x', 'c', '-', '-o', str(output), input=source)
+            command = [sys.executable, str(ROOT / 'scripts/check_module_exports.py'),
+                       str(directory), '--json']
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse(json.loads(result.stdout)['duplicates'])
+            run('clang', '-c', '-x', 'c', '-', '-o', str(b),
+                input='int ordinary; const int __ksymtab_shared = 0;')
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertEqual(json.loads(result.stdout)['duplicates'],
+                             {'shared': ['a.ko', 'b.ko']})
+
+    def test_legacy_lpm_load_aliases(self):
+        expected = {
+            'mtk-lpm.ko': 'mtk-lpm-legacy.ko',
+            'mtk-lpm-dbg-common-v1.ko': 'mtk-lpm-dbg-common-v1-legacy.ko',
+            'mtk-lpm-plat-v1.ko': 'mtk-lpm-plat-v1-legacy.ko',
+            'mtk-lpm-dbg-mt6833.ko': 'mtk-lpm-dbg-mt6833-legacy.ko',
+        }
+        for filename in ('build_flashable_images.py', 'package_lh8n.py', 'repack_images_lineage.py'):
+            with self.subTest(script=filename):
+                tree = ast.parse((ROOT / 'scripts' / filename).read_text())
+                aliases = next(ast.literal_eval(node.value) for node in tree.body
+                               if isinstance(node, ast.Assign) and
+                               any(isinstance(t, ast.Name) and t.id == 'ALIASES'
+                                   for t in node.targets))
+                for stock, actual in expected.items():
+                    self.assertEqual(aliases.get(stock), actual)
+
     def test_single_scpsys_provider(self):
         """Evaluate Kbuild's module list, rather than searching Makefile text."""
         objects = run(
@@ -122,10 +360,26 @@ int main(void) {{
                              [get(node, 'phandle')[0] for node in codecs])
             for node in codecs:
                 self.assertEqual(get(node, '#sound-dai-cells'), ['0'])
+            spi_touch = get('/__symbols__', 'tran_touch', 's')[0]
+            self.assertEqual(spi_touch, '/spi4@11018000/touch@0')
+            suppliers = [
+                ('TM', 'ft8726_fhdp_dsi_vdo_tm_tm_lh8n, focaltech, ft8726'),
+                ('TXD', 'ili7807s_fhdp_dsi_vdo_txd_boe_lh8n, ilitek, ili7807s'),
+            ]
+            for node in ('/touch', spi_touch):
+                self.assertEqual(get(node, 'supplier-num'), ['2'])
+                for i, (vendor, name) in enumerate(suppliers):
+                    self.assertEqual(get(node, f'supplier-vendor-{i}', 's'), [vendor])
+                    self.assertEqual(get(node, f'supplier-{i}', 's'), name.split())
+            dramc = '/dramc@10230000'
+            for prop, value in [('fmeter-version', ['1']), ('mr4-version', ['1']),
+                                ('mr4-rg', ['90', 'ffff', '0']), ('crystal-freq', ['34']),
+                                ('pll-id', ['50c', '100', '8']), ('shu-of', ['700'])]:
+                self.assertEqual(get(dramc, prop), value)
 
 
 if __name__ == '__main__':
-    required = ('clang', 'make', 'dtc', 'fdtoverlay', 'fdtget')
+    required = ('clang', 'make', 'dtc', 'fdtoverlay', 'fdtget', 'llvm-nm')
     missing = [name for name in required if shutil.which(name) is None]
     if missing:
         raise SystemExit('Missing test tools: ' + ', '.join(missing))

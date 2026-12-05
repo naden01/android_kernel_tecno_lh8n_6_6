@@ -30,6 +30,10 @@ MODDIR = OUT / 'modules'
 
 # Stock name -> built name. Only mappings we are confident about.
 ALIASES = {
+    'mtk-lpm.ko': 'mtk-lpm-legacy.ko',
+    'mtk-lpm-dbg-common-v1.ko': 'mtk-lpm-dbg-common-v1-legacy.ko',
+    'mtk-lpm-plat-v1.ko': 'mtk-lpm-plat-v1-legacy.ko',
+    'mtk-lpm-dbg-mt6833.ko': 'mtk-lpm-dbg-mt6833-legacy.ko',
     'ft8726_fhdp_dsi_vdo_tm_tm_lh8n.ko': 'panel-ft8726-fhdp-dsi-vdo-tm-lh8n.ko',
     'ili7807s_fhdp_dsi_vdo_txd_boe_lh8n.ko': 'panel-ili7807s-fhdp-dsi-vdo-txd-boe-lh8n.ko',
     'mali_kbase_mt6833.ko': 'mali_kbase_mt6833_r49.ko',

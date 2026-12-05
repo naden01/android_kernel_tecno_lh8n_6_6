@@ -297,38 +297,73 @@ static int mtk_plat_deinit(struct tran_ts_core *ts)
 	return 0;
 }
 
+/* LH8n's bootloader inserts one extra u32 before the panel name. */
+static int mtk_videolfb_lcm_name(const void *data, int size, char *lcm_name)
+{
+	const size_t offsets[] = {
+		offsetof(struct tag_videolfb, lcmname),
+		offsetof(struct tag_videolfb, lcmname) + sizeof(u32),
+	};
+	const char *tag = data;
+	size_t i, j, len, limit;
+
+	if (!lcm_name)
+		return 0;
+	lcm_name[0] = '\0';
+	if (!tag || size <= 0)
+		return 0;
+
+	for (i = 0; i < ARRAY_SIZE(offsets); i++) {
+		const char *name;
+
+		if (offsets[i] >= (size_t)size)
+			continue;
+		name = tag + offsets[i];
+		limit = min_t(size_t, 64, size - offsets[i]);
+		len = strnlen(name, limit);
+		if (!len)
+			continue;
+		if (len == limit)
+			return 0;
+		for (j = 0; j < len; j++) {
+			char c = name[j];
+
+			if (!((c >= 'a' && c <= 'z') ||
+			      (c >= 'A' && c <= 'Z') ||
+			      (c >= '0' && c <= '9') ||
+			      c == '_' || c == '-' || c == ',' || c == '.'))
+				break;
+		}
+		if (j != len)
+			continue;
+		memcpy(lcm_name, name, len + 1);
+		return 1;
+	}
+	return 0;
+}
+
 static int mtk_find_lcm_name(char *lcm_name)
 {
 	struct device_node *chosen;
 	const struct tag_videolfb *tag;
-	int size = 0;
+	int size = 0, ret;
 
 	chosen = of_find_node_by_path("/chosen");
+	if (!chosen)
+		chosen = of_find_node_by_path("/chosen@0");
 	if (!chosen) {
 		tran_err("of_chosen not found\n");
-		tran_err("lcm name is not found.just return unknow!!!\n");
 		return 0;
 	}
 
 	tag = of_get_property(chosen, "atag,videolfb", &size);
-	if (!tag) {
-		tran_err("videolfb_tag not found\n");
-		tran_err("lcm name is not found.just return unknow!!!\n");
-		return 0;
-	}
-
-	if (strlen(tag->lcmname) < 64)
-		memcpy(lcm_name, tag->lcmname, strlen(tag->lcmname));
-
-	if (lcm_name) {
-		tran_info("lcm_name=%s is find len:%d\n",
-			  tag->lcmname, (int)strlen(tag->lcmname));
-		return 1;
-	}
-
-	tran_err("videolfb_tag not found\n");
-	tran_err("lcm name is not found.just return unknow!!!\n");
-	return 0;
+	ret = mtk_videolfb_lcm_name(tag, size, lcm_name);
+	of_node_put(chosen);
+	if (ret)
+		tran_info("lcm_name=%s\n", lcm_name);
+	else
+		tran_err("missing or invalid videolfb panel name\n");
+	return ret;
 }
 
 static int mtk_get_boot_mode(void)

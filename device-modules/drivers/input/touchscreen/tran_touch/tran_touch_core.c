@@ -184,15 +184,20 @@ static struct tran_ts_controller *match_tp_controller(void)
 	char lcm_name[64];
 	struct tran_supplier_info *sup;
 	struct tran_controller_node *node;
+	int found = 0;
 
 	memset(lcm_name, 0, sizeof(lcm_name));
 
 	if (g_tran_ts.platform && g_tran_ts.platform->ops &&
 	    g_tran_ts.platform->ops->find_lcm_name) {
-		g_tran_ts.platform->ops->find_lcm_name(lcm_name);
+		found = g_tran_ts.platform->ops->find_lcm_name(lcm_name);
 		tran_info("get_lcm_name %s\n", lcm_name);
 	}
+	/* strstr(name, "") would silently select the first panel variant. */
+	if (!found || !lcm_name[0])
+		return NULL;
 
+	g_tran_ts.supplier = NULL;
 	list_for_each_entry(sup, &g_tran_ts.supplier_list, list) {
 		tran_info("check supplier-%d %s\n", sup->id, sup->name);
 		if (strstr(sup->name, lcm_name)) {
@@ -246,6 +251,14 @@ static void controller_match_work(struct work_struct *work)
 {
 	struct tran_ts_controller *ctrl;
 	unsigned long ret;
+
+	/* The /touch platform device may still be waiting for its regulator. */
+	mutex_lock(&g_tran_ts.list_lock);
+	if (!g_tran_ts.pdev) {
+		mutex_unlock(&g_tran_ts.list_lock);
+		return;
+	}
+	mutex_unlock(&g_tran_ts.list_lock);
 
 	if (g_tran_ts.controller) {
 		tran_info("Not allow to match controller\n");
@@ -411,11 +424,15 @@ static int tpd_probe(struct platform_device *pdev)
 	INIT_WORK(&g_tran_ts.usb_work, usb_event_callback);
 	init_completion(&g_tran_ts.init_done);
 
-	tran_parse_dt(pdev->dev.of_node);
-
-	g_tran_ts.pdev = pdev;
 	g_tran_ts.state = TRAN_ACTIVE_MODE;
 	g_tran_ts.work_wq = create_singlethread_workqueue("tpd_work_queue");
+
+	mutex_lock(&g_tran_ts.list_lock);
+	tran_parse_dt(pdev->dev.of_node);
+	g_tran_ts.pdev = pdev;
+	mutex_unlock(&g_tran_ts.list_lock);
+	/* Retry controllers registered before the platform probe completed. */
+	queue_work(g_tran_ts.init_wq, &g_tran_ts.match_work);
 
 	tran_func_out();
 	return 0;

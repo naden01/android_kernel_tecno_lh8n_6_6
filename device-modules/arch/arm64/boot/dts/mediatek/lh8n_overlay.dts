@@ -429,6 +429,11 @@
 			touch@0 {
 				compatible = "focaltech,fts", "tchip,ilitek";
 				reg = <0x00>;
+				supplier-num = <0x02>;
+				supplier-vendor-0 = "TM";
+				supplier-0 = "ft8726_fhdp_dsi_vdo_tm_tm_lh8n, focaltech, ft8726";
+				supplier-vendor-1 = "TXD";
+				supplier-1 = "ili7807s_fhdp_dsi_vdo_txd_boe_lh8n, ilitek, ili7807s";
 				spi-max-frequency = <0x7a1200>;
 				status = "okay";
 				touch,irq-gpio = <0xffffffff 0x0e 0x00>;

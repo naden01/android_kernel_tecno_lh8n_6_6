@@ -167,6 +167,24 @@ while IFS= read -r -d '' k; do
   llvm-strip --strip-debug -o "$OUT/modules/$(basename "$k")" "$k" || FAIL=1
 done < <(find "$OUT" -name '*.ko' -not -path "$OUT/modules/*" -print0)
 log "modules: $(ls "$OUT/modules" | wc -l); errors: $(grep -ch ' error:\|ERROR:' "$OUT"/logs/*.log | paste -sd+ | bc 2>/dev/null || echo 0)"
+
+# Reject duplicate exports among modules that Android will actually load.
+# Alternatives may be built, but conflicting load-listed providers panic init.
+if [ $FAIL -eq 0 ]; then
+  LOAD_LIST="$R/prebuilt/ramdisk/vendor-modules.load"
+  if [ -f "$LOAD_LIST" ]; then
+    python3 "$SCRIPT_DIR/check_module_exports.py" "$OUT/modules" \
+      --kernel-symvers "$KO/Module.symvers" --load-list "$LOAD_LIST" \
+      --alias mtk-lpm.ko=mtk-lpm-legacy.ko \
+      --alias mtk-lpm-dbg-common-v1.ko=mtk-lpm-dbg-common-v1-legacy.ko \
+      --alias mtk-lpm-plat-v1.ko=mtk-lpm-plat-v1-legacy.ko \
+      --alias mtk-lpm-dbg-mt6833.ko=mtk-lpm-dbg-mt6833-legacy.ko \
+      >> "$OUT/logs/module-exports.log" 2>&1
+    rc=$?; [ $rc -eq 0 ] || FAIL=1
+    log "module-exports: rc $rc (see $OUT/logs/module-exports.log)"
+  fi
+fi
+
 if [ $FAIL -eq 0 ]; then
   log "BUILD OK: $OUT/modules, $OUT/dtb/lh8n.dtb, $OUT/dtb/dtbo.img"
 else
