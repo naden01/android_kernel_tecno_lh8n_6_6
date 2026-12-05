@@ -2052,14 +2052,19 @@ int mtk_mmqos_probe(struct platform_device *pdev)
 			if (!of_device_is_available(np)) {
 				pr_notice("get common(%d) dev fail\n",
 					  MASK_8(node->id));
-				break;
+				of_node_put(np);
+				ret = -ENODEV;
+				goto err;
 			}
 			comm_pdev = of_find_device_by_node(np);
-			if (comm_pdev)
-				comm_node->comm_dev = &comm_pdev->dev;
-			else
+			of_node_put(np);
+			if (!comm_pdev) {
 				pr_notice("comm(%d) pdev is null\n",
 					  MASK_8(node->id));
+				ret = -EPROBE_DEFER;
+				goto err;
+			}
+			comm_node->comm_dev = &comm_pdev->dev;
 			comm_node->comm_reg =
 				devm_regulator_get_optional(comm_node->comm_dev,
 						   "mmdvfs-dvfsrc-vcore");

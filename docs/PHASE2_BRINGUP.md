@@ -1,5 +1,39 @@
 # Phase 2 hardware bringup
 
+## New console: MMQoS NULL dereference — December 5, 2026
+
+The new `console-ramoops-0` (SHA256
+`29f7a0d0cbc6f15676cabbadc055781b8fc34e5a1a55eeee1a16a4710781be22`)
+records kernel build `#6`, timestamp `December 5, 2026 11:57:34 UTC`.
+At 0.710391 seconds MMQoS prints `get common(0) dev fail`, followed by a
+NULL dereference at address `0xa0`. The faulting PC is
+`list_add_tail+0x4/0x54 [mmqos_common]`, called from
+`mtk_mmqos_probe+0x6b4/0xc50` while init loads `mmqos_mt6833`.
+This is a different failure from the earlier init-exit panic below.
+
+The LH8n `/interconnect` node retained the 5.10 property names
+`mediatek,commons` and `mediatek,larbs`; the 6.6 MMQoS driver reads
+`mediatek,commons-supply` and `mediatek,larbs-supply`, as supplied by the
+same-tree `mt6833.dts`. With no common phandle, the driver's `break` exits
+the common-node switch case without setting `node->data`. The next common
+port uses that NULL pointer as the head of its port list, causing the fault.
+
+Corrections rename these two board properties without changing their phandles,
+and make the common-node lookup unwind with `-ENODEV` for a missing/disabled
+node or `-EPROBE_DEFER` for an unpopulated platform device. The lookup releases
+its DT-node reference on both successful and failed paths. Regression coverage
+compiles the actual lookup block for all four lookup outcomes and checks the
+common and all twelve larb phandles after compiling/applying the board overlay.
+Both regressions failed against the original source, then passed after the fix.
+The full nine-test boot-contract suite and `git diff --check` passed locally.
+
+The existing overlay `fragment@16` already supplies the platform `/touch`
+supplier table through the `touch` symbol fixup. The pre-change eight-test
+boot-contract suite passed locally, including both `/touch` and SPI touch
+supplier assertions. No touch, LPM, DRAMC, log-store, PMIC-wrapper, or SCPSYS
+changes are part of this MMQoS correction. A fresh complete build and on-device
+boot test are required; local regression checks do not establish boot success.
+
 ## Bootloop triage — December 5, 2026
 
 The supplied `console-ramoops-0` records an early kernel panic, before Android

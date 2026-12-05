@@ -328,6 +328,65 @@ int main(void) {{
                     '-o', str(binary), input=source)
                 run(str(binary))
 
+    def test_mmqos_common_lookup(self):
+        """Reject absent common nodes and defer unpopulated devices before port setup."""
+        source = (DM / 'drivers/interconnect/mediatek/mmqos-mtk.c').read_text()
+        start = source.index('np = of_parse_phandle', source.index('int mtk_mmqos_probe'))
+        lookup = source[start:source.index('comm_node->comm_reg =', start)]
+        self.run_c_fixture(r'''
+#include <assert.h>
+#include <errno.h>
+#include <stddef.h>
+#include <string.h>
+#define EPROBE_DEFER 517
+#define MASK_8(a) ((a) & 0xff)
+#define pr_notice(...) ((void)0)
+struct device_node { int available; };
+struct device { struct device_node *of_node; };
+struct platform_device { struct device dev; };
+struct common_node { struct device *comm_dev; };
+struct icc_node { int id; };
+static struct device_node *common_np;
+static struct platform_device *common_pdev;
+static int refs;
+struct device_node *of_parse_phandle(struct device_node *np, const char *name, int index)
+{
+    assert(!strcmp(name, "mediatek,commons-supply") && index == 0);
+    refs += !!common_np;
+    return common_np;
+}
+int of_device_is_available(struct device_node *np) { return np && np->available; }
+struct platform_device *of_find_device_by_node(struct device_node *np) { return common_pdev; }
+void of_node_put(struct device_node *np) { refs -= !!np; }
+static int bind_common(struct common_node *comm_node)
+{
+    struct platform_device platform = {0}, *pdev = &platform, *comm_pdev;
+    struct icc_node icc = {0}, *node = &icc;
+    struct device_node *np;
+    int ret = 0;
+    do {
+''' + lookup + r'''
+    } while (0);
+    goto err;
+err:
+    return ret;
+}
+int main(void)
+{
+    struct device_node common = {0};
+    struct platform_device device = {0};
+    struct common_node result = {0};
+    assert(bind_common(&result) == -ENODEV && !result.comm_dev && !refs);
+    common_np = &common;
+    assert(bind_common(&result) == -ENODEV && !result.comm_dev && !refs);
+    common.available = 1;
+    assert(bind_common(&result) == -EPROBE_DEFER && !result.comm_dev && !refs);
+    common_pdev = &device;
+    assert(bind_common(&result) == 0 && result.comm_dev == &device.dev && !refs);
+    return 0;
+}
+''')
+
     def test_merged_board_dt(self):
         """Check the PMIC resource and retain the audited XO/stereo bindings."""
         dts = DM / 'arch/arm64/boot/dts/mediatek'
@@ -349,6 +408,13 @@ int main(void) {{
             def get(node, prop, kind='x'):
                 return run('fdtget', '-t', kind, str(merged), node, prop).split()
 
+            common = get('/__symbols__', 'smi_disp_common', 's')[0]
+            self.assertEqual(get('/interconnect', 'mediatek,commons-supply'),
+                             get(common, 'phandle'))
+            larbs = [get('/__symbols__', f'smi_larb{i}', 's')[0]
+                     for i in (0, 1, 2, 4, 7, 9, 13, 14, 16, 17, 19, 20)]
+            self.assertEqual(get('/interconnect', 'mediatek,larbs-supply'),
+                             [get(node, 'phandle')[0] for node in larbs])
             self.assertEqual(get('/pwrap@10026000', 'reg'),
                              ['0', '10026000', '0', '1000', '0', '10028000', '0', '1000'])
             self.assertEqual(get('/pwrap@10026000', 'reg-names', 's'), ['pwrap', 'spi_mst'])
