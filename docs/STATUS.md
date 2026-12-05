@@ -1,5 +1,14 @@
 # Build and port status
 
+## On-device boot result — December 5, 2026
+
+The supplied ramoops console from the December 4 build records first-stage
+`init` exiting with status 127 and a kernel panic at about 0.65 seconds. This
+confirms an early reboot loop. The SCPSYS duplicate provider, missing PMIC-wrapper
+resource, and legacy log-store header mismatch are covered in
+[Phase 2 bootloop triage](PHASE2_BRINGUP.md). Corrections need a new CI build and
+on-device boot test; the green build below is not proof of successful boot.
+
 ## Latest verified source build — December 4, 2026
 
 - Source commit: `48dcaf73838b4ec83136930a1d2d13f975d03c62`.

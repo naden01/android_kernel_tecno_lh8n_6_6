@@ -60,17 +60,24 @@ struct pl_lk_log {
 	u32 lk_flag;        // lk log flag
 };
 
-/* total 52 bytes <= u32(4 bytes) * 7 + u64(8 bytes) * 3 = 52 bytes */
+/* Match the bootloader ABI, not sizeof(phys_addr_t) in the running kernel. */
+#if IS_ENABLED(CONFIG_MTK_LOG_STORE_LEGACY)
+typedef u32 log_store_phys_t;
+#else
+typedef u64 log_store_phys_t;
+#endif
+
+/* 40 bytes with legacy addresses, 52 bytes with 64-bit addresses. */
 struct dram_buf_header {
 	u32 sig;
 	u32 flag;
-	u64 buf_addr;
+	log_store_phys_t buf_addr;
 	u32 buf_size;
 	u32 buf_offsize;
 	u32 buf_point;
-	u64 klog_addr;
+	log_store_phys_t klog_addr;
 	u32 klog_size;
-	u64 atf_log_addr;
+	log_store_phys_t atf_log_addr;
 	u32 atf_log_len;
 } __packed;
 
@@ -79,11 +86,15 @@ struct sram_log_header {
 	u32 sig;
 	u32 reboot_count;
 	u32 save_to_emmc;
-	struct dram_buf_header dram_buf;        // 52 bytes
+	struct dram_buf_header dram_buf;
 	struct pl_lk_log dram_curlog_header;    // 32 bytes
-	u64 gz_log_addr;
+	log_store_phys_t gz_log_addr;
 	u32 gz_log_len;
+#if IS_ENABLED(CONFIG_MTK_LOG_STORE_LEGACY)
+	u32 reserve[41];
+#else
 	u32 reserve[37];                        // reserve 37 * 4 char size(148 bytes)
+#endif
 	/* reserve[0] sram_log record log size */
 	/* reserve[1] save block size for kernel use*/
 	/* reserve[2] pmic save boot phase enable/disable */
@@ -287,4 +298,3 @@ static inline int log_store_sram_init(void)
 #endif
 
 #endif
-

@@ -16,6 +16,17 @@ config MTK_DRAM_LOG_STORE_ADDR
 	  the address should equal with preloader and lk setting.
 	  the address behind in ramconsole.
 
+config MTK_LOG_STORE_LEGACY
+	bool "Legacy 32-bit bootloader log-store header"
+	depends on MTK_DRAM_LOG_STORE
+	default n
+	help
+	  Use the packed 32-bit physical-address layout shared with older
+	  MediaTek preloaders and LK, including LH8n. The address width is a
+	  firmware ABI independent of the kernel's physical address width.
+	  Leave this disabled for bootloaders that publish 64-bit addresses.
+	  Both layouts keep the complete SRAM header at 256 bytes.
+
 config MTK_DRAM_LOG_STORE_SIZE
 	hex "DRAM log store size(use SRAM)"
 	default 0

@@ -788,6 +788,11 @@ static void *remap_lowmem(phys_addr_t start, phys_addr_t size)
 	for (i = 0; i < page_count; i++) {
 		phys_addr_t addr = page_start + i * PAGE_SIZE;
 
+		if (!pfn_valid(addr >> PAGE_SHIFT)) {
+			pr_notice("%s: invalid log buffer PFN at %pa\n", __func__, &addr);
+			kfree(pages);
+			return NULL;
+		}
 		pages[i] = pfn_to_page(addr >> PAGE_SHIFT);
 	}
 	vaddr = vmap(pages, page_count, VM_MAP, prot);
@@ -997,7 +1002,7 @@ int log_store_late_init(void)
 		return -1;
 	}
 	pr_notice("log store:sram_dram_buff addr 0x%llx, size 0x%x.\n",
-		sram_dram_buff->buf_addr, sram_dram_buff->buf_size);
+		(unsigned long long)sram_dram_buff->buf_addr, sram_dram_buff->buf_size);
 
 	pbuff = remap_lowmem(sram_dram_buff->buf_addr,
 		sram_dram_buff->buf_size);
@@ -1140,6 +1145,8 @@ int log_store_sram_init(void)
 
 	sram_header = ioremap_wc(sram_ls.addr,
 		CONFIG_MTK_DRAM_LOG_STORE_SIZE);
+	if (!sram_header)
+		return -ENOMEM;
 	dram_curlog_header = &(sram_header->dram_curlog_header);
 #else
 	pr_notice("log_store: not Found CONFIG_MTK_DRAM_LOG_STORE!\n");
@@ -1165,7 +1172,7 @@ int log_store_sram_init(void)
 
 	pr_notice("sig 0x%x flag 0x%x add 0x%llx size 0x%x offsize 0x%x point 0x%x\n",
 		sram_dram_buff->sig, sram_dram_buff->flag,
-		sram_dram_buff->buf_addr, sram_dram_buff->buf_size,
+		(unsigned long long)sram_dram_buff->buf_addr, sram_dram_buff->buf_size,
 		sram_dram_buff->buf_offsize, sram_dram_buff->buf_point);
 	return 0;
 }
