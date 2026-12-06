@@ -10,6 +10,11 @@ disassembly has a `cbz` before that store, so the loaded `mediatek-drm.ko`
 likely predates the guard. Reflash `boot`, `vendor_boot` and `dtbo` from one CI
 run before treating this as a guard failure.
 
+The GPU group is now staged in vendor_boot (`5aff2f182`), because the 5.10
+vendor modules on the device rejected the 6.6 `mali`/`mtk_gpu_hal` modules with
+a `struct module` size mismatch. CI run `47668144659` passed with the GPU group
+in `vendor_boot`’s `modules.load`. Boot verification is pending.
+
 ## 6.6 `_b` boot captured — December 6, 2026
 
 A root adb window on slot `_b` produced the first real log from the 6.6 kernel

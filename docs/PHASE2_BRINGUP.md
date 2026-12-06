@@ -17,6 +17,13 @@ confirms:
   kernel. Reflash `boot`, `vendor_boot` and `dtbo` from the same CI run before
   concluding that the guard itself failed.
 
+The GPU group was also missing at runtime: the 6.6 modules were staged for
+`/vendor/lib/modules`, but the device still had the 5.10 set there, producing
+`.gnu.linkonce.this_module section size must match ...` for `mtk_gpu_hal` and
+`mali`. `5aff2f182` moves the GPU group into the vendor_boot staging. CI run
+`47668144659` passed; its vendor_boot has 218 modules and its load list
+contains the mali/GPU group. Boot verification is still pending.
+
 ## First real 6.6 `_b` boot log — December 6, 2026
 
 A temporary debug vendor ramdisk (adb key plus `service.adb.root=1`) was used on
