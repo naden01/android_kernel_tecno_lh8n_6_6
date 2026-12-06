@@ -2496,7 +2496,7 @@
 		#gce-event-cells = <0x01>;
 		#gce-subsys-cells = <0x02>;
 		cpr-not-support-cookie;
-		default_tokens = [02 bc 02 bd 02 be 02 bf 02 c0 02 c6 02 c7];
+		default-tokens = /bits/ 16 <0x02bc 0x02bd 0x02be 0x02bf 0x02c0 0x02c6 0x02c7>;
 		mboxes = <0x79 0x0b 0xffffffff 0x01>;
 		clocks = <0x02 0x02 0x02 0x11>;
 		clock-names = "gce", "gce-timer";
