@@ -4152,6 +4152,7 @@
 		compatible = "mediatek,mt6833-smi-common", "syscon", "mediatek,smi-common";
 		reg = <0x00 0x14002000 0x00 0x1000>;
 		mediatek,smi = <0xb5 0xb6>;
+		mediatek,smi-supply = <0xb5 0x00 0xb6 0x00>;
 		mediatek,common-id = <0x00>;
 		smi-common;
 		operating-points-v2 = <0x9c>;
@@ -4164,6 +4165,7 @@
 	smi_larb0@14003000 {
 		compatible = "mediatek,smi_larb0", "mediatek,mt6833-smi-larb", "mediatek,smi-larb";
 		mediatek,smi = <0xa5>;
+		mediatek,smi-supply = <0xa5 0x00>;
 		reg = <0x00 0x14003000 0x00 0x1000>;
 		mediatek,larb-id = <0x00>;
 		power-domains = <0x04 0x0b>;
@@ -4175,6 +4177,7 @@
 	smi_larb1@14004000 {
 		compatible = "mediatek,smi_larb1", "mediatek,mt6833-smi-larb", "mediatek,smi-larb";
 		mediatek,smi = <0xa5>;
+		mediatek,smi-supply = <0xa5 0x00>;
 		reg = <0x00 0x14004000 0x00 0x1000>;
 		mediatek,larb-id = <0x01>;
 		init-power-on;
@@ -4187,6 +4190,7 @@
 	smi_larb4@1602e000 {
 		compatible = "mediatek,smi_larb4", "mediatek,mt6833-smi-larb", "mediatek,smi-larb";
 		mediatek,smi = <0xa5>;
+		mediatek,smi-supply = <0xa5 0x00>;
 		reg = <0x00 0x1602e000 0x00 0x1000>;
 		mediatek,larb-id = <0x04>;
 		power-domains = <0x04 0x09>;
@@ -4199,6 +4203,7 @@
 		compatible = "mediatek,smi_larb7", "mediatek,mt6833-smi-larb", "mediatek,smi-larb";
 		reg = <0x00 0x17010000 0x00 0x1000>;
 		mediatek,smi = <0xa5>;
+		mediatek,smi-supply = <0xa5 0x00>;
 		mediatek,larb-id = <0x07>;
 		power-domains = <0x04 0x0a>;
 		clocks = <0x09 0x01 0x09 0x02>;
@@ -4209,6 +4214,7 @@
 	smi_larb2@1f002000 {
 		compatible = "mediatek,smi_larb2", "mediatek,mt6833-smi-larb", "mediatek,smi-larb";
 		mediatek,smi = <0xa5>;
+		mediatek,smi-supply = <0xa5 0x00>;
 		reg = <0x00 0x1f002000 0x00 0x1000>;
 		mediatek,larb-id = <0x02>;
 		power-domains = <0x04 0x0b>;
@@ -4221,6 +4227,7 @@
 		compatible = "mediatek,mt6833-smi-common", "syscon", "mediatek,smi-common", "mediatek,smi-sub-common";
 		reg = <0x00 0x1401e000 0x00 0x1000>;
 		mediatek,smi = <0xa5>;
+		mediatek,smi-supply = <0xa5 0x00>;
 		mediatek,common-id = <0x03>;
 		power-domains = <0x04 0x0b>;
 		clocks = <0x0d 0x0e 0x0d 0x12 0x0d 0x0a 0x0d 0x13>;
@@ -4232,6 +4239,7 @@
 		compatible = "mediatek,mt6833-smi-common", "syscon", "mediatek,smi-common", "mediatek,smi-sub-common";
 		reg = <0x00 0x1502f000 0x00 0x1000>;
 		mediatek,smi = <0xb7>;
+		mediatek,smi-supply = <0xb7 0x00>;
 		mediatek,common-id = <0x04>;
 		power-domains = <0x04 0x06>;
 		clocks = <0x0c 0x00 0x0c 0x01 0x0c 0x02 0x0c 0x03>;
@@ -4305,6 +4313,7 @@
 	smi_larb9@1502e000 {
 		compatible = "mediatek,smi_larb9", "mediatek,mt6833-smi-larb", "mediatek,smi-larb";
 		mediatek,smi = <0xb8>;
+		mediatek,smi-supply = <0xb8 0x00>;
 		reg = <0x00 0x1502e000 0x00 0x1000>;
 		mediatek,larb-id = <0x09>;
 		power-domains = <0x04 0x06>;
@@ -4316,6 +4325,7 @@
 	smi_larb11@1582e000 {
 		compatible = "mediatek,smi_larb11", "mediatek,mt6833-smi-larb", "mediatek,smi-larb";
 		mediatek,smi = <0xb8>;
+		mediatek,smi-supply = <0xb8 0x00>;
 		reg = <0x00 0x1582e000 0x00 0x1000>;
 		mediatek,larb-id = <0x0b>;
 		power-domains = <0x04 0x07>;
@@ -4328,6 +4338,7 @@
 		compatible = "mediatek,mt6833-smi-common", "syscon", "mediatek,smi-common", "mediatek,smi-sub-common";
 		reg = <0x00 0x1b00e000 0x00 0x1000>;
 		mediatek,smi = <0xb7>;
+		mediatek,smi-supply = <0xb7 0x00>;
 		mediatek,common-id = <0x05>;
 		power-domains = <0x04 0x08>;
 		clocks = <0x05 0x02 0x05 0x02 0x05 0x02 0x05 0x02>;
@@ -4339,6 +4350,7 @@
 		compatible = "mediatek,smi_larb19", "mediatek,mt6833-smi-larb", "mediatek,smi-larb";
 		reg = <0x00 0x1b10f000 0x00 0x1000>;
 		mediatek,smi = <0xb9>;
+		mediatek,smi-supply = <0xb9 0x00>;
 		mediatek,larb-id = <0x13>;
 		power-domains = <0x04 0x08>;
 		clocks = <0x15 0xbb 0x05 0x00>;
@@ -4350,6 +4362,7 @@
 		compatible = "mediatek,smi_larb20", "mediatek,mt6833-smi-larb", "mediatek,smi-larb";
 		reg = <0x00 0x1b00f000 0x00 0x1000>;
 		mediatek,smi = <0xb9>;
+		mediatek,smi-supply = <0xb9 0x00>;
 		mediatek,larb-id = <0x14>;
 		power-domains = <0x04 0x08>;
 		clocks = <0x05 0x01 0x05 0x01>;
@@ -4395,6 +4408,7 @@
 		compatible = "mediatek,mt6833-smi-common", "syscon", "mediatek,smi-common", "mediatek,smi-sub-common";
 		reg = <0x00 0x1a00c000 0x00 0x1000>;
 		mediatek,smi = <0xa5>;
+		mediatek,smi-supply = <0xa5 0x00>;
 		mediatek,common-id = <0x06>;
 		power-domains = <0x04 0x0d>;
 		clocks = <0x08 0x02 0x08 0x02 0x08 0x02 0x08 0x02>;
@@ -4406,6 +4420,7 @@
 		compatible = "mediatek,mt6833-smi-common", "syscon", "mediatek,smi-common", "mediatek,smi-sub-common";
 		reg = <0x00 0x1a00d000 0x00 0x1000>;
 		mediatek,smi = <0xa5>;
+		mediatek,smi-supply = <0xa5 0x00>;
 		mediatek,common-id = <0x07>;
 		power-domains = <0x04 0x0d>;
 		clocks = <0x08 0x00 0x08 0x00 0x08 0x00 0x08 0x00>;
@@ -4416,6 +4431,7 @@
 	smi_larb13@1a001000 {
 		compatible = "mediatek,smi_larb13", "mediatek,mt6833-smi-larb", "mediatek,smi-larb";
 		mediatek,smi = <0xba>;
+		mediatek,smi-supply = <0xba 0x00>;
 		reg = <0x00 0x1a001000 0x00 0x1000>;
 		mediatek,larb-id = <0x0d>;
 		power-domains = <0x04 0x0d>;
@@ -4427,6 +4443,7 @@
 	smi_larb14@1a002000 {
 		compatible = "mediatek,smi_larb14", "mediatek,mt6833-smi-larb", "mediatek,smi-larb";
 		mediatek,smi = <0xbb>;
+		mediatek,smi-supply = <0xbb 0x00>;
 		reg = <0x00 0x1a002000 0x00 0x1000>;
 		mediatek,larb-id = <0x0e>;
 		power-domains = <0x04 0x0d>;
@@ -4438,6 +4455,7 @@
 	smi_larb16@1a00f000 {
 		compatible = "mediatek,smi_larb16", "mediatek,mt6833-smi-larb", "mediatek,smi-larb";
 		mediatek,smi = <0xbb>;
+		mediatek,smi-supply = <0xbb 0x00>;
 		reg = <0x00 0x1a00f000 0x00 0x1000>;
 		mediatek,larb-id = <0x10>;
 		power-domains = <0x04 0x0e>;
@@ -4449,6 +4467,7 @@
 	smi_larb17@1a010000 {
 		compatible = "mediatek,smi_larb17", "mediatek,mt6833-smi-larb", "mediatek,smi-larb";
 		mediatek,smi = <0xba>;
+		mediatek,smi-supply = <0xba 0x00>;
 		reg = <0x00 0x1a010000 0x00 0x1000>;
 		mediatek,larb-id = <0x11>;
 		power-domains = <0x04 0x0f>;
