@@ -2578,6 +2578,7 @@
 
 	emiisu {
 		compatible = "mediatek,mt6833-emiisu", "mediatek,common-emiisu";
+		status = "disabled";
 		ctrl_intf = <0x01>;
 	};
 
