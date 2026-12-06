@@ -1,5 +1,25 @@
 # Phase 2 hardware bringup
 
+## UFS/regulator bootloop triage (build #7 retest) — December 6, 2026
+
+Input: `/home/naze/console-ramoops-0`, 2638 lines, built
+`2026-12-06 03:22:32 UTC`. It reaches 14 s, then first-stage `init` exits 127
+because the UFS-backed partitions are missing.
+
+| Finding | Root cause | Change |
+| --- | --- | --- |
+| UFS `vcc get failed -517`, repeated probe defer | MT6359P regulator descriptors match DT child node names. The board kept `ldo_vemc`, `buck_vcore`, etc., so the regulators never got OF nodes and every supply lookup deferred. | `91e4f4ee6` renames all 42 children to the 6.6 names and updates `__symbols__`. |
+| `get common(0) reg fail` | MMQoS common SMI node lacked `mmdvfs-dvfsrc-vcore-supply`. | `f8c391453` supplies the DVFSRC VCORE regulator. |
+| `can't match dsi_phy0 device node` | DRM PD lookup uses `pd-names`/`pd-others`; the display node had neither. MT6833 only has MIPI TX0, so only `dsi_phy0` can be described. | `9e4093695` adds `pd-names = "dsi_phy0"` and `pd-others = <&mipi_tx_config0>`. |
+
+`dsi_phy1` and `mminfra_in_dpc` have no MT6833 device nodes; the driver logs
+and continues when they are absent. The panel still defers because the UFS boot
+never reaches second-stage modules; re-check after the regulator fix.
+
+The clock range regression was extended to `assigned-clocks` and
+`assigned-clock-parents` (`cba1cfa46`). A temporary runtime diagnostic was not
+added because no on-device rebuild/capture is available here.
+
 ## Console `console-ramoops-0` triage — December 6, 2026
 
 Input: `/home/naze/console-ramoops-0`, 1577 lines. Kernel build `#6`, built

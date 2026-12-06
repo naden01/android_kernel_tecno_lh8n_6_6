@@ -1,6 +1,20 @@
 # Build and port status
 
-## On-device boot result — December 6, 2026 (build #7, 02:19 UTC)
+## On-device boot result — December 6, 2026 (build #7 retest, 03:22 UTC)
+
+The kernel now reaches 14 s. UFS still defers on `vcc` (`-517`) and first-stage
+`init` exits 127 because it cannot find `boot_b`, `metadata`, `super`, `tranfs`
+and the `vbmeta*` partitions. Root cause: the MT6359P regulator children kept
+5.10 names, so phandle lookups never resolved. Fixed in `91e4f4ee6`. This pass
+also supplied the MMQoS common VCORE regulator (`f8c391453`) and wired DSI
+PHY0 into the DRM power domains (`9e4093695`).
+
+The log also repeats Trustonic `fc_vm_create`, Focaltech `0x8720`, DSI panel
+deferral, fuel-gauge IRQ, clock-buffer `of_node`, MMDVFS debug and SPMI noise.
+Those need working-device evidence or a retest after the regulator fix. A fresh
+on-device boot is still required; the 14 s log predates these fixes.
+
+## Earlier on-device boot result (build #7, 02:19 UTC)
 
 `console-ramoops-0` now reaches 2.96 s. The panel-bias I2C conflict is gone
 (`mtk_drm_gateic_init ret:0`) and all 13 LARBs bind. The fatal chain moved to
