@@ -1,5 +1,29 @@
 # Phase 2 hardware bringup
 
+## First real 6.6 `_b` boot log — December 6, 2026
+
+A temporary debug vendor ramdisk (adb key plus `service.adb.root=1`) was used on
+slot `_b` only. The captured dmesg is from
+`6.6.118-android15-8-g4d05d8779bfd-4k #7`, built `2026-12-06 05:16:59 UTC`.
+
+- MT6359P/UFS is fixed: the Samsung UFS device enumerates as a 256 GB disk and
+  `init: init second stage started!` appears at `4.697 s`.
+- At `7.214 s`, Android enters recovery:
+  `--prompt_and_wipe_data, --reason=init_user0_failed`.
+- Trustonic fails first:
+  `fc_vm_create failed (1)` → `NQ start failed` → `mc_open_device` error, and
+  RPMB session open fails with `16`.
+- The working 5.10 dmesg shows `mcDrvModule` 8.3,
+  `t-base-MTK-A64-Android-500a-V003`, a successful `nq_start` at SSIQ `0x46`,
+  and later Keymaster TA traffic. The 6.6 driver is
+  `Kinibi-FFA-A-610a-V006`, so the FF-A fastcall path does not match the older
+  500a TEE firmware on this device.
+- Non-fatal in the same log: Focaltech still rejects `0x8720`, `mtk-dsi`
+  still defers for the panel, and the fuel-gauge IRQ request fails.
+
+No Trustonic code was changed: the evidence identifies a driver/firmware
+generation mismatch, not yet the exact fastcall arguments to change.
+
 ## UFS/regulator bootloop triage (build #7 retest) — December 6, 2026
 
 Input: `/home/naze/console-ramoops-0`, 2638 lines, built

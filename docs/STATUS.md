@@ -1,5 +1,28 @@
 # Build and port status
 
+## 6.6 `_b` boot captured — December 6, 2026
+
+A root adb window on slot `_b` produced the first real log from the 6.6 kernel
+(`6.6.118-android15-8-g4d05d8779bfd-4k #7`, built `05:16:59 UTC`). MT6359P/UFS
+is now working: the Samsung UFS LUNs enumerate and `init` second stage starts at
+`4.697 s`. Android then enters recovery at `7.214 s` with
+`--reason=init_user0_failed`, so the kernel boots but userdata initialization
+fails.
+
+The leading kernel-side failure is Trustonic:
+
+```text
+Trustonic TEE: ERROR -22 __smc: fc_vm_create failed (1)
+Trustonic TEE: ERROR -22 mobicore_start: NQ start failed
+[rpmb] rpmb_gp_open_session, mc_open_device failed: 16
+```
+
+The working 5.10 boot uses `mcDrvModule` 8.3 with
+`t-base-MTK-A64-Android-500a-V003` and starts NQ successfully. The 6.6 driver is
+`Kinibi-FFA-A-610a-V006`, so its FF-A `fc_vm_create` path is incompatible with
+the device's older 500a TEE firmware. No Trustonic code change is made until
+the fastcall path is compared.
+
 ## On-device boot result — December 6, 2026 (build #7 retest, 03:22 UTC)
 
 The kernel now reaches 14 s. UFS still defers on `vcc` (`-517`) and first-stage
