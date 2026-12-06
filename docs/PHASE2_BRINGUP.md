@@ -35,8 +35,10 @@ Also in this pass: `1c3713f7c` drops the bogus panel `vdd-supply`,
 the queue size, fixing the UBSAN trap in `nq_session_notify()`. `995bdb40b`
 changes display PWM to `mediatek,mt6853-disp-pwm`, which the 6.6 driver matches;
 the old `mt6833-disp-pwm` name caused the endless backlight `-517` retries.
-CI run `47648518265` passed. No userdata wipe was performed. A temporary
-clock-provider diagnostic is still pending a boot capture.
+CI run `47648518265` passed. `b61d055f9` guards the missing standalone
+DSC0/DSC1 DDP components in the CRTC attach path; MT6833's DSI driver handles
+DSC internally. CI run `47655801671` passed. No userdata wipe was performed.
+A temporary clock-provider diagnostic is still pending a boot capture.
 
 ## UFS/regulator bootloop triage (build #7 retest) — December 6, 2026
 
