@@ -7,6 +7,7 @@ Requires clang, make, dtc, fdtoverlay, and fdtget on PATH.
 from pathlib import Path
 import ast
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -23,6 +24,54 @@ def run(*args, **kwargs):
         return subprocess.check_output(args, text=True, stderr=subprocess.PIPE, **kwargs).strip()
     except subprocess.CalledProcessError as error:
         raise RuntimeError(f'{args[0]} failed:\n{error.stderr}') from error
+
+
+def clock_refs(dts_text):
+    """Return (node, provider-node, index) for every clocks specifier."""
+    stack, providers, entries = [], {}, []
+    for line in dts_text.splitlines():
+        text = line.strip()
+        match = re.match(r'(?:[A-Za-z0-9_]+:\s*)?([A-Za-z0-9_@,.\-]+)\s*\{$', text)
+        if match:
+            stack.append(match.group(1))
+            continue
+        if text == '};':
+            if stack:
+                stack.pop()
+            continue
+        match = re.match(r'([A-Za-z0-9_,.\-#]+)\s*=\s*(.*);$', text)
+        if not match:
+            continue
+        prop, value = match.groups()
+        nums = [int(n, 16) for n in re.findall(r'0x[0-9a-fA-F]+', value)]
+        node = '/' + '/'.join(stack)
+        if prop == 'phandle' and nums:
+            providers.setdefault(node, {})['phandle'] = nums[0]
+        elif prop == '#clock-cells' and nums:
+            providers.setdefault(node, {})['cells'] = nums[0]
+        elif prop == 'compatible':
+            providers.setdefault(node, {})['compatible'] = '|'.join(
+                re.findall(r'"([^"]*)"', value))
+        elif prop == 'clocks':
+            entries.append((node, nums))
+    by_phandle = {data['phandle']: (node, data['cells'])
+                  for node, data in providers.items()
+                  if 'phandle' in data and 'cells' in data}
+    refs = []
+    for node, nums in entries:
+        i = 0
+        while i < len(nums):
+            if nums[i] not in by_phandle:
+                i += 1
+                continue
+            provider, cells = by_phandle[nums[i]]
+            if cells == 0:
+                refs.append((node, provider, None))
+                i += 1
+            else:
+                refs.append((node, provider, nums[i + 1] if i + 1 < len(nums) else None))
+                i += 2
+    return refs, providers
 
 
 class BootContracts(unittest.TestCase):
@@ -474,6 +523,52 @@ int main(void)
             self.assertEqual(get('/pwrap@10026000', 'reg'),
                              ['0', '10026000', '0', '1000', '0', '10028000', '0', '1000'])
             self.assertEqual(get('/pwrap@10026000', 'reg-names', 's'), ['pwrap', 'spi_mst'])
+            self.assertEqual(get('/pd_adapter', 'nr-port'), ['1'])
+            self.assertEqual(get('/i2c@11e01000/mt6360_pmu@34/chg', 'bootmode'),
+                             get('/chosen', 'phandle'))
+            self.assertEqual(get('/mmdvfs', '_vcore-supply'),
+                             get('/pwrap@10026000/mt6359p/mt6359pregulator/buck_vcore',
+                                 'phandle'))
+            self.assertEqual(get('/emiisu', 'status', 's'), ['disabled'])
+            self.assertEqual(get('/i2c@11cb0000/nfc@08', 'status', 's'), ['disabled'])
+
+            refs, providers = clock_refs(run(
+                'dtc', '-q', '-I', 'dtb', '-O', 'dts', str(merged)))
+            header = (DM / 'include/dt-bindings/clock/mt6833-clk.h').read_text()
+            nr_macros = {
+                'mt6833-topckgen': 'CLK_TOP_NR_CLK',
+                'mt6833-infracfg_ao': 'CLK_IFRAO_NR_CLK',
+                'mt6833-apmixedsys': 'CLK_APMIXED_NR_CLK',
+                'mt6833-imp_iic_wrap_c': 'CLK_IMPC_NR_CLK',
+                'mt6833-afe': 'CLK_AFE_NR_CLK',
+                'mt6833-imp_iic_wrap_e': 'CLK_IMPE_NR_CLK',
+                'mt6833-imp_iic_wrap_s': 'CLK_IMPS_NR_CLK',
+                'mt6833-imp_iic_wrap_ws': 'CLK_IMPWS_NR_CLK',
+                'mt6833-imp_iic_wrap_w': 'CLK_IMPW_NR_CLK',
+                'mt6833-imp_iic_wrap_n': 'CLK_IMPN_NR_CLK',
+                'mt6833-mfg': 'CLK_MFGCFG_NR_CLK',
+                'mt6833-mmsys': 'CLK_MM_NR_CLK',
+                'mt6833-imgsys1': 'CLK_IMGSYS1_NR_CLK',
+                'mt6833-imgsys2': 'CLK_IMGSYS2_NR_CLK',
+                'mt6833-vdec_gcon_base': 'CLK_VDE2_NR_CLK',
+                'mt6833-vencsys': 'CLK_VEN1_NR_CLK',
+                'mt6833-camsys_main': 'CLK_CAM_M_NR_CLK',
+                'mt6833-camsys_rawa': 'CLK_CAM_RA_NR_CLK',
+                'mt6833-camsys_rawb': 'CLK_CAM_RB_NR_CLK',
+                'mt6833-ipesys': 'CLK_IPE_NR_CLK',
+                'mt6833-mdpsys_config': 'CLK_MDP_NR_CLK',
+            }
+            for node, provider, index in refs:
+                if index is None:
+                    continue
+                compatible = providers[provider].get('compatible', '')
+                for key, macro in nr_macros.items():
+                    if key not in compatible:
+                        continue
+                    count = int(re.search(
+                        rf'#define\s+{macro}\s+(\d+)', header).group(1))
+                    self.assertLess(index, count,
+                                    f'{node}: {key} clock index {index} >= {count}')
             clock = get('/__symbols__', 'mt6359p_clock_buffer', 's')[0]
             self.assertEqual(get(clock + '/XO-EXT', 'xo-id'), ['6'])
             codecs = [get('/__symbols__', label, 's')[0]
