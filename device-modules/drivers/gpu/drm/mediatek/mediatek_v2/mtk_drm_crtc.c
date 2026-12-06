@@ -11500,9 +11500,12 @@ int mtk_crtc_attach_ddp_comp(struct drm_crtc *crtc, int ddp_mode,
 		return 0;
 #endif
 
-		dsc_comp->mtk_crtc = is_attach ? mtk_crtc : NULL;
+		/* MT6833 has no standalone DSC component; DSI handles DSC. */
+		if (dsc_comp)
+			dsc_comp->mtk_crtc = is_attach ? mtk_crtc : NULL;
 
-		if (panel_ext->dsc_params.dual_dsc_enable)
+		if (dsc_comp && panel_ext->dsc_params.dual_dsc_enable &&
+		    priv->ddp_comp[DDP_COMPONENT_DSC1])
 			priv->ddp_comp[DDP_COMPONENT_DSC1]->mtk_crtc = dsc_comp->mtk_crtc;
 	}
 
