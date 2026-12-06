@@ -262,22 +262,22 @@ static __init int emimputest_init(void)
 	node = of_find_compatible_node(NULL, NULL, "mediatek,common-emimpu");
 	if (!node) {
 		pr_info("emimputest: cannot find emimpu node\n");
-		return -ENXIO;
+		return 0;
 	}
 
 	pdev = of_find_device_by_node(node);
 	if (!pdev) {
 		pr_info("emimputest: cannot find emimpu pdev\n");
-		return -ENXIO;
+		return 0;
 	}
 	if (!pdev->dev.driver) {
 		pr_info("emimputest: cannot find emimpu driver\n");
-		return -ENXIO;
+		return 0;
 	}
 
 	mpu_test = kzalloc(sizeof(struct emi_mpu_test), GFP_KERNEL);
 	if (!mpu_test)
-		return -ENOMEM;
+		return 0;
 
 	ret = of_property_read_u32(node,
 		"region_cnt", &(mpu_test->region_cnt));
@@ -342,7 +342,8 @@ static __init int emimputest_init(void)
 free_emi_mpu_test:
 	kfree(mpu_test);
 
-	return ret;
+	/* Debug-only module: a missing dependency must not abort first stage. */
+	return 0;
 }
 
 static __exit void emimputest_exit(void)
@@ -350,6 +351,9 @@ static __exit void emimputest_exit(void)
 	struct emi_mpu_test *mpu_test = global_mpu_test;
 
 	pr_info("emimputest was unloaded\n");
+
+	if (!mpu_test)
+		return;
 
 	driver_remove_file(mpu_test->driver,
 			&driver_attr_emimpu_ctrl);
