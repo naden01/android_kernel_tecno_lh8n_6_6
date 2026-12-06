@@ -2781,7 +2781,7 @@
 	};
 
 	disp_pwm0@1100e000 {
-		compatible = "mediatek,disp_pwm0", "mediatek,mt6833-disp-pwm";
+		compatible = "mediatek,disp_pwm0", "mediatek,mt6853-disp-pwm";
 		reg = <0x00 0x1100e000 0x00 0x1000>;
 		interrupts = <0x00 0xab 0x04 0x00>;
 		#pwm-cells = <0x02>;
