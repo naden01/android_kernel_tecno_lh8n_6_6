@@ -178,8 +178,14 @@ static inline bool notif_queue_full(void)
 static inline void notif_queue_push(u32 session_id, u32 payload)
 {
 	struct notification_queue_header *hdr = &l_ctx.nq.tx->hdr;
-	u32 i = hdr->write_cnt % hdr->queue_size;
+	u32 i;
 
+	if (!hdr->queue_size || hdr->queue_size > NQ_NUM_ELEMS) {
+		mc_dev_err(-EINVAL, "invalid NQ size %u", hdr->queue_size);
+		return;
+	}
+
+	i = hdr->write_cnt % hdr->queue_size;
 	l_ctx.nq.tx->notification[i].session_id = session_id;
 	l_ctx.nq.tx->notification[i].payload = payload;
 	/*

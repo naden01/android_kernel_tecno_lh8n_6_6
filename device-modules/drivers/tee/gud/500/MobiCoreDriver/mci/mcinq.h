@@ -85,7 +85,10 @@ struct notification_queue_header {
  */
 struct notification_queue {
 	struct notification_queue_header hdr;		/** Queue header */
-	struct notification notification[MIN_NQ_ELEM];	/** Elements */
+	/* MCI queue is sized at runtime (NQ_NUM_ELEMS); a fixed [1] here made
+	 * UBSAN flag every access past element 0 as an out-of-bounds trap.
+	 */
+	struct notification notification[];	/** Elements */
 };
 
 #endif /** NQ_H_ */
