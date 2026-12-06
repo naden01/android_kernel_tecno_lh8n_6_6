@@ -1192,6 +1192,7 @@
 	pd_adapter {
 		compatible = "mediatek,pd_adapter";
 		boot_mode = <0x56>;
+		nr-port = <0x01>;
 		adapter-name = "pd_adapter";
 		force_cv;
 		phys = <0x57 0x03>;
