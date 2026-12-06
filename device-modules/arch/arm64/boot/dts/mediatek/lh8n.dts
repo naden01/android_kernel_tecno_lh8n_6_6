@@ -4585,6 +4585,7 @@
 				phys = <0x57 0x03>;
 				phy-names = "usb2-phy";
 				usb = <0xbd>;
+				bootmode = <0x56>;
 				bc12-ref = <0xbe>;
 				phandle = <0x58>;
 
