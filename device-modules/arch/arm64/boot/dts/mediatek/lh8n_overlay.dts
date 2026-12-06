@@ -276,13 +276,6 @@
 				phandle = <0x4f>;
 			};
 
-			irq_nfc {
-				compatible = "st,st21nfc";
-				interrupt-parent = <0xffffffff>;
-				interrupts = <0x05 0x04>;
-				status = "okay";
-				phandle = <0x50>;
-			};
 		};
 	};
 
@@ -2225,7 +2218,7 @@
 			nfc@08 {
 				compatible = "mediatek,nfc";
 				reg = <0x08>;
-				status = "okay";
+				status = "disabled";
 				phandle = <0x72>;
 			};
 
@@ -2491,7 +2484,6 @@
 		ET5904LDO36 = "/fragment@8/__overlay__/et5904@28/regulators/ET5904LDO36";
 		ET5904LDO46 = "/fragment@8/__overlay__/et5904@28/regulators/ET5904LDO46";
 		st21nfc = "/fragment@9/__overlay__/st21nfc@08";
-		irq_nfc = "/fragment@9/__overlay__/irq_nfc";
 		panel_in1 = "/fragment@12/__overlay__/panel1@0/port/endpoint";
 		panel_in2 = "/fragment@12/__overlay__/panel2@0/port/endpoint";
 		dsi_out = "/fragment@12/__overlay__/ports/port/endpoint";
@@ -2597,7 +2589,7 @@
 	__fixups__ {
 		chosen = "/fragment@0:target:0", "/fragment@42/__overlay__/tran_battery:bootmode:0", "/fragment@42/__overlay__/water_detect:bootmode:0", "/fragment@43/__overlay__:bootmode:0";
 		mt6360_pmu = "/fragment@1:target:0";
-		pio = "/fragment@1/__overlay__:mt6360,intr_gpio:0", "/fragment@2/__overlay__:hvdcp20_dp_gpio:0", "/fragment@2/__overlay__:tc30_dm_gpio:0", "/fragment@4/__overlay__:mt6360pd,intr_gpio:0", "/fragment@5:target:0", "/fragment@7/__overlay__/LDO4EN:gpio:0", "/fragment@9/__overlay__/st21nfc@08:interrupt-parent:0", "/fragment@9/__overlay__/st21nfc@08:irq-gpios:0", "/fragment@9/__overlay__/st21nfc@08:reset-gpios:0", "/fragment@9/__overlay__/irq_nfc:interrupt-parent:0", "/fragment@12/__overlay__:bdg-gpios:0", "/fragment@12/__overlay__/panel1@0:reset-gpios:0", "/fragment@12/__overlay__/panel1@0:bias-gpios:0", "/fragment@12/__overlay__/panel1@0:bias-gpios:12", "/fragment@12/__overlay__/panel2@0:reset-gpios:0", "/fragment@12/__overlay__/panel2@0:bias-gpios:0", "/fragment@12/__overlay__/panel2@0:bias-gpios:12", "/fragment@15:target:0", "/fragment@17/__overlay__/touch@0:touch,irq-gpio:0", "/fragment@17/__overlay__/touch@0:touch,reset-gpio:0", "/fragment@17/__overlay__/touch@0:focaltech,irq-gpio:0", "/fragment@17/__overlay__/touch@0:focaltech,reset-gpio:0", "/fragment@18:target:0", "/fragment@22/__overlay__/fingerprint:interrupt-parent:0", "/fragment@23/__overlay__/fingerprint@0:interrupt-parent:0", "/fragment@23/__overlay__/fingerprint@0:irq-gpio-std:0", "/fragment@23/__overlay__/fingerprint@0:reset-gpio-std:0", "/fragment@24:target:0", "/fragment@25:target:0", "/fragment@27/__overlay__/awinic_haptic@58:reset-gpio:0", "/fragment@27/__overlay__/awinic_haptic@58:irq-gpio:0", "/fragment@30:target:0", "/fragment@31/__overlay__/aw22xxx_led@6a:reset-gpio:0", "/fragment@31/__overlay__/aw22xxx_led@6a:irq-gpio:0", "/msdc1_ins:interrupt-parent:0", "/msdc1_ins:deb-gpios:0", "/fragment@33:target:0", "/fragment@34/__overlay__:camera_input_gpio:0", "/fragment@38/__overlay__/vs2pmu:gpio:0", "/fragment@38/__overlay__/LDO4EN:gpio:0", "/fragment@39:target:0", "/fragment@51/__overlay__/hl7138_master@55:hl7138,intr-gpios:0", "/fragment@51/__overlay__/hl7138_slave@54:hl7138,intr-gpios:0", "/fragment@52/__overlay__/hl7138_slave@66:hl7138,intr-gpios:0", "/fragment@54:target:0", "/fragment@70/__overlay__:GPIO_FDD_BAND_SUPPORT_DETECT_1ST_PIN:0", "/fragment@70/__overlay__:GPIO_FDD_BAND_SUPPORT_DETECT_2ND_PIN:0", "/fragment@70/__overlay__:GPIO_FDD_BAND_SUPPORT_DETECT_3RD_PIN:0", "/fragment@70/__overlay__:GPIO_SIM1_HOT_PLUG:0", "/fragment@70/__overlay__:GPIO_SIM2_SCLK:0", "/fragment@70/__overlay__:GPIO_SIM2_SRST:0", "/fragment@70/__overlay__:GPIO_SIM2_SIO:0", "/fragment@70/__overlay__:GPIO_SIM1_SIO:0", "/fragment@70/__overlay__:GPIO_SIM1_SRST:0", "/fragment@70/__overlay__:GPIO_SIM1_SCLK:0", "/fragment@70/__overlay__:GPIO_RF_PWREN_RST_PIN:0", "/fragment@72/__overlay__:interrupt-parent:0", "/fragment@72/__overlay__:deb-gpios:0", "/fragment@73/__overlay__:interrupt-parent:0", "/fragment@74/__overlay__:interrupt-parent:0", "/fragment@75/__overlay__:interrupt-parent:0";
+		pio = "/fragment@1/__overlay__:mt6360,intr_gpio:0", "/fragment@2/__overlay__:hvdcp20_dp_gpio:0", "/fragment@2/__overlay__:tc30_dm_gpio:0", "/fragment@4/__overlay__:mt6360pd,intr_gpio:0", "/fragment@5:target:0", "/fragment@7/__overlay__/LDO4EN:gpio:0", "/fragment@9/__overlay__/st21nfc@08:interrupt-parent:0", "/fragment@9/__overlay__/st21nfc@08:irq-gpios:0", "/fragment@9/__overlay__/st21nfc@08:reset-gpios:0", "/fragment@12/__overlay__:bdg-gpios:0", "/fragment@12/__overlay__/panel1@0:reset-gpios:0", "/fragment@12/__overlay__/panel1@0:bias-gpios:0", "/fragment@12/__overlay__/panel1@0:bias-gpios:12", "/fragment@12/__overlay__/panel2@0:reset-gpios:0", "/fragment@12/__overlay__/panel2@0:bias-gpios:0", "/fragment@12/__overlay__/panel2@0:bias-gpios:12", "/fragment@15:target:0", "/fragment@17/__overlay__/touch@0:touch,irq-gpio:0", "/fragment@17/__overlay__/touch@0:touch,reset-gpio:0", "/fragment@17/__overlay__/touch@0:focaltech,irq-gpio:0", "/fragment@17/__overlay__/touch@0:focaltech,reset-gpio:0", "/fragment@18:target:0", "/fragment@22/__overlay__/fingerprint:interrupt-parent:0", "/fragment@23/__overlay__/fingerprint@0:interrupt-parent:0", "/fragment@23/__overlay__/fingerprint@0:irq-gpio-std:0", "/fragment@23/__overlay__/fingerprint@0:reset-gpio-std:0", "/fragment@24:target:0", "/fragment@25:target:0", "/fragment@27/__overlay__/awinic_haptic@58:reset-gpio:0", "/fragment@27/__overlay__/awinic_haptic@58:irq-gpio:0", "/fragment@30:target:0", "/fragment@31/__overlay__/aw22xxx_led@6a:reset-gpio:0", "/fragment@31/__overlay__/aw22xxx_led@6a:irq-gpio:0", "/msdc1_ins:interrupt-parent:0", "/msdc1_ins:deb-gpios:0", "/fragment@33:target:0", "/fragment@34/__overlay__:camera_input_gpio:0", "/fragment@38/__overlay__/vs2pmu:gpio:0", "/fragment@38/__overlay__/LDO4EN:gpio:0", "/fragment@39:target:0", "/fragment@51/__overlay__/hl7138_master@55:hl7138,intr-gpios:0", "/fragment@51/__overlay__/hl7138_slave@54:hl7138,intr-gpios:0", "/fragment@52/__overlay__/hl7138_slave@66:hl7138,intr-gpios:0", "/fragment@54:target:0", "/fragment@70/__overlay__:GPIO_FDD_BAND_SUPPORT_DETECT_1ST_PIN:0", "/fragment@70/__overlay__:GPIO_FDD_BAND_SUPPORT_DETECT_2ND_PIN:0", "/fragment@70/__overlay__:GPIO_FDD_BAND_SUPPORT_DETECT_3RD_PIN:0", "/fragment@70/__overlay__:GPIO_SIM1_HOT_PLUG:0", "/fragment@70/__overlay__:GPIO_SIM2_SCLK:0", "/fragment@70/__overlay__:GPIO_SIM2_SRST:0", "/fragment@70/__overlay__:GPIO_SIM2_SIO:0", "/fragment@70/__overlay__:GPIO_SIM1_SIO:0", "/fragment@70/__overlay__:GPIO_SIM1_SRST:0", "/fragment@70/__overlay__:GPIO_SIM1_SCLK:0", "/fragment@70/__overlay__:GPIO_RF_PWREN_RST_PIN:0", "/fragment@72/__overlay__:interrupt-parent:0", "/fragment@72/__overlay__:deb-gpios:0", "/fragment@73/__overlay__:interrupt-parent:0", "/fragment@74/__overlay__:interrupt-parent:0", "/fragment@75/__overlay__:interrupt-parent:0";
 		mt6360_chg = "/fragment@2:target:0", "/fragment@50/__overlay__:charger:0";
 		mt6360_pmic = "/fragment@3:target:0";
 		mt6360_typec = "/fragment@4:target:0";
