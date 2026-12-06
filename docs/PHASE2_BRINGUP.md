@@ -44,13 +44,13 @@ Input: `/home/naze/console-ramoops-0-1`, 1721 lines. Kernel
   while the panel module loads. The panic at 2.70 s cuts the log off before the
   panel can bind; not enough evidence to change panel/DSI code.
 
-### Verification limits
+### Verification
 
-`bash scripts/apply_lh8n_ports.sh` and `git diff --check` pass. The full
-boot-contract suite could not run here because `clang`, `dtc`, `fdtoverlay`,
-`fdtget`, `make` and `llvm-nm` are unavailable on this host. The new
-Makefile-order regression and all existing tests still need a run on the CI or a
-toolchain host. Nothing in this section is an on-device boot confirmation.
+`bash scripts/apply_lh8n_ports.sh`, `git diff --check`, and all 13 boot-contract
+tests pass on this host after installing `clang`, `dtc`, `fdtoverlay`, `fdtget`
+and `llvm-nm`. The host uses system clang 18, not AOSP `clang-r510928`, and this
+is local static/DT validation only. Nothing in this section is an on-device boot
+confirmation.
 
 ## New console: MMQoS NULL dereference — December 5, 2026
 
