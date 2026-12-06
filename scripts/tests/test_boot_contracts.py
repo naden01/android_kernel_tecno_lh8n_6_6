@@ -555,6 +555,9 @@ int main(void)
                              ['disabled'])
             self.assertEqual(
                 get('/i2c@11e01000/mt6360_pmu@34/regulator', 'pwr-off-seq'), ['0'])
+            self.assertEqual(
+                get('/smi_disp_comm@14002000', 'mmdvfs-dvfsrc-vcore-supply'),
+                get('/dvfsrc@10012000/dvfsrc-vcore', 'phandle'))
 
             refs, providers = clock_refs(run(
                 'dtc', '-q', '-I', 'dtb', '-O', 'dts', str(merged)))

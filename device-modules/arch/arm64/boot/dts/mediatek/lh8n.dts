@@ -4160,6 +4160,7 @@
 		reg = <0x00 0x14002000 0x00 0x1000>;
 		mediatek,smi = <0xb5 0xb6>;
 		mediatek,smi-supply = <0xb5 0x00 0xb6 0x00>;
+		mmdvfs-dvfsrc-vcore-supply = <0x2e>;
 		mediatek,common-id = <0x00>;
 		smi-common;
 		operating-points-v2 = <0x9c>;
