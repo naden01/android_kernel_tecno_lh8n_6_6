@@ -544,6 +544,7 @@ int main(void)
                              ['0', '10026000', '0', '1000', '0', '10028000', '0', '1000'])
             self.assertEqual(get('/pwrap@10026000', 'reg-names', 's'), ['pwrap', 'spi_mst'])
             self.assertEqual(get('/pd_adapter', 'nr-port'), ['1'])
+            self.assertEqual(get('/rt-pd-manager', 'nr-port'), ['1'])
             self.assertEqual(get('/i2c@11e01000/mt6360_pmu@34/chg', 'bootmode'),
                              get('/chosen', 'phandle'))
             self.assertEqual(get('/mmdvfs', '_vcore-supply'),

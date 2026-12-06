@@ -6460,6 +6460,7 @@
 
 	rt-pd-manager {
 		compatible = "mediatek,rt-pd-manager";
+		nr-port = <0x01>;
 	};
 
 	usb0@0x11200000 {
