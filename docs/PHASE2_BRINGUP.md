@@ -1,5 +1,47 @@
 # Phase 2 hardware bringup
 
+## Console `console-ramoops-0` triage — December 6, 2026
+
+Input: `/home/naze/console-ramoops-0`, 1577 lines. Kernel build `#6`, built
+`2026-12-06 00:58:14 UTC`. It reaches 2.79 s, then first-stage `init` exits 127
+and the kernel panics.
+
+### Resolved
+
+| Finding | Root cause | Change |
+| --- | --- | --- |
+| Panic after `mediatek_drm_gateic` init | `tran_drm_panel_i2c` registered the I2C driver name `I2C_LCD_BIAS` first, so gateic's registration returned `-EBUSY` and init exited 127. | `0e0f3b04a`: rename the Transsion driver to `I2C_LCD_BIAS_TRAN`. DT matching still uses the compatible table. |
+| HL7138 NULL dereference | Fixed earlier by setting `charger_device::driver_data`. | Confirmed in this log: `hl7138_i2c_probe successfully` for `6-0055` and `6-0066`. The `6-0054` slave still fails device-info detection. |
+| `pd_adapter ... read nr-port property fail(-22)` | The node had `boot_mode`/`adapter-name` but no `nr-port`. | Added `nr-port = <1>`. |
+| MT6360 boot mode lookup | `mt6360_get_boot_mode()` reads `bootmode` from the charger node. | Added `bootmode = <0x56>` (`/chosen`). |
+| `irq_nfc` rejected by i2c core; `nfc@08` returned `-16` | `irq_nfc` had no `reg` but was an I2C child; `nfc@08` collided with `st21nfc@08`. | Removed the unused `irq_nfc` node/symbol/fixup and disabled the duplicate `nfc@08`. |
+| `emiisu_drv: No ctrl_intf`, probe `-22` | The 6.6 EMI ISU driver requires `buf_size`, `buf_addr`, `ver_addr`, `con_addr`; the board node has only `ctrl_intf`. The same-tree MT6833 node is also incomplete. | Disabled the debug-only node rather than invent addresses. |
+| MMDVFS `supply _vcore not found` | The driver requests `_vcore` in addition to `dvfsrc-vcore`; the board only described the latter. | Added `_vcore-supply = <&buck_vcore>` (`0x66`), matching MT6761/MT6765. |
+
+### Clock indices
+
+Every `clocks = <phandle index>` specifier in the merged board DT was mapped to
+its provider and compared with that provider's `NR_CLK` from
+`dt-bindings/clock/mt6833-clk.h`. **No referenced index is out of range**
+(old index → new macro: none), and all 92 clock-name entries match the
+provider and index used by the same-tree `mt6833.dts`. The repeated
+`of_clk_src_onecell_get: invalid clock index N` messages each report `N` equal
+to a provider's `NR_CLK`, i.e. a one-past-the-end probe, not a DT reference.
+A regression now asserts the range invariant.
+
+### Still open
+
+- `mtk-dsi ... Waiting for bridge or panel driver`: deferred probes until the
+  panic. A complete log is needed before changing panel/DSI code.
+- Trustonic `fc_vm_create` returned `MC_FC_RET_ERR_INVALID`; no working 5.10
+  TEE log is available.
+- Focaltech reads `0x8720` and rejects it. The stock module advertises both
+  FT8720 and FT8726, but the working device's actual chip id is not captured.
+- MMDVFS `fmeter-id`/`clk-offsets` are optional debug properties and are also
+  absent from the MT6761/MT6765 reference nodes.
+
+All 14 boot-contract tests pass on this host.
+
 ## Console `console-ramoops-0-1` triage — December 6, 2026
 
 Input: `/home/naze/console-ramoops-0-1`, 1721 lines. Kernel

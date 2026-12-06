@@ -1,17 +1,26 @@
 # Build and port status
 
-## On-device boot result — December 6, 2026
+## On-device boot result — December 6, 2026 (build #6, 00:58 UTC)
 
-A newer ramoops console (`console-ramoops-0-1`, build `#6`, built
-`2026-12-05 23:41:04 UTC`) reaches 2.70 s and panics in the HL7138 probe. That
-image predates the `83e97eb82` charger drvdata fix. The same pass also corrected
-the IOMMU `mediatek,smi-supply`, CMDQ `default-tokens`, MT6360/MTK-CTD,
-`extcon_usb` VBUS and duplicate `pd_adapter` bindings, and made the generated
-port Makefile deterministic. See
-[Console triage](PHASE2_BRINGUP.md#console-console-ramoops-0-1-triage--december-6-2026).
-A fresh boot test with an image containing these changes is still required;
-the Trustonic `fc_vm_create` and Focaltech `0x8720` rejections remain
-unresolved pending working-device evidence.
+The latest ramoops console (`console-ramoops-0`) reaches 2.79 s. HL7138 now
+probes successfully, confirming the `83e97eb82` charger drvdata fix. The panic
+is caused by first-stage `init` exiting 127 after `mediatek_drm_gateic` cannot
+register its I2C driver: `tran_drm_panel_i2c` already owns the name
+`I2C_LCD_BIAS` (`-16`). Commit `0e0f3b04a` gives the Transsion driver a unique
+name. The same pass fixed the `pd_adapter` port count, MT6360 bootmode, MMDVFS
+VCORE supply, invalid NFC I2C children and the unconfigured EMI ISU node, and
+verified that no board clock index exceeds its provider's clock count. See
+[Console triage](PHASE2_BRINGUP.md#console-console-ramoops-0-triage--december-6-2026).
+A fresh boot test is still required; Trustonic `fc_vm_create` and Focaltech
+`0x8720` remain unresolved pending working-device evidence.
+
+## Earlier console result (`console-ramoops-0-1`)
+
+The earlier ramoops console (build `#6`, built `2026-12-05 23:41:04 UTC`)
+reaches 2.70 s and panics in the HL7138 probe. That image predates the
+`83e97eb82` charger drvdata fix. It also showed the IOMMU
+`mediatek,smi-supply`, CMDQ `default-tokens`, MT6360/MTK-CTD, `extcon_usb`
+VBUS and duplicate `pd_adapter` binding problems, which are now corrected.
 
 ## Earlier on-device boot result — December 5, 2026
 
