@@ -558,6 +558,10 @@ int main(void)
             self.assertEqual(
                 get('/smi_disp_comm@14002000', 'mmdvfs-dvfsrc-vcore-supply'),
                 get('/dvfsrc@10012000/dvfsrc-vcore', 'phandle'))
+            self.assertEqual(get('/dispsys_config@14000000', 'pd-names', 's'),
+                             ['dsi_phy0'])
+            self.assertEqual(get('/dispsys_config@14000000', 'pd-others'),
+                             get('/mipi_tx_config@11e50000', 'phandle'))
 
             refs, providers = clock_refs(run(
                 'dtc', '-q', '-I', 'dtb', '-O', 'dts', str(merged)))
