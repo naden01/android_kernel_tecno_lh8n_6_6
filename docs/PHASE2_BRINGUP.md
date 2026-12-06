@@ -21,12 +21,18 @@ slot `_b` only. The captured dmesg is from
 - Non-fatal in the same log: Focaltech still rejects `0x8720`, `mtk-dsi`
   still defers for the panel, and the fuel-gauge IRQ request fails.
 
-The evidence identifies a driver/firmware generation mismatch. Follow-ups:
-`feaa384b6` logs the unsupported `fc_vm_create` and continues NQ start (still
-needs a boot test); `1c3713f7c` drops the bogus panel `vdd-supply` that pointed
-at a syscon; `f5bbbba68` adds `nr-port` to `rt-pd-manager`. No userdata wipe was
-performed. A temporary clock-provider diagnostic is still pending a boot
-capture.
+The evidence identifies a driver/firmware generation mismatch. `bda4d941d`
+ports `gud/500` to 6.6 and selects `CONFIG_TRUSTONIC_TEE_VERSION="500"`;
+`9ba26276d` and `e6934b709` fix the 6.6 API changes, and `313e10824` reverts the
+now-unused 610 VM-create workaround. CI run `47636720309` built it successfully,
+the config contains version `500`, and `mcDrvModule.ko` contains
+`t-base-MTK-A64-Android-500a-V003-...`. It is not boot-tested yet.
+
+Also in this pass: `1c3713f7c` drops the bogus panel `vdd-supply`,
+`f5bbbba68` adds `nr-port` to `rt-pd-manager`, `90a656d53` adds MMQoS
+`#interconnect-cells`, and `7444e5cd9` accepts the Focaltech `0x8720` id.
+No userdata wipe was performed. A temporary clock-provider diagnostic is still
+pending a boot capture.
 
 ## UFS/regulator bootloop triage (build #7 retest) — December 6, 2026
 

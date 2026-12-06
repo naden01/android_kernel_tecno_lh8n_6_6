@@ -20,10 +20,14 @@ Trustonic TEE: ERROR -22 mobicore_start: NQ start failed
 The working 5.10 boot uses `mcDrvModule` 8.3 with
 `t-base-MTK-A64-Android-500a-V003` and starts NQ successfully. The 6.6 driver is
 `Kinibi-FFA-A-610a-V006`, so its FF-A `fc_vm_create` path is incompatible with
-the device's older 500a TEE firmware. `feaa384b6` continues NQ start when VM
-create is unsupported; it needs an on-device test. The panel VDD phandle was
-also removed (`1c3713f7c`) and `rt-pd-manager` got its `nr-port`
-(`f5bbbba68`). No userdata wipe was performed.
+the device's older 500a TEE firmware. The 500 driver is now ported and selected
+(`bda4d941d`, `9ba26276d`, `e6934b709`); CI run `47636720309` succeeded with
+`CONFIG_TRUSTONIC_TEE_VERSION="500"`, and the built module carries the
+`t-base-MTK-A64-Android-500a-V003` tag. The 610 workaround was reverted
+(`313e10824`). Boot verification is still pending. The panel VDD phandle was
+also removed (`1c3713f7c`), `rt-pd-manager` got its `nr-port` (`f5bbbba68`),
+MMQoS got `#interconnect-cells` (`90a656d53`), and Focaltech accepts `0x8720`
+(`7444e5cd9`). No userdata wipe was performed.
 
 ## On-device boot result — December 6, 2026 (build #7 retest, 03:22 UTC)
 
