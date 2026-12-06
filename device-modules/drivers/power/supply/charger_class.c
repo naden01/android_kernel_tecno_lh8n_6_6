@@ -1036,6 +1036,7 @@ struct charger_device *charger_device_register(const char *name,
 	chg_dev->dev.release = charger_device_release;
 	dev_set_name(&chg_dev->dev, "%s", name);
 	dev_set_drvdata(&chg_dev->dev, devdata);
+	chg_dev->driver_data = devdata;
 
 	/* Copy properties */
 	if (props) {

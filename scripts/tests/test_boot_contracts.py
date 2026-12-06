@@ -418,6 +418,11 @@ int main(void)
         block = src[start:end]
         self.assertIn('host->dev_comp && host->dev_comp->infra_check.enable', block)
 
+    def test_charger_class_register_sets_driver_data(self):
+        """charger_dev_get_drvdata() must return the registered private data."""
+        src = (ROOT / 'device-modules/drivers/power/supply/charger_class.c').read_text()
+        self.assertIn('chg_dev->driver_data = devdata;', src)
+
     def test_merged_board_dt(self):
         """Check the PMIC resource and retain the audited XO/stereo bindings."""
         dts = DM / 'arch/arm64/boot/dts/mediatek'
