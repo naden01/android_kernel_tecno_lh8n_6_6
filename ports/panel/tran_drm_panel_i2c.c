@@ -12,7 +12,8 @@
 #include <linux/of.h>
 #include <linux/types.h>
 
-#define I2C_ID_NAME "I2C_LCD_BIAS"
+/* Unique driver name: mediatek-drm-gateic also registers "I2C_LCD_BIAS". */
+#define I2C_ID_NAME "I2C_LCD_BIAS_TRAN"
 
 static struct i2c_client *tran_panel_i2c_client;
 

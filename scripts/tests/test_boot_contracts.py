@@ -423,6 +423,19 @@ int main(void)
         src = (ROOT / 'device-modules/drivers/power/supply/charger_class.c').read_text()
         self.assertIn('chg_dev->driver_data = devdata;', src)
 
+    def test_panel_i2c_driver_names_are_unique(self):
+        """tran_drm_panel_i2c and mediatek-drm-gateic must not register the same name."""
+        def i2c_name(path, macro):
+            for line in path.read_text().splitlines():
+                if line.startswith(f'#define {macro} '):
+                    return line.split('"')[1]
+            raise AssertionError(f'{macro} not found in {path}')
+
+        tran = i2c_name(ROOT / 'ports/panel/tran_drm_panel_i2c.c', 'I2C_ID_NAME')
+        mtk = i2c_name(DM / 'drivers/gpu/drm/panel/mtk_drm_panel_i2c.c',
+                       'MTK_PANEL_I2C_ID_NAME')
+        self.assertNotEqual(tran, mtk)
+
     def test_lh8n_misc_makefile_is_sorted(self):
         """Port Makefile generation must be locale-independent and reproducible."""
         lines = (DM / 'drivers/misc/lh8n/Makefile').read_text().splitlines()
