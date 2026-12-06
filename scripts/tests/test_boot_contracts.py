@@ -588,6 +588,9 @@ int main(void)
                 for i, (vendor, name) in enumerate(suppliers):
                     self.assertEqual(get(node, f'supplier-vendor-{i}', 's'), [vendor])
                     self.assertEqual(get(node, f'supplier-{i}', 's'), name.split())
+            emimpu = '/emimpu@10226000'
+            self.assertEqual(get(emimpu, 'ctrl-intf'), ['1'])
+            self.assertEqual(get(emimpu, 'clear-md'), ['1fc', '80000000', '1'])
             dramc = '/dramc@10230000'
             for prop, value in [('fmeter-version', ['1']), ('mr4-version', ['1']),
                                 ('mr4-rg', ['90', 'ffff', '0']), ('crystal-freq', ['34']),
