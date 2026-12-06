@@ -531,6 +531,10 @@ int main(void)
                                  'phandle'))
             self.assertEqual(get('/emiisu', 'status', 's'), ['disabled'])
             self.assertEqual(get('/i2c@11cb0000/nfc@08', 'status', 's'), ['disabled'])
+            self.assertEqual(get('/i2c@11f00000/hl7138_slave@54', 'status', 's'),
+                             ['disabled'])
+            self.assertEqual(
+                get('/i2c@11e01000/mt6360_pmu@34/regulator', 'pwr-off-seq'), ['0'])
 
             refs, providers = clock_refs(run(
                 'dtc', '-q', '-I', 'dtb', '-O', 'dts', str(merged)))

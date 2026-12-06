@@ -1901,7 +1901,7 @@
 
 			hl7138_slave@54 {
 				compatible = "richtek,hl7139";
-				status = "okay";
+				status = "disabled";
 				reg = <0x54>;
 				rm_name = "hl7139_slave";
 				rm_slave_addr = [54];

@@ -4686,6 +4686,7 @@
 
 			regulator {
 				compatible = "mediatek,mt6360-regulator";
+				pwr-off-seq = [00 00 00 00];
 				phandle = <0x175>;
 
 				buck1 {
