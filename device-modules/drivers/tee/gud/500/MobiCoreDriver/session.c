@@ -30,6 +30,7 @@
 #include <linux/version.h>
 #include <linux/sched/clock.h>	/* local_clock */
 #include <linux/sched/task.h>	/* put_task_struct */
+#include <linux/sched/mm.h>	/* get_task_mm */
 
 #include "public/mc_user.h"
 #include "public/mc_admin.h"
@@ -120,7 +121,7 @@ static void wsm_free(struct tee_session *session, struct tee_wsm *wsm)
 static int hash_path_and_data(struct task_struct *task, u8 *hash,
 			      const void *data, unsigned int data_len)
 {
-	struct file *exe_file;
+	struct mm_struct *mm;
 	struct crypto_shash *tfm;
 	struct shash_desc *desc;
 	size_t desc_size;
@@ -133,15 +134,25 @@ static int hash_path_and_data(struct task_struct *task, u8 *hash,
 	if (!buf)
 		return -ENOMEM;
 
-	exe_file = get_task_exe_file(task);
-	if (!exe_file) {
+	mm = get_task_mm(task);
+	if (!mm) {
 		ret = -ENOENT;
 		goto end;
 	}
 
-	path = d_path(&exe_file->f_path, buf, PAGE_SIZE);
+	down_read(&mm->mmap_lock);
+	if (!mm->exe_file) {
+		up_read(&mm->mmap_lock);
+		mmput(mm);
+		ret = -ENOENT;
+		goto end;
+	}
+
+	path = d_path(&mm->exe_file->f_path, buf, PAGE_SIZE);
 	if (IS_ERR(path)) {
 		ret = PTR_ERR(path);
+		up_read(&mm->mmap_lock);
+		mmput(mm);
 		goto end;
 	}
 
@@ -155,6 +166,8 @@ static int hash_path_and_data(struct task_struct *task, u8 *hash,
 
 	path_len = (unsigned int)strnlen(path, PAGE_SIZE);
 	mc_dev_devel("path_len = %u", path_len);
+	up_read(&mm->mmap_lock);
+	mmput(mm);
 	/* Compute hash of path */
 	tfm = crypto_alloc_shash("sha1", 0, 0);
 	if (IS_ERR(tfm)) {
