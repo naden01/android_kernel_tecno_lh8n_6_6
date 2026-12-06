@@ -31,8 +31,12 @@ the config contains version `500`, and `mcDrvModule.ko` contains
 Also in this pass: `1c3713f7c` drops the bogus panel `vdd-supply`,
 `f5bbbba68` adds `nr-port` to `rt-pd-manager`, `90a656d53` adds MMQoS
 `#interconnect-cells`, and `7444e5cd9` accepts the Focaltech `0x8720` id.
-No userdata wipe was performed. A temporary clock-provider diagnostic is still
-pending a boot capture.
+`78e043117` makes the Trustonic notification array flexible and bounds-checks
+the queue size, fixing the UBSAN trap in `nq_session_notify()`. `995bdb40b`
+changes display PWM to `mediatek,mt6853-disp-pwm`, which the 6.6 driver matches;
+the old `mt6833-disp-pwm` name caused the endless backlight `-517` retries.
+CI run `47648518265` passed. No userdata wipe was performed. A temporary
+clock-provider diagnostic is still pending a boot capture.
 
 ## UFS/regulator bootloop triage (build #7 retest) — December 6, 2026
 

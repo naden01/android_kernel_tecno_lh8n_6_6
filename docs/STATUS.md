@@ -27,7 +27,10 @@ the device's older 500a TEE firmware. The 500 driver is now ported and selected
 (`313e10824`). Boot verification is still pending. The panel VDD phandle was
 also removed (`1c3713f7c`), `rt-pd-manager` got its `nr-port` (`f5bbbba68`),
 MMQoS got `#interconnect-cells` (`90a656d53`), and Focaltech accepts `0x8720`
-(`7444e5cd9`). No userdata wipe was performed.
+(`7444e5cd9`). The Trustonic notification queue UBSAN trap is fixed
+(`78e043117`), and display PWM now uses the driver-matched
+`mediatek,mt6853-disp-pwm` compatible (`995bdb40b`); CI run `47648518265`
+passed. No userdata wipe was performed.
 
 ## On-device boot result — December 6, 2026 (build #7 retest, 03:22 UTC)
 
