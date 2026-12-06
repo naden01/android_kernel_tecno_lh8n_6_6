@@ -23,12 +23,14 @@ JOBS=${JOBS:-$(nproc 2>/dev/null || echo 2)}
 KO=$OUT/KERNEL_OBJ
 HQ=vendor/huaqin/kernel_modules/gold
 VM=vendor/mediatek/kernel_modules
-if [ -d /home/naze/kernel/tools/usr/bin ]; then
-  export PATH=/home/naze/kernel/tools/usr/bin:$PATH
-  export BISON_PKGDATADIR=/home/naze/kernel/tools/usr/usr/share/bison
-  export C_INCLUDE_PATH=/home/naze/kernel/tools/usr/usr/include${C_INCLUDE_PATH:+:$C_INCLUDE_PATH}
-  export LIBRARY_PATH=/home/naze/kernel/tools/usr/usr/lib/x86_64-linux-gnu${LIBRARY_PATH:+:$LIBRARY_PATH}
-  export LD_LIBRARY_PATH=/home/naze/kernel/tools/usr/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+# Rootless flex/bison/m4/libelf prefix, overridable for any host layout.
+TOOLS=${LH8N_TOOLS:-$HOME/kernel/tools/usr}
+if [ -d "$TOOLS/bin" ]; then
+  export PATH=$TOOLS/bin:$PATH
+  export BISON_PKGDATADIR=$TOOLS/usr/share/bison
+  export C_INCLUDE_PATH=$TOOLS/usr/include${C_INCLUDE_PATH:+:$C_INCLUDE_PATH}
+  export LIBRARY_PATH=$TOOLS/usr/lib/x86_64-linux-gnu${LIBRARY_PATH:+:$LIBRARY_PATH}
+  export LD_LIBRARY_PATH=$TOOLS/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 fi
 export PATH=$CLANG/bin:$PATH
 export LD_LIBRARY_PATH=$KBT/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
