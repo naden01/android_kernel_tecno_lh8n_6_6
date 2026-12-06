@@ -323,7 +323,6 @@
 				reg = <0x00>;
 				reset-gpios = <0xffffffff 0x56 0x00>;
 				bias-gpios = <0xffffffff 0x8a 0x00 0xffffffff 0x84 0x00>;
-				vdd-supply = <0x0a>;
 				pinctrl-names = "default";
 
 				port {
@@ -340,7 +339,6 @@
 				reg = <0x01>;
 				reset-gpios = <0xffffffff 0x56 0x00>;
 				bias-gpios = <0xffffffff 0x8a 0x00 0xffffffff 0x84 0x00>;
-				vdd-supply = <0x0a>;
 				pinctrl-names = "default";
 
 				port {
@@ -2675,7 +2673,6 @@
 			__overlay__ {
 
 				panel1@0 {
-					vdd-supply = <0x00>;
 
 					port {
 
@@ -2686,7 +2683,6 @@
 				};
 
 				panel2@0 {
-					vdd-supply = <0x00>;
 
 					port {
 
