@@ -2,15 +2,18 @@
 # Integrate the staged LH8n panel/touch sources into the 6.6 device-module tree.
 # Idempotent: safe to re-run. Does not touch the GKI kernel or Gold sources.
 set -euo pipefail
+# Stable glob/sort order so regenerated Makefiles are byte-identical.
+export LC_ALL=C
 REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
 if [ -d "$REPO_ROOT/device-modules" ] && [ -d "$REPO_ROOT/ports" ]; then
   R=${R:-$REPO_ROOT}
   DM=${DM:-$R/device-modules}
   S=${S:-$R/ports}
 else
-  R=${R:-/home/naze/kernel/work/lh8n-6.6}
-  DM=${DM:-$R/kernel_device_modules-6.6}
-  S=${S:-/home/naze/kernel/work/lh8n-ports}
+  # Original-workspace layout: override R/DM/S instead of baking in a user path.
+  R=${R:-$REPO_ROOT}
+  DM=${DM:-$R/device-modules}
+  S=${S:-$R/ports}
 fi
 
 # --- panel helper + panels -------------------------------------------------
@@ -120,11 +123,11 @@ cp "$S"/mtk/*.c "$DM/drivers/misc/lh8n/"
 cp "$S"/transsion/*.c "$S"/transsion/*.h "$DM/drivers/misc/lh8n/"
 {
     echo "# SPDX-License-Identifier: GPL-2.0"
-    echo "obj-m += aw862xx_haptic.o"
-    echo "obj-m += tran_fp.o"
-    for f in "$S"/mtk/*.c "$S"/transsion/*.c; do
-        echo "obj-m += $(basename "${f%.c}.o")"
-    done
+    # Sort by object name so the Makefile is stable across hosts/locales.
+    printf '%s\n' "$S/peripherals/aw862xx_haptic.c" "$S/peripherals/tran_fp.c" \
+        "$S"/mtk/*.c "$S"/transsion/*.c |
+        while IFS= read -r f; do basename "${f%.c}.o"; done | sort |
+        while IFS= read -r o; do echo "obj-m += $o"; done
 } > "$DM/drivers/misc/lh8n/Makefile"
 grep -q 'drivers/misc/lh8n/' "$DM/Kbuild" || echo 'obj-y += drivers/misc/lh8n/' >> "$DM/Kbuild"
 if [ -f "$DM/Makefile.ext" ] && ! grep -q 'drivers/misc/lh8n/' "$DM/Makefile.ext"; then

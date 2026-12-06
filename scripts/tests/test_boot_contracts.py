@@ -423,6 +423,13 @@ int main(void)
         src = (ROOT / 'device-modules/drivers/power/supply/charger_class.c').read_text()
         self.assertIn('chg_dev->driver_data = devdata;', src)
 
+    def test_lh8n_misc_makefile_is_sorted(self):
+        """Port Makefile generation must be locale-independent and reproducible."""
+        lines = (DM / 'drivers/misc/lh8n/Makefile').read_text().splitlines()
+        modules = [line.split('+=', 1)[1].strip()
+                   for line in lines if line.startswith('obj-m += ')]
+        self.assertEqual(modules, sorted(modules))
+
     def test_merged_board_dt(self):
         """Check the PMIC resource and retain the audited XO/stereo bindings."""
         dts = DM / 'arch/arm64/boot/dts/mediatek'
