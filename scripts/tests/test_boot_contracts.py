@@ -620,6 +620,7 @@ int main(void)
                 for i, (vendor, name) in enumerate(suppliers):
                     self.assertEqual(get(node, f'supplier-vendor-{i}', 's'), [vendor])
                     self.assertEqual(get(node, f'supplier-{i}', 's'), name.split())
+            self.assertEqual(get('/interconnect', '#interconnect-cells'), ['1'])
             emimpu = '/emimpu@10226000'
             self.assertEqual(get(emimpu, 'ctrl-intf'), ['1'])
             self.assertEqual(get(emimpu, 'clear-md'), ['1fc', '80000000', '1'])
