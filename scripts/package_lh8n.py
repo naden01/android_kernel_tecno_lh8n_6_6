@@ -73,7 +73,22 @@ shutil.copy2(OUT / 'dtb/dtbo.img', PKG / 'prebuilt/dtbo.img')
 # The ported panels (loaded from vendor_boot) call tran_call_tp_cmd_handle()
 # from tran_touch. The touch stack must therefore be in vendor_boot too, and
 # loaded before the panels.
-EARLY = ['tran_touch.ko', 'focaltech_noflash_common.ko', 'ilitek_common.ko']
+EARLY = [
+    'tran_touch.ko', 'focaltech_noflash_common.ko', 'ilitek_common.ko',
+    # GPU group: must load before SurfaceFlinger starts.
+    'mtk_gpu_hal.ko',
+    'mtk_gpufreq_wrapper_legacy.ko',
+    'mtk_gpu_qos.ko',
+    'ged.ko',
+    'mali_dmabuf_test_mt6833_r49.ko',
+    'mali_kbase_mt6833_r49.ko',
+    'mali_mgm_mt6833_r49.ko',
+    'mali_prot_alloc_mt6833_r49.ko',
+    'met_gpu_adv_api.ko',
+    'met_gpu_api.ko',
+    'met_gpueb_api.ko',
+    'mtk_gpufreq_mt6833.ko',
+]
 # Fingerprint needs the Trustonic TEE module (mcDrvModule, already in the stock
 # vendor_boot list at line 113) to be loaded first, so it goes last.
 LATE = ['gf_spi_tee.ko']

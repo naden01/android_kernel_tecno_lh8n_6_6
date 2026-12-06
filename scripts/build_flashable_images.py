@@ -75,6 +75,19 @@ EARLY = [
 # Ported LH8n 6.6 modules required in vendor_boot even if absent from the base load list.
 PRESERVE = [
     'tran_drm_panel_i2c.ko',
+    # GPU group: must load before SurfaceFlinger starts.
+    'mtk_gpu_hal.ko',
+    'mtk_gpufreq_wrapper_legacy.ko',
+    'mtk_gpu_qos.ko',
+    'ged.ko',
+    'mali_dmabuf_test_mt6833_r49.ko',
+    'mali_kbase_mt6833_r49.ko',
+    'mali_mgm_mt6833_r49.ko',
+    'mali_prot_alloc_mt6833_r49.ko',
+    'met_gpu_adv_api.ko',
+    'met_gpu_api.ko',
+    'met_gpueb_api.ko',
+    'mtk_gpufreq_mt6833.ko',
     'opsMediator.ko',
     'gf_spi_tee.ko',
     'mcDrvModule.ko',
