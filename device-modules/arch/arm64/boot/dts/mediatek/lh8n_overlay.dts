@@ -1517,7 +1517,8 @@
 
 			pd_adapter {
 				compatible = "mediatek,pd_adapter";
-				adapter_name = "pd_adapter";
+				status = "disabled";
+				adapter-name = "pd_adapter";
 				phandle = <0x6e>;
 			};
 

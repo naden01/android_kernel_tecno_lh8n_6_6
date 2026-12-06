@@ -1192,7 +1192,7 @@
 	pd_adapter {
 		compatible = "mediatek,pd_adapter";
 		boot_mode = <0x56>;
-		adapter_name = "pd_adapter";
+		adapter-name = "pd_adapter";
 		force_cv;
 		phys = <0x57 0x03>;
 		phy-names = "usb2-phy";
@@ -1201,8 +1201,10 @@
 
 	mtk_ctd {
 		compatible = "mediatek,mtk_ctd";
-		bc12 = <0x58>;
-		bc12_sel = <0x00>;
+		nr-port = <0x01>;
+		chg-name-port0 = "primary_chg";
+		bc12-sel-port0 = <0x00>;
+		bc12-psy-port0 = <0x58>;
 		phandle = <0xbe>;
 	};
 
@@ -4582,7 +4584,7 @@
 				phys = <0x57 0x03>;
 				phy-names = "usb2-phy";
 				usb = <0xbd>;
-				bc12_ref = <0xbe>;
+				bc12-ref = <0xbe>;
 				phandle = <0x58>;
 
 				usb-otg-vbus {
@@ -6430,6 +6432,9 @@
 		compatible = "mediatek,extcon-usb";
 		status = "okay";
 		charger = <0x58>;
+		vbus-supply = <0x173>;
+		vbus-voltage = <0x4c4b40>;
+		vbus-current = <0x1b7740>;
 		tcpc = "type_c_port0";
 		mediatek,bypss-typec-sink = <0x01>;
 		phandle = <0x1d5>;
