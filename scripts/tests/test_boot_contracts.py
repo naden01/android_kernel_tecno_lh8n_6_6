@@ -52,7 +52,7 @@ def clock_refs(dts_text):
         elif prop == 'compatible':
             providers.setdefault(node, {})['compatible'] = '|'.join(
                 re.findall(r'"([^"]*)"', value))
-        elif prop == 'clocks':
+        elif prop in ('clocks', 'assigned-clocks', 'assigned-clock-parents'):
             entries.append((node, nums))
     by_phandle = {data['phandle']: (node, data['cells'])
                   for node, data in providers.items()
