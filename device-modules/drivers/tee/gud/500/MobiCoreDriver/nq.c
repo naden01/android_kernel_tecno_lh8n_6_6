@@ -1139,7 +1139,7 @@ int nq_start(void)
 		snprintf(worker_name, 13, "tee_worker/%d", cnt);
 		l_ctx.tee_worker[cnt] = kthread_create(tee_worker,
 						       (void *)((uintptr_t)cnt),
-						       worker_name);
+						       "%s", worker_name);
 
 		if (IS_ERR(l_ctx.tee_worker[cnt])) {
 			ret = PTR_ERR(l_ctx.tee_worker[cnt]);
