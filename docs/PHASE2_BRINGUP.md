@@ -21,8 +21,12 @@ slot `_b` only. The captured dmesg is from
 - Non-fatal in the same log: Focaltech still rejects `0x8720`, `mtk-dsi`
   still defers for the panel, and the fuel-gauge IRQ request fails.
 
-No Trustonic code was changed: the evidence identifies a driver/firmware
-generation mismatch, not yet the exact fastcall arguments to change.
+The evidence identifies a driver/firmware generation mismatch. Follow-ups:
+`feaa384b6` logs the unsupported `fc_vm_create` and continues NQ start (still
+needs a boot test); `1c3713f7c` drops the bogus panel `vdd-supply` that pointed
+at a syscon; `f5bbbba68` adds `nr-port` to `rt-pd-manager`. No userdata wipe was
+performed. A temporary clock-provider diagnostic is still pending a boot
+capture.
 
 ## UFS/regulator bootloop triage (build #7 retest) — December 6, 2026
 
