@@ -782,7 +782,9 @@ static int fts_get_ic_information(struct fts_ts_data *ts_data)
 
 		FTS_INFO("get ic information, chip id = 0x%02x%02x(cid type=0x%x)",
 			 id[0], id[1], 0);
-		if ((id[0] == 0x87) && ((id[1] == 0x25) || (id[1] == 0xA5)))
+		/* 0x8720 is what this device reports; the 5.10 stack accepts it. */
+		if ((id[0] == 0x87) &&
+		    ((id[1] == 0x20) || (id[1] == 0x25) || (id[1] == 0xA5)))
 			return 0;
 
 		FTS_DEBUG("can't get ic informaton,retry:%d", cnt);
