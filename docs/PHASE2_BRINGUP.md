@@ -1,5 +1,22 @@
 # Phase 2 hardware bringup
 
+## Guard-build bugreport check — December 6, 2026
+
+A live bugreport from `_b` on kernel `#8`, built `2026-12-06 13:46:52 UTC`,
+confirms:
+
+- Trustonic 500 starts successfully: `mcDrvModuleApi version is 8.3`,
+  `t-base-MTK-A64-Android-500a`, `nq_start` succeeds, and the Keymaster TA 401
+  loads.
+- The LCD backlight PWM probe completes and registers one LED, so the endless
+  `-517` retries are gone.
+- The kernel log still records a NULL write at
+  `mtk_crtc_attach_ddp_comp+0xf4` with `x9 = 0` and `WnR = 1`. Disassembly of the
+  CI guard module shows a `cbz` before that DSC store. The loaded
+  `mediatek-drm.ko` therefore appears to predate the guard, despite the new
+  kernel. Reflash `boot`, `vendor_boot` and `dtbo` from the same CI run before
+  concluding that the guard itself failed.
+
 ## First real 6.6 `_b` boot log — December 6, 2026
 
 A temporary debug vendor ramdisk (adb key plus `service.adb.root=1`) was used on

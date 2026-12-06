@@ -1,5 +1,15 @@
 # Build and port status
 
+## Live bugreport on the guard build — December 6, 2026
+
+A `_b` bugreport on kernel `#8` (`13:46:52 UTC`) shows Trustonic 500 working
+(`8.3`, `500a`, `nq_start` success, Keymaster TA 401) and the LCD backlight PWM
+probe succeeding. It still contains the NULL DSC write at
+`mtk_crtc_attach_ddp_comp+0xf4` (`x9 = 0`, write fault). The guard module’s
+disassembly has a `cbz` before that store, so the loaded `mediatek-drm.ko`
+likely predates the guard. Reflash `boot`, `vendor_boot` and `dtbo` from one CI
+run before treating this as a guard failure.
+
 ## 6.6 `_b` boot captured — December 6, 2026
 
 A root adb window on slot `_b` produced the first real log from the 6.6 kernel
