@@ -1410,15 +1410,9 @@ int nq_start(void)
 		return ret;
 	}
 
-	/*
-	 * Create the VM. The 500a Kinibi firmware on this device does not
-	 * implement MC_FC_VM_CREATE and returns MC_FC_RET_ERR_INVALID; the
-	 * 500 driver works without it, so continue on that older firmware.
-	 */
+	/* Create the VM */
 	ret = fc_vm_create();
-	if (ret == -EINVAL)
-		mc_dev_info("VM create unsupported by TEE firmware, continuing");
-	else if (ret)
+	if (ret)
 		return ret;
 
 	/* Logging */
