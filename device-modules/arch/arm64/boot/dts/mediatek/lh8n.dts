@@ -5186,7 +5186,7 @@
 				compatible = "mediatek,mt6359p-regulator";
 				phandle = <0x194>;
 
-				buck_vs1 {
+				buck-vs1 {
 					regulator-name = "vs1";
 					regulator-min-microvolt = "", "\f5";
 					regulator-max-microvolt = <0x2191c0>;
@@ -5195,7 +5195,7 @@
 					phandle = <0x195>;
 				};
 
-				buck_vgpu11 {
+				buck-vgpu11 {
 					regulator-name = "vgpu11";
 					regulator-min-microvolt = <0x61a80>;
 					regulator-max-microvolt = <0x123716>;
@@ -5206,7 +5206,7 @@
 					phandle = <0x29>;
 				};
 
-				buck_vmodem {
+				buck-vmodem {
 					regulator-name = "vmodem";
 					regulator-min-microvolt = <0x61a80>;
 					regulator-max-microvolt = <0x10c8e0>;
@@ -5215,7 +5215,7 @@
 					phandle = <0x196>;
 				};
 
-				buck_vpu {
+				buck-vpu {
 					regulator-name = "vpu";
 					regulator-min-microvolt = <0x61a80>;
 					regulator-max-microvolt = <0x123716>;
@@ -5226,7 +5226,7 @@
 					phandle = <0x74>;
 				};
 
-				buck_vcore {
+				buck-vcore {
 					regulator-name = "vcore";
 					regulator-min-microvolt = <0x7b98a>;
 					regulator-max-microvolt = <0x13d620>;
@@ -5237,7 +5237,7 @@
 					phandle = <0x66>;
 				};
 
-				buck_vs2 {
+				buck-vs2 {
 					regulator-name = "vs2";
 					regulator-min-microvolt = "", "\f5";
 					regulator-max-microvolt = <0x186a00>;
@@ -5246,7 +5246,7 @@
 					phandle = <0x197>;
 				};
 
-				buck_vpa {
+				buck-vpa {
 					regulator-name = "vpa";
 					regulator-min-microvolt = <0x7a120>;
 					regulator-max-microvolt = <0x37b1d0>;
@@ -5254,7 +5254,7 @@
 					phandle = <0x198>;
 				};
 
-				buck_vproc2 {
+				buck-vproc2 {
 					regulator-name = "vproc2";
 					regulator-min-microvolt = <0x61a80>;
 					regulator-max-microvolt = <0x123716>;
@@ -5265,7 +5265,7 @@
 					phandle = <0x2a>;
 				};
 
-				buck_vproc1 {
+				buck-vproc1 {
 					regulator-name = "vproc1";
 					regulator-min-microvolt = <0x61a80>;
 					regulator-max-microvolt = <0x123716>;
@@ -5275,14 +5275,14 @@
 					phandle = <0x96>;
 				};
 
-				buck_vcore_sshub {
+				buck-vcore-sshub {
 					regulator-name = "vcore_sshub";
 					regulator-min-microvolt = <0x61a80>;
 					regulator-max-microvolt = <0x123716>;
 					phandle = <0x199>;
 				};
 
-				ldo_vaud18 {
+				ldo-vaud18 {
 					regulator-name = "vaud18";
 					regulator-min-microvolt = <0x1b7740>;
 					regulator-max-microvolt = <0x1b7740>;
@@ -5290,7 +5290,7 @@
 					phandle = <0x19a>;
 				};
 
-				ldo_vibr {
+				ldo-vibr {
 					regulator-name = "vibr";
 					regulator-min-microvolt = <0x124f80>;
 					regulator-max-microvolt = <0x325aa0>;
@@ -5298,7 +5298,7 @@
 					phandle = <0xc3>;
 				};
 
-				ldo_vrf12 {
+				ldo-vrf12 {
 					regulator-name = "vrf12";
 					regulator-min-microvolt = <0x10c8e0>;
 					regulator-max-microvolt = <0x13d620>;
@@ -5307,7 +5307,7 @@
 					phandle = <0x19b>;
 				};
 
-				ldo_vusb {
+				ldo-vusb {
 					regulator-name = "vusb";
 					regulator-min-microvolt = <0x2dc6c0>;
 					regulator-max-microvolt = <0x2dc6c0>;
@@ -5316,7 +5316,7 @@
 					phandle = <0x19c>;
 				};
 
-				ldo_vsram_proc2 {
+				ldo-vsram-proc2 {
 					regulator-name = "vsram_proc2";
 					regulator-min-microvolt = <0x7a120>;
 					regulator-max-microvolt = <0x13bdb6>;
@@ -5326,7 +5326,7 @@
 					phandle = <0x2c>;
 				};
 
-				ldo_vio18 {
+				ldo-vio18 {
 					regulator-name = "vio18";
 					regulator-min-microvolt = <0x19f0a0>;
 					regulator-max-microvolt = <0x1cfde0>;
@@ -5335,7 +5335,7 @@
 					phandle = <0x19d>;
 				};
 
-				ldo_vcamio {
+				ldo-vcamio {
 					regulator-name = "vcamio";
 					regulator-min-microvolt = <0x19f0a0>;
 					regulator-max-microvolt = <0x1cfde0>;
@@ -5343,7 +5343,7 @@
 					phandle = <0x50>;
 				};
 
-				ldo_vcn18 {
+				ldo-vcn18 {
 					regulator-name = "vcn18";
 					regulator-min-microvolt = <0x1b7740>;
 					regulator-max-microvolt = <0x1b7740>;
@@ -5351,7 +5351,7 @@
 					phandle = <0x19e>;
 				};
 
-				ldo_vfe28 {
+				ldo-vfe28 {
 					regulator-name = "vfe28";
 					regulator-min-microvolt = <0x2ab980>;
 					regulator-max-microvolt = <0x2ab980>;
@@ -5359,7 +5359,7 @@
 					phandle = <0x19f>;
 				};
 
-				ldo_vcn13 {
+				ldo-vcn13 {
 					regulator-name = "vcn13";
 					regulator-min-microvolt = <0xdbba0>;
 					regulator-max-microvolt = <0x13d620>;
@@ -5367,7 +5367,7 @@
 					phandle = <0x1a0>;
 				};
 
-				ldo_vcn33_1_bt {
+				ldo-vcn33-1-bt {
 					regulator-name = "vcn33_1_bt";
 					regulator-min-microvolt = <0x2ab980>;
 					regulator-max-microvolt = <0x3567e0>;
@@ -5375,7 +5375,7 @@
 					phandle = <0x1a1>;
 				};
 
-				ldo_vcn33_1_wifi {
+				ldo-vcn33-1-wifi {
 					regulator-name = "vcn33_1_wifi";
 					regulator-min-microvolt = <0x2ab980>;
 					regulator-max-microvolt = <0x3567e0>;
@@ -5383,7 +5383,7 @@
 					phandle = <0x1a2>;
 				};
 
-				ldo_vaux18 {
+				ldo-vaux18 {
 					regulator-name = "vaux18";
 					regulator-min-microvolt = <0x1b7740>;
 					regulator-max-microvolt = <0x1b7740>;
@@ -5392,7 +5392,7 @@
 					phandle = <0x1a3>;
 				};
 
-				ldo_vsram_others {
+				ldo-vsram-others {
 					regulator-name = "vsram_others";
 					regulator-min-microvolt = <0x7a120>;
 					regulator-max-microvolt = <0x13bdb6>;
@@ -5402,7 +5402,7 @@
 					phandle = <0x1a4>;
 				};
 
-				ldo_vefuse {
+				ldo-vefuse {
 					regulator-name = "vefuse";
 					regulator-min-microvolt = <0x19f0a0>;
 					regulator-max-microvolt = <0x1e8480>;
@@ -5410,7 +5410,7 @@
 					phandle = <0x1a5>;
 				};
 
-				ldo_vxo22 {
+				ldo-vxo22 {
 					regulator-name = "vxo22";
 					regulator-min-microvolt = <0x1b7740>;
 					regulator-max-microvolt = <0x2191c0>;
@@ -5419,7 +5419,7 @@
 					phandle = <0x1a6>;
 				};
 
-				ldo_vrfck {
+				ldo-vrfck {
 					regulator-name = "vrfck";
 					regulator-min-microvolt = <0x12ebc0>;
 					regulator-max-microvolt = <0x186a00>;
@@ -5427,7 +5427,7 @@
 					phandle = <0x1a7>;
 				};
 
-				ldo_vbif28 {
+				ldo-vbif28 {
 					regulator-name = "vbif28";
 					regulator-min-microvolt = <0x2ab980>;
 					regulator-max-microvolt = <0x2ab980>;
@@ -5435,7 +5435,7 @@
 					phandle = <0x1a8>;
 				};
 
-				ldo_vio28 {
+				ldo-vio28 {
 					regulator-name = "vio28";
 					regulator-min-microvolt = <0x2ab980>;
 					regulator-max-microvolt = <0x325aa0>;
@@ -5444,7 +5444,7 @@
 					phandle = <0x1a9>;
 				};
 
-				ldo_vemc {
+				ldo-vemc {
 					regulator-name = "vemc";
 					regulator-min-microvolt = <0x2625a0>;
 					regulator-max-microvolt = <0x325aa0>;
@@ -5453,7 +5453,7 @@
 					phandle = <0x7f>;
 				};
 
-				ldo_vcn33_2_bt {
+				ldo-vcn33-2-bt {
 					regulator-name = "vcn33_2_bt";
 					regulator-min-microvolt = <0x2ab980>;
 					regulator-max-microvolt = <0x3567e0>;
@@ -5461,7 +5461,7 @@
 					phandle = <0x1aa>;
 				};
 
-				ldo_vcn33_2_wifi {
+				ldo-vcn33-2-wifi {
 					regulator-name = "vcn33_2_wifi";
 					regulator-min-microvolt = <0x2ab980>;
 					regulator-max-microvolt = <0x3567e0>;
@@ -5469,7 +5469,7 @@
 					phandle = <0x1ab>;
 				};
 
-				ldo_va12 {
+				ldo-va12 {
 					regulator-name = "va12";
 					regulator-min-microvolt = <0x124f80>;
 					regulator-max-microvolt = <0x13d620>;
@@ -5478,7 +5478,7 @@
 					phandle = <0x1ac>;
 				};
 
-				ldo_va09 {
+				ldo-va09 {
 					regulator-name = "va09";
 					regulator-min-microvolt = "", "\f5";
 					regulator-max-microvolt = <0x124f80>;
@@ -5487,7 +5487,7 @@
 					phandle = <0x1ad>;
 				};
 
-				ldo_vrf18 {
+				ldo-vrf18 {
 					regulator-name = "vrf18";
 					regulator-min-microvolt = <0x19f0a0>;
 					regulator-max-microvolt = <0x1b9e50>;
@@ -5495,7 +5495,7 @@
 					phandle = <0x1ae>;
 				};
 
-				ldo_vsram_md {
+				ldo-vsram-md {
 					regulator-name = "vsram_md";
 					regulator-min-microvolt = <0x7a120>;
 					regulator-max-microvolt = <0x13bdb6>;
@@ -5504,7 +5504,7 @@
 					phandle = <0x97>;
 				};
 
-				ldo_vufs {
+				ldo-vufs {
 					regulator-name = "vufs";
 					regulator-min-microvolt = <0x19f0a0>;
 					regulator-max-microvolt = <0x1cfde0>;
@@ -5513,7 +5513,7 @@
 					phandle = <0x1af>;
 				};
 
-				ldo_vm18 {
+				ldo-vm18 {
 					regulator-name = "vm18";
 					regulator-min-microvolt = <0x19f0a0>;
 					regulator-max-microvolt = <0x1cfde0>;
@@ -5522,7 +5522,7 @@
 					phandle = <0x1b0>;
 				};
 
-				ldo_vbbck {
+				ldo-vbbck {
 					regulator-name = "vbbck";
 					regulator-min-microvolt = <0x10c8e0>;
 					regulator-max-microvolt = <0x124f80>;
@@ -5530,7 +5530,7 @@
 					phandle = <0x1b1>;
 				};
 
-				ldo_vsram_proc1 {
+				ldo-vsram-proc1 {
 					regulator-name = "vsram_proc1";
 					regulator-min-microvolt = <0x7a120>;
 					regulator-max-microvolt = <0x13bdb6>;
@@ -5540,14 +5540,14 @@
 					phandle = <0x2b>;
 				};
 
-				ldo_vsram_others_sshub {
+				ldo-vsram-others-sshub {
 					regulator-name = "vsram_others_sshub";
 					regulator-min-microvolt = <0x7a120>;
 					regulator-max-microvolt = <0x123716>;
 					phandle = <0x1b2>;
 				};
 
-				isnk_load {
+				isink_load {
 					regulator-name = "isnk_load";
 					phandle = <0x1b3>;
 				};
@@ -7567,48 +7567,48 @@
 		mt6359dcxo = "/pwrap@10026000/mt6359p/mt6359dcxo";
 		mtk_ts_pmic = "/pwrap@10026000/mt6359p/mtk_ts_pmic";
 		mt6359pregulator = "/pwrap@10026000/mt6359p/mt6359pregulator";
-		mt6359p_vs1_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck_vs1";
-		mt6359p_vgpu11_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck_vgpu11";
-		mt6359p_vmodem_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck_vmodem";
-		mt6359p_vpu_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck_vpu";
-		mt6359p_vcore_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck_vcore";
-		mt6359p_vs2_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck_vs2";
-		mt6359p_vpa_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck_vpa";
-		mt6359p_vproc2_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck_vproc2";
-		mt6359p_vproc1_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck_vproc1";
-		mt6359p_vcore_sshub_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck_vcore_sshub";
-		mt6359p_vaud18_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vaud18";
-		mt6359p_vibr_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vibr";
-		mt6359p_vrf12_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vrf12";
-		mt6359p_vusb_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vusb";
-		mt6359p_vsram_proc2_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vsram_proc2";
-		mt6359p_vio18_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vio18";
-		mt6359p_vcamio_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vcamio";
-		mt6359p_vcn18_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vcn18";
-		mt6359p_vfe28_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vfe28";
-		mt6359p_vcn13_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vcn13";
-		mt6359p_vcn33_1_bt_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vcn33_1_bt";
-		mt6359p_vcn33_1_wifi_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vcn33_1_wifi";
-		mt6359p_vaux18_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vaux18";
-		mt6359p_vsram_others_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vsram_others";
-		mt6359p_vefuse_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vefuse";
-		mt6359p_vxo22_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vxo22";
-		mt6359p_vrfck_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vrfck";
-		mt6359p_vbif28_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vbif28";
-		mt6359p_vio28_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vio28";
-		mt6359p_vemc_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vemc";
-		mt6359p_vcn33_2_bt_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vcn33_2_bt";
-		mt6359p_vcn33_2_wifi_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vcn33_2_wifi";
-		mt6359p_va12_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_va12";
-		mt6359p_va09_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_va09";
-		mt6359p_vrf18_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vrf18";
-		mt6359p_vsram_md_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vsram_md";
-		mt6359p_vufs_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vufs";
-		mt6359p_vm18_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vm18";
-		mt6359p_vbbck_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vbbck";
-		mt6359p_vsram_proc1_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vsram_proc1";
-		mt6359p_vsram_others_sshub_ldo = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo_vsram_others_sshub";
-		mt6359p_isnk_load = "/pwrap@10026000/mt6359p/mt6359pregulator/isnk_load";
+		mt6359p_vs1_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck-vs1";
+		mt6359p_vgpu11_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck-vgpu11";
+		mt6359p_vmodem_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck-vmodem";
+		mt6359p_vpu_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck-vpu";
+		mt6359p_vcore_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck-vcore";
+		mt6359p_vs2_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck-vs2";
+		mt6359p_vpa_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck-vpa";
+		mt6359p_vproc2_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck-vproc2";
+		mt6359p_vproc1_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck-vproc1";
+		mt6359p_vcore_sshub_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/buck-vcore-sshub";
+		mt6359p_vaud18_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vaud18";
+		mt6359p_vibr_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vibr";
+		mt6359p_vrf12_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vrf12";
+		mt6359p_vusb_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vusb";
+		mt6359p_vsram_proc2_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vsram-proc2";
+		mt6359p_vio18_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vio18";
+		mt6359p_vcamio_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vcamio";
+		mt6359p_vcn18_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vcn18";
+		mt6359p_vfe28_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vfe28";
+		mt6359p_vcn13_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vcn13";
+		mt6359p_vcn33_1_bt_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vcn33-1-bt";
+		mt6359p_vcn33_1_wifi_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vcn33-1-wifi";
+		mt6359p_vaux18_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vaux18";
+		mt6359p_vsram_others_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vsram-others";
+		mt6359p_vefuse_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vefuse";
+		mt6359p_vxo22_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vxo22";
+		mt6359p_vrfck_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vrfck";
+		mt6359p_vbif28_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vbif28";
+		mt6359p_vio28_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vio28";
+		mt6359p_vemc_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vemc";
+		mt6359p_vcn33_2_bt_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vcn33-2-bt";
+		mt6359p_vcn33_2_wifi_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vcn33-2-wifi";
+		mt6359p_va12_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-va12";
+		mt6359p_va09_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-va09";
+		mt6359p_vrf18_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vrf18";
+		mt6359p_vsram_md_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vsram-md";
+		mt6359p_vufs_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vufs";
+		mt6359p_vm18_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vm18";
+		mt6359p_vbbck_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vbbck";
+		mt6359p_vsram_proc1_reg = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vsram-proc1";
+		mt6359p_vsram_others_sshub_ldo = "/pwrap@10026000/mt6359p/mt6359pregulator/ldo-vsram-others-sshub";
+		mt6359p_isnk_load = "/pwrap@10026000/mt6359p/mt6359pregulator/isink_load";
 		mt6359prtc = "/pwrap@10026000/mt6359p/mt6359prtc";
 		fg_init = "/pwrap@10026000/mt6359p/mt6359prtc/fg_init";
 		fg_soc = "/pwrap@10026000/mt6359p/mt6359prtc/fg_soc";

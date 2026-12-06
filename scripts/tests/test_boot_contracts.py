@@ -492,6 +492,26 @@ int main(void)
                    for line in lines if line.startswith('obj-m += ')]
         self.assertEqual(modules, sorted(modules))
 
+    def test_pmic_regulator_child_names_match_driver(self):
+        """MT6359P children must use the 6.6 names the regulator driver matches."""
+        lines = (DM / 'arch/arm64/boot/dts/mediatek/lh8n.dts').read_text().splitlines()
+        start = next(i for i, line in enumerate(lines)
+                     if line.strip() == 'mt6359pregulator {')
+        depth, children = 0, []
+        for line in lines[start:]:
+            depth += line.count('{') - line.count('}')
+            if depth >= 2:
+                match = re.match(r'\s+([A-Za-z0-9_]+) \{', line)
+                if match:
+                    children.append(match.group(1))
+            if depth == 0:
+                break
+        driver = (DM / 'drivers/regulator/mt6359p-regulator.c').read_text()
+        names = set(re.findall(r'MT6359P_[A-Z0-9_]+\(\s*"([^"]+)"', driver))
+        names.update(re.findall(r'of_match_ptr\("([^"]+)"\)', driver))
+        self.assertTrue(children)
+        self.assertEqual([child for child in children if child not in names], [])
+
     def test_merged_board_dt(self):
         """Check the PMIC resource and retain the audited XO/stereo bindings."""
         dts = DM / 'arch/arm64/boot/dts/mediatek'
@@ -527,7 +547,7 @@ int main(void)
             self.assertEqual(get('/i2c@11e01000/mt6360_pmu@34/chg', 'bootmode'),
                              get('/chosen', 'phandle'))
             self.assertEqual(get('/mmdvfs', '_vcore-supply'),
-                             get('/pwrap@10026000/mt6359p/mt6359pregulator/buck_vcore',
+                             get('/pwrap@10026000/mt6359p/mt6359pregulator/buck-vcore',
                                  'phandle'))
             self.assertEqual(get('/emiisu', 'status', 's'), ['disabled'])
             self.assertEqual(get('/i2c@11cb0000/nfc@08', 'status', 's'), ['disabled'])
