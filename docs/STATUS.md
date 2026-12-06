@@ -1,6 +1,19 @@
 # Build and port status
 
-## On-device boot result — December 5, 2026
+## On-device boot result — December 6, 2026
+
+A newer ramoops console (`console-ramoops-0-1`, build `#6`, built
+`2026-12-05 23:41:04 UTC`) reaches 2.70 s and panics in the HL7138 probe. That
+image predates the `83e97eb82` charger drvdata fix. The same pass also corrected
+the IOMMU `mediatek,smi-supply`, CMDQ `default-tokens`, MT6360/MTK-CTD,
+`extcon_usb` VBUS and duplicate `pd_adapter` bindings, and made the generated
+port Makefile deterministic. See
+[Console triage](PHASE2_BRINGUP.md#console-console-ramoops-0-1-triage--december-6-2026).
+A fresh boot test with an image containing these changes is still required;
+the Trustonic `fc_vm_create` and Focaltech `0x8720` rejections remain
+unresolved pending working-device evidence.
+
+## Earlier on-device boot result — December 5, 2026
 
 The supplied ramoops console from the December 4 build records first-stage
 `init` exiting with status 127 and a kernel panic at about 0.65 seconds. This

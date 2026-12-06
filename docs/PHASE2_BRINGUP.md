@@ -1,5 +1,57 @@
 # Phase 2 hardware bringup
 
+## Console `console-ramoops-0-1` triage — December 6, 2026
+
+Input: `/home/naze/console-ramoops-0-1`, 1721 lines. Kernel
+`6.6.118-android15-8-g4d05d8779bfd-4k` build `#6`, built
+`2026-12-05 23:41:04 UTC`. The log ends in an mrdump panic at 2.70 s.
+
+### Fixed in this pass
+
+| Finding | Root cause | Change |
+| --- | --- | --- |
+| HL7138 NULL dereference in `__hl7138_i2c_read_block` from `hl7138_rfc_reset` | `charger_device_register()` stored the chip pointer only in `dev` drvdata, while `charger_dev_get_drvdata()` reads `charger_device::driver_data`. | Already fixed at HEAD by `83e97eb82` (`chg_dev->driver_data = devdata`). The log predates that commit by ~27 minutes, so the same oops is expected from this image. Verified in source; not yet boot-tested. |
+| `mtk_iommu: can't find smicomm_node phase1`, probe `-22` | The decompiled 5.10 LARB/common nodes only had `mediatek,smi`. `mtk_iommu.c` and `mtk-smi.c` read `mediatek,smi-supply` with one cell per phandle. | Added `mediatek,smi-supply` beside every existing `mediatek,smi`, preserving each phandle and adding the required `0` power-domain argument. The old property stays for `mtk-pm-domains.c`/SCPSYS. |
+| `[cmdq][err] no default tokens:-22` | The 5.10 node used `default_tokens` with big-endian raw byte pairs. The 6.6 mailbox driver reads `default-tokens` as a `u16` array. | Replaced it with `/bits/ 16 <0x02bc 0x02bd 0x02be 0x02bf 0x02c0 0x02c6 0x02c7>`. |
+| `mt6360_pmu_chg_probe: can't parse phandle bc12-ref` / `can't parse bc12_sel` | 5.10 property names `bc12_ref` and `bc12_sel`. | Renamed the charger phandle to `bc12-ref`; the referenced `mtk_ctd` node now supplies `nr-port`, `chg-name-port0`, `bc12-sel-port0`, `bc12-psy-port0`. |
+| `mtk_ctd: Failed to read bc12-sel-port0` / `Failed to get bc12-psy-port0` | Same stale `mtk_ctd` binding. | Same `mtk_ctd` change; `bc12-psy-port0` points at the MT6360 charger (`0x58`). |
+| `mtk-extcon-usb: failed to init vbus` | `extcon_usb` lacked `vbus-supply`, so `extcon-mtk-usb.c` returned `-EINVAL` before GPIO init. | Added `vbus-supply = <0x173>` (the MT6360 `usb-otg-vbus` regulator), `vbus-voltage = <5000000>`, `vbus-current = <1800000>` matching `mt6833.dts`. |
+| Duplicate `/class/Charging_Adapter/pd_adapter` and `adapter-name` `-22` | Two `pd_adapter` nodes (base DT and overlay `fragment@42`) both registered the fallback name; the property was `adapter_name`. | Renamed the property to `adapter-name` in both nodes and disabled the redundant overlay instance. |
+
+### Investigated, not changed
+
+- **Trustonic TEE `-22`:** `fc_vm_create` reached the TEE but `fc.out.ret` was
+  `1` (`MC_FC_RET_ERR_INVALID`), so `NQ start` failed. The log gives no 5.10
+  comparison, and changing the fastcall without knowing what the working 5.10
+  TEE accepted would be a guess. Needs a working-device TEE log or a 6.6
+  Trustonic reference before code changes.
+- **Focaltech `chip id = 0x8720`, probe `-5`:** `fts_get_ic_information()`
+  whitelists only `0x8725`/`0x87A5`, so it returns `-EIO`. The stock 5.10 module
+  inventory advertises both `FT8720` and `FT8726` compatibles, so the 6.6 port's
+  whitelist may be too narrow, but the working device's actual chip id has not
+  been captured. No code change.
+- **CMDQ `channel request fail:-2 idx:1`:** this is the optional hardware-trace
+  client. The GCE node has a single `mboxes` entry (the same shape as the 6.6
+  `mt6833.dts` reference), so index 1 cannot be requested; the driver handles
+  the NULL and continues. The `default-tokens` error above is the functional
+  CMDQ issue and is fixed.
+- **SPMI IRQ/resource noise:** the 6.6 SPMI driver attempts optional PMIF-M2,
+  PMIF-P and RCS resources/IRQs that the LH8n 5.10 node does not describe. The
+  same-tree `mt6833.dts` node also has only `pmif`/`pmifmpu`/`spmimst` and one
+  `pmif_irq`, and the PMIC probe later succeeds (`chip id=0x15`), so this is not
+  a confirmed LH8n-specific regression.
+- **`mtk-dsi: Waiting for bridge or panel driver`:** repeated deferred probes
+  while the panel module loads. The panic at 2.70 s cuts the log off before the
+  panel can bind; not enough evidence to change panel/DSI code.
+
+### Verification limits
+
+`bash scripts/apply_lh8n_ports.sh` and `git diff --check` pass. The full
+boot-contract suite could not run here because `clang`, `dtc`, `fdtoverlay`,
+`fdtget`, `make` and `llvm-nm` are unavailable on this host. The new
+Makefile-order regression and all existing tests still need a run on the CI or a
+toolchain host. Nothing in this section is an on-device boot confirmation.
+
 ## New console: MMQoS NULL dereference — December 5, 2026
 
 The new `console-ramoops-0` (SHA256
