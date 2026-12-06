@@ -11111,10 +11111,17 @@ void xm_scsi_register(struct ufs_hba *hba)
 
 	ufs_dev_wlun_template.gendrv.bus = hba->host->shost_gendev.bus;
 	ret = driver_register(&ufs_dev_wlun_template.gendrv);
-	if (ret)
+	if (ret == -EBUSY) {
+		/* The 6.6 GKI UFS core already registered this driver. */
+		pr_info("ufs wlun pm driver already registered\n");
+		return;
+	}
+	if (ret) {
 		pr_err("ufs wlun pm driver_register failed with error code: %d", ret);
+		return;
+	}
 
-	pr_err("ufs wlun pm driver_register pass: %s", __func__);
+	pr_info("ufs wlun pm driver_register pass: %s", __func__);
 }
 
 void ufshcd_resume_complete(struct device *dev)
