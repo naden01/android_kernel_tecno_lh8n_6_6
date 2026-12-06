@@ -3777,6 +3777,7 @@
 		mediatek,mux_mdp = "TOP_MMPLL_D5_D2", "TOP_MMPLL_D4_D2", "TOP_MAINPLL_D5", "TOP_TVDPLL_CK";
 		mediatek,mux_ccu = "TOP_MMPLL_D5_D2", "TOP_MAINPLL_D6", "TOP_MMPLL_D7", "TOP_UNIVPLL_D5";
 		dvfsrc-vcore-supply = <0x2e>;
+		_vcore-supply = <0x66>;
 		mediatek,support_hopping = "clk_mmpll_ck";
 		mediatek,hopping_clk_mmpll_ck = <0x887ea080 0xa3e9ab80 0xa3e9ab80 0xa3e9ab80>;
 		mediatek,action = <0x01>;
