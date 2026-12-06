@@ -1,6 +1,22 @@
 # Build and port status
 
-## On-device boot result — December 6, 2026 (build #6, 00:58 UTC)
+## On-device boot result — December 6, 2026 (build #7, 02:19 UTC)
+
+`console-ramoops-0` now reaches 2.96 s. The panel-bias I2C conflict is gone
+(`mtk_drm_gateic_init ret:0`) and all 13 LARBs bind. The fatal chain moved to
+EMI MPU: the v2 driver reads `ctrl-intf`/`clear-md`, but the board only had the
+5.10 underscore names, so probe returned `-ENXIO` and `emi_mpu_test` aborted
+first-stage init. Fixed in `475599920`; `049bdfe00` makes the debug-only
+`emi_mpu_test` init non-fatal and NULL-guards its exit.
+
+The same pass fixed the duplicate UFS `ufs_device_wlun` registration
+(`de14b2c61`), disabled the non-ACKing HL7138 slave at `0x54`, and added MT6360
+`pwr-off-seq` (`520c22b92`). The clock audit found no out-of-range DT clock
+index; all 21 runtime `invalid clock index N` values equal a provider's
+registered count. Remaining: Trustonic, Focaltech, DSI deferral, fuel-gauge IRQ,
+clock-buffer MFD `of_node`, SPMI noise, and optional MMDVFS debug supplies.
+
+## Earlier on-device boot result (build #6, 00:58 UTC)
 
 The latest ramoops console (`console-ramoops-0`) reaches 2.79 s. HL7138 now
 probes successfully, confirming the `83e97eb82` charger drvdata fix. The panic

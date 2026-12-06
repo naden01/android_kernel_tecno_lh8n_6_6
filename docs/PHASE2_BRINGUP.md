@@ -6,7 +6,29 @@ Input: `/home/naze/console-ramoops-0`, 1577 lines. Kernel build `#6`, built
 `2026-12-06 00:58:14 UTC`. It reaches 2.79 s, then first-stage `init` exits 127
 and the kernel panics.
 
-### Resolved
+### Build #7 (02:19 UTC)
+
+Input: same path, 1725 lines, build `#7`, built `2026-12-06 02:19:38 UTC`. It
+reaches 2.96 s. The panel-bias I2C conflict and IOMMU probe errors are gone:
+`mtk_drm_gateic_init ret:0` and all 13 LARBs bind.
+
+| Finding | Root cause | Change |
+| --- | --- | --- |
+| Panic after `emi_mpu_test` | The v2 EMI MPU driver reads `ctrl-intf`/`clear-md`; the board had only `ctrl_intf`/`clear_md`. Probe returned `-ENXIO`, the test module could not find the driver, and init exited 127. | `475599920` adds the 6.6 names beside the old ones. `049bdfe00` makes the debug-only test init log and return 0, with a NULL-guarded exit. |
+| `Driver 'ufs_device_wlun' is already registered` | The Xiaomi UFS copy registered the same driver name as the 6.6 GKI UFS core. | `de14b2c61` treats `-EBUSY` as already registered and stops printing a misleading pass line. |
+| HL7138 slave `0x54` I2C ACK error | The `0x54` part does not respond; `0x55` master and `0x66` slave probe successfully. | `520c22b92` disables the unpopulated `0x54` node. |
+| MT6360 regulator `Failed to parse pwr-off-seq` | The driver reads `pwr-off-seq`; the node lacked it. | `520c22b92` adds `[00 00 00 00]`, matching the MT6833 reference. `sdcard-hlact` is left at its documented default. |
+
+The clock audit was repeated against the build #7 log. Every clock specifier is
+still below its provider's registered count, and the 21 reported indices are
+exactly the providers' counts (one-past-the-end probes). A diagnostic rebuild
+was not possible without an on-device capture.
+
+Still unresolved from this log: Trustonic `fc_vm_create`, Focaltech `0x8720`,
+DSI panel deferral, fuel-gauge IRQ request, clock-buffer MFD `of_node`, SPMI
+noise, and optional MMDVFS debug supplies.
+
+### Build #6 fixes
 
 | Finding | Root cause | Change |
 | --- | --- | --- |
