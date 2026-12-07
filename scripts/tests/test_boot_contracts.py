@@ -627,6 +627,9 @@ int main(void)
             self.assertEqual(get(emimpu, 'ctrl-intf'), ['1'])
             self.assertEqual(get(emimpu, 'clear-md'), ['1fc', '80000000', '1'])
             self.assertIn('clk_fhctl', get('/gpufreq', 'clock-names', 's'))
+            apmixedsys = get('/__symbols__', 'apmixedsys_clk', 's')[0]
+            self.assertEqual(get('/gpufreq', 'clocks')[-2:],
+                             [get(apmixedsys, 'phandle')[0], '9'])
             dramc = '/dramc@10230000'
             for prop, value in [('fmeter-version', ['1']), ('mr4-version', ['1']),
                                 ('mr4-rg', ['90', 'ffff', '0']), ('crystal-freq', ['34']),
