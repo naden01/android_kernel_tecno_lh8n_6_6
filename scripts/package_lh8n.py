@@ -110,6 +110,16 @@ for src in DTMOD.glob('modules.load.*'):
         late = [n for n in LATE if n in built and n not in list_used]
         keep = early + keep + late
         used.update(early + late)
+        # A stock alias and an EARLY native name can resolve to the same .ko.
+        # Keep the first entry so init does not insmod the same module twice.
+        seen, deduped = set(), []
+        for name in keep:
+            real = resolve(name) or name
+            if real in seen:
+                continue
+            seen.add(real)
+            deduped.append(name)
+        keep = deduped
     (PKG / 'modules' / src.name).write_text('\n'.join(keep) + '\n')
 
 # Stage modules into the right partition
