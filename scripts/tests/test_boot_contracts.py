@@ -630,6 +630,11 @@ int main(void)
             apmixedsys = get('/__symbols__', 'apmixedsys_clk', 's')[0]
             self.assertEqual(get('/gpufreq', 'clocks')[-2:],
                              [get(apmixedsys, 'phandle')[0], '9'])
+            disp = '/dispsys_config@14000000'
+            names = get(disp, 'gce-event-names', 's')
+            events = get(disp, 'gce-events')
+            self.assertEqual(events[names.index('mml_disp_done_event') * 2 + 1],
+                             '2bb')
             dramc = '/dramc@10230000'
             for prop, value in [('fmeter-version', ['1']), ('mr4-version', ['1']),
                                 ('mr4-rg', ['90', 'ffff', '0']), ('crystal-freq', ['34']),
