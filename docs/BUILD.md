@@ -155,8 +155,8 @@ CI uses `scripts/build_flashable_images.py` to produce `boot.img`,
 Its `PRESERVE` list already includes `gf_spi_tee.ko`, `snd-soc-fs1599.ko`, and
 `flashlights-aw36515.ko`; dependencies are ordered with `depmod` metadata.
 The `missing load entries` message compares stock list entries against available
-6.6 modules. See [the current status](STATUS.md#known-limitations) for the 13
-unmatched entries; they are not 13 failed module builds.
+6.6 modules. See [the current status](STATUS.md#known-limitations) for the 12
+unmatched entries; they are not failed module builds.
 
 `scripts/repack_images_lineage.py --strip-recovery` builds the reduced vendor
 ramdisk variant discussed in `FLASH_TEST.md` and

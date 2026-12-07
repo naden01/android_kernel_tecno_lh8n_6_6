@@ -214,13 +214,14 @@ observations below are retained with their historical context.
   (`GAP_MATRIX.md`, `RE_DEEP_DIVE.md`). Reconstructed ports are buildable, but
   their runtime coverage varies; source availability and successful compilation
   are not proof of full stock behavior.
-- Packaging reports **13 stock load-list entries without a matching built `.ko`**:
-  `mkp.ko`, `dbgtop-drm.ko`, `mtk-lpm-dbg-mt6833.ko`, `mtk_mm_heap.ko`,
-  `mtk-mml-legacy.ko`, `et5904.ko`, `meta.ko`, `regmap-spmi.ko`,
-  `mtk-mmc-autok.ko`, `pidmap.ko`, `isee.ko`, `rt-regmap.ko`, and
-  `rt4831a_drv.ko`. This is the stock-list-to-build comparison, not a report of
-  13 failed builds or 13 built modules missing from the package. The same list
-  appeared in the earlier green run `47052845025`.
+- Packaging reports **12 stock load-list entries without a matching built `.ko`**:
+  `mkp.ko`, `dbgtop-drm.ko`, `mtk_mm_heap.ko`, `mtk-mml-legacy.ko`,
+  `et5904.ko`, `meta.ko`, `regmap-spmi.ko`, `mtk-mmc-autok.ko`, `pidmap.ko`,
+  `isee.ko`, `rt-regmap.ko`, and `rt4831a_drv.ko`. This is the
+  stock-list-to-build comparison, not a report of 12 failed builds or 12 built
+  modules missing from the package. CI run `47831287344` reports the same list.
+  `et5904.ko` remains a real functional gap: it supplies `ET5904LDO16` to
+  `panel1@0` and the camera LDOs and still needs a 6.6 driver port.
 - Fingerprint TA communication, both stereo speakers, independent flashlight
   channels/timeouts, and charging error recovery still need on-device checks
   with the new 6.6 images.
