@@ -1,5 +1,26 @@
 # Phase 2 hardware bringup
 
+## GPUFreq abort and GCE event review — December 7, 2026
+
+The latest pstore (`console-ramoops-0`, SHA256
+`9273e6bc54a3950afa086b447fba6fd634c5d1d0ad0552c9545adbb8ddf09abf`) shows
+`mtk_gpufreq_mt6833` aborting in probe with
+`fail to get clk_fhctl (-2)` followed by a BUG at
+`gpufreq_common_legacy.h:221`. `2c2f2b96b` adds the sixth gpufreq clock
+(`apmixedsys` `CLK_APMIXED_MFGPLL`, index 9) and `40b4e4f02` asserts that
+specifier. The pstore predates these commits; a fresh boot is required.
+
+The same review found that MT6833's GCE event table has no UFBC-WDMA, AAL2,
+`MUTEX0_SOF2` or MML hardware events. `c5f5d77d4` therefore maps only
+`mml_disp_done_event`, which the 6.6 trigger loop always sets and clears, to
+software token 699. The other missing-event log lines are optional generic
+slots and are not given invented numbers.
+
+The merged-DT clock check still passes for every MT6833 clock specifier, so
+the remaining `invalid clock index` messages need the planned
+provider-name/index diagnostic on a live boot. No device was connected during
+this review, so none of these changes is boot-verified.
+
 ## Guard-build bugreport check — December 6, 2026
 
 A live bugreport from `_b` on kernel `#8`, built `2026-12-06 13:46:52 UTC`,

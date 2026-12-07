@@ -1,5 +1,45 @@
 # Build and port status
 
+## GPUFreq/GCE/clock review — December 7, 2026
+
+HEAD `c5f5d77d4` before this documentation update. No adb device was connected
+(`adb devices` was empty), so nothing was boot-tested and no boot-success claim
+is made.
+
+Committed:
+
+- `2c2f2b96b` gpufreq `clk_fhctl` now points at apmixedsys
+  `CLK_APMIXED_MFGPLL` (clock index 9).
+- `68137843c`, `40b4e4f02` boot-contract coverage, now asserting that the sixth
+  gpufreq clock is the apmixedsys MFGPLL specifier.
+- `f1876b06e` boot module load list de-duplicated by resolved `.ko`.
+- `c5f5d77d4` `mml_disp_done_event` mapped to GCE software token 699.
+
+Evidence: pstore `console-ramoops-0`, SHA256
+`9273e6bc54a3950afa086b447fba6fd634c5d1d0ad0552c9545adbb8ddf09abf`, ends in
+`[ABORT]: fail to get clk_fhctl (-2)` and
+`kernel BUG at .../gpufreq/v2_legacy/include/gpufreq_common_legacy.h:221` from
+`__gpufreq_abort`/`__gpufreq_pdrv_probe`.
+
+GCE events: `mt6833-gce.h` (also the public MT6833 5.10 OSS headers) defines no
+hardware event for `disp_mutex0_sof2`, `disp_aal2_eof`, `disp_ufbc_wdma1/3_eof`,
+`disp_ovlsys_ufbc_wdma0_eof` or MML. Those driver slots are generic/optional on
+this SoC. `mml_disp_done_event` is the one event the 6.6 trigger loop always
+sets and clears, so it is the only one mapped; 699 is the software token used
+by MT6899/MT6991 and is unused in `mt6833-gce.h`.
+
+Clock indices: the merged-DT test checks every MT6833 clock specifier against
+its provider's `*_NR_CLK` and passes. The 21 runtime
+`of_clk_src_onecell_get: invalid clock index` messages therefore come from
+clock lookups that are not plain DT `clocks` properties; the provider-name
+diagnostic is still required on-device.
+
+Peripheral DT comparison: the `extcon_usb`, charger, MMC, thermal-sensor,
+gauge and SPMI nodes match the working 5.10 vendor DT extracted from the
+Lineage OTA `vendor_boot.img` (SPMI's `-m` compatible is the 6.6 driver's match
+string). The remaining thermal-HAL, gauge-IRQ, extcon and MMC items are not DT
+regressions and still need a live device.
+
 ## Live bugreport on the guard build — December 6, 2026
 
 A `_b` bugreport on kernel `#8` (`13:46:52 UTC`) shows Trustonic 500 working
