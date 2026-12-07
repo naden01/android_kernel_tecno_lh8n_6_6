@@ -1,5 +1,40 @@
 # Build and port status
 
+## Live GPU/gralloc check on `_b` — December 7, 2026
+
+The phone was reachable over adb on slot `_b`, kernel
+`6.6.118-android15-8-g4d05d8779bfd-4k #8` (built `2026-12-07 13:43:03 UTC`).
+It shows a static image and `sys.boot_completed` is unset; SurfaceFlinger
+restarts continuously.
+
+- The GPU kernel stack is loaded: `mali_kbase_mt6833_r49`, `mali_mgm`,
+  `mali_prot_alloc`, `ged`, `mtk_gpu_qos`, `mtk_gpufreq_mt6833` and
+  `mtk_gpu_hal`. `/dev/mali0` exists.
+- EGL reports `Mali-G57 MC2`, `OpenGL ES 3.2 v1.r38p1`; the Vulkan RenderEngine
+  also initializes (`GaneshVkRenderEngine::create` succeeds). The GPU is not
+  failing to initialize.
+- SurfaceFlinger aborts with `output buffer not gpu writeable` after
+  `GraphicBufferAllocator` fails:
+  `(1080 x 2460) format 1 usage 1a00: 5` and
+  `(384 x 384) format 1 usage 300: 5`. Error 5 is the allocator HAL's
+  `UNSUPPORTED` result; the allocator maps any `mali_gralloc_buffer_allocate`
+  failure to it.
+- A local aarch64 test opened all four `/dev/dma_heap` nodes (`system`,
+  `system-uncached`, `mtk_mm`, `mtk_mm-uncached`) and allocated both sizes,
+  including `O_RDWR`-created dmabuf fds. The kernel dma-heap allocation path
+  therefore works.
+- The allocator HAL's real errno is hidden by
+  `persist.log.tag.gralloc4=S`. The HAL cannot be restarted without root, and
+  `su` is not present on this build.
+- The working 5.10 kernel's own embedded config has `# CONFIG_ION is not set`,
+  and its Mali kernel module is `r32p1` while the vendor userspace is
+  `r38p1`. Neither `/dev/ion` nor an exact Mali kernel/userspace version match
+  is therefore a 6.6-only regression.
+
+Next useful evidence: a root-enabled debug vendor_boot (for the allocator
+errno and dmesg), or booting the same Axion userspace on the 5.10 kernel to
+separate a ROM/vendor mismatch from a 6.6 kernel regression.
+
 ## GPUFreq/GCE/clock review — December 7, 2026
 
 HEAD `c5f5d77d4` before this documentation update. No adb device was connected

@@ -1,5 +1,23 @@
 # Phase 2 hardware bringup
 
+## Live GPU/gralloc check on `_b` — December 7, 2026
+
+Kernel `6.6.118-android15-8-g4d05d8779bfd-4k #8` is running on `_b` with adb
+alive, but SurfaceFlinger restarts continuously and the screen stays static.
+The GPU modules are loaded and both the GL (`Mali-G57 MC2`, `r38p1`) and
+Vulkan RenderEngine initialize. The abort is `output buffer not gpu writeable`
+after gralloc rejects `1080x2460 usage 1a00` and `384x384 usage 300` with HIDL
+error 5 (`UNSUPPORTED`).
+
+Direct dma-heap allocation of both sizes succeeds from all four heaps, so the
+kernel heap itself is not the failure. The allocator HAL's errno is suppressed
+by `persist.log.tag.gralloc4=S`, and the HAL cannot be restarted without root.
+The 5.10 working kernel also has `CONFIG_ION` disabled and used Mali `r32p1`
+with `r38p1` userspace, so neither missing `/dev/ion` nor the Mali version gap
+is proven causal. Collect the allocator errno and dmesg with a root-enabled
+debug vendor_boot, or boot the same userspace on 5.10, before changing the GPU
+stack.
+
 ## GPUFreq abort and GCE event review — December 7, 2026
 
 The latest pstore (`console-ramoops-0`, SHA256
