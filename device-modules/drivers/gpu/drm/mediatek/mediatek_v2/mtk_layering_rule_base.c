@@ -3726,8 +3726,12 @@ static int check_disp_info(struct drm_mtk_layering_info *disp_info)
 			return -1;
 		}
 
-		if ((ghead < 0 && gtail >= 0) || (gtail < 0 && ghead >= 0) || (gtail < ghead) ||
-		    (gtail >= layer_num)) {
+		/* Vendor HWC zero-fills inactive display slots (head/tail 0),
+		 * so only validate the gles range when the slot has layers.
+		 */
+		if (layer_num > 0 &&
+		    ((ghead < 0 && gtail >= 0) || (gtail < 0 && ghead >= 0) || (gtail < ghead) ||
+		     (gtail >= layer_num))) {
 			dump_disp_info(disp_info, DISP_DEBUG_LEVEL_ERR);
 			DDPPR_ERR("[HRT] gles invalid, disp:%d, head:%d, tail:%d\n", disp_idx,
 				  disp_info->gles_head[disp_idx], disp_info->gles_tail[disp_idx]);
