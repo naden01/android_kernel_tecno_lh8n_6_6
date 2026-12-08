@@ -260,6 +260,13 @@ static int irq_bh_worker(void *arg)
 		while ((rx->hdr.write_cnt - rx->hdr.read_cnt) > 0) {
 			struct notification nf;
 
+			if (!rx->hdr.queue_size ||
+			    rx->hdr.queue_size > NQ_NUM_ELEMS) {
+				mc_dev_err(-EINVAL, "invalid NQ size %u",
+					rx->hdr.queue_size);
+				break;
+			}
+
 			nf = rx->notification[
 				rx->hdr.read_cnt % rx->hdr.queue_size];
 

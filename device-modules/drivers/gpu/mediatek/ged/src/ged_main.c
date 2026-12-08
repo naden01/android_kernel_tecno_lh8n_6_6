@@ -216,16 +216,21 @@ static long ged_dispatch(struct file *pFile,
 		if (GED_BRIDGE_COMMAND_GE_ALLOC ==
 				GED_GET_BRIDGE_ID(
 				psBridgePackageKM->ui32FunctionID)) {
-			inputBufferSize = sizeof(int) +
-			sizeof(uint32_t) * GE_ALLOC_STRUCT_NUM;
-			// hardcode region_num = GE_ALLOC_STRUCT_NUM,
-			// need check input buffer size
+			/* 5.10 vendor libgralloc_extra sends fewer than
+			 * GE_ALLOC_STRUCT_NUM regions, so accept 1..N.
+			 */
 			if (psBridgePackageKM->i32InBufferSize <
-				inputBufferSize) {
-				GED_LOGE("Failed to region_num, it must be %d\n",
-					GE_ALLOC_STRUCT_NUM);
+					(int32_t)(sizeof(int) + sizeof(uint32_t)) ||
+			    psBridgePackageKM->i32InBufferSize >
+					(int32_t)(sizeof(int) +
+					sizeof(uint32_t) * GE_ALLOC_STRUCT_NUM) ||
+			    (psBridgePackageKM->i32InBufferSize -
+					(int32_t)sizeof(int)) % (int32_t)sizeof(uint32_t)) {
+				GED_LOGE("invalid GE_ALLOC input size %d\n",
+					psBridgePackageKM->i32InBufferSize);
 				goto dispatch_exit;
 			}
+			inputBufferSize = psBridgePackageKM->i32InBufferSize;
 		}
 
 		pvIn = kmalloc(inputBufferSize, GFP_KERNEL);
@@ -237,6 +242,22 @@ static long ged_dispatch(struct file *pFile,
 			inputBufferSize) != 0) {
 			GED_LOGE("Failed to ged_copy_from_user\n");
 			goto dispatch_exit;
+		}
+
+		if (GED_BRIDGE_COMMAND_GE_ALLOC ==
+				GED_GET_BRIDGE_ID(
+				psBridgePackageKM->ui32FunctionID)) {
+			struct GED_BRIDGE_IN_GE_ALLOC *psALLOC_IN = pvIn;
+
+			if (psALLOC_IN->region_num <= 0 ||
+			    psALLOC_IN->region_num > GE_ALLOC_STRUCT_NUM ||
+			    psBridgePackageKM->i32InBufferSize <
+				(int32_t)(sizeof(int) + sizeof(uint32_t) *
+					psALLOC_IN->region_num)) {
+				GED_LOGE("invalid region_num %d\n",
+					psALLOC_IN->region_num);
+				goto dispatch_exit;
+			}
 		}
 
 		pvOut = kzalloc(psBridgePackageKM->i32OutBufferSize,

@@ -348,6 +348,25 @@ int main(void) {
         self.assertIn('mtk-scpsys-mt6833.o', objects)
         self.assertNotIn('scpsys-dummy.o', objects)
 
+    def test_ged_region_count_contract(self):
+        """libgralloc_extra may send 1..GE_ALLOC_STRUCT_NUM regions."""
+        base = DM / 'drivers/gpu/mediatek/ged/src'
+        main = (base / 'ged_main.c').read_text()
+        ge = (base / 'ged_ge.c').read_text()
+
+        alloc = main[main.index('GED_BRIDGE_COMMAND_GE_ALLOC =='):
+                     main.index('pvIn = kmalloc')]
+        self.assertIn('sizeof(int) + sizeof(uint32_t)', alloc)
+        self.assertIn('GE_ALLOC_STRUCT_NUM', alloc)
+        self.assertIn('% (int32_t)sizeof(uint32_t)', alloc)
+        self.assertIn('psALLOC_IN->region_num <= 0', main)
+        self.assertIn('psALLOC_IN->region_num > GE_ALLOC_STRUCT_NUM', main)
+
+        self.assertNotIn('region_num = GE_ALLOC_STRUCT_NUM;', ge)
+        self.assertIn('region_num <= 0 || region_num > GE_ALLOC_STRUCT_NUM', ge)
+        bridge = ge[ge.index('int ged_bridge_ge_alloc'):]
+        self.assertIn('psALLOC_OUT->ge_fd >= 0', bridge)
+
     def test_bootloader_log_header_layouts(self):
         """Check both ABIs and decode a legacy header matching the crash values."""
         header = (DM / 'drivers/misc/mediatek/log_store/log_store_kernel.h').read_text()

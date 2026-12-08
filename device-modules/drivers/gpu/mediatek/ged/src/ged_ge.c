@@ -110,7 +110,14 @@ int ged_ge_alloc(int region_num, uint32_t *region_sizes)
 	unsigned long flags;
 	int fd;
 	int i;
-	struct GEEntry *entry =
+	struct GEEntry *entry;
+
+	if (region_num <= 0 || region_num > GE_ALLOC_STRUCT_NUM) {
+		GED_PDEBUG("invalid region_num %d\n", region_num);
+		return -1;
+	}
+
+	entry =
 		(struct GEEntry *)kmem_cache_zalloc(gPoolCache, GFP_KERNEL);
 
 	if (!entry) {
@@ -134,9 +141,6 @@ int ged_ge_alloc(int region_num, uint32_t *region_sizes)
 		GED_PDEBUG("anon_inode_getfile() fail\n");
 		goto err_entry_file;
 	}
-
-	/* Avoid using the unpredictable value for Fuzzing */
-	region_num = GE_ALLOC_STRUCT_NUM;
 
 	entry->region_num = region_num;
 	entry->data =
@@ -357,7 +361,7 @@ int ged_bridge_ge_alloc(
 {
 	psALLOC_OUT->ge_fd =
 		ged_ge_alloc(psALLOC_IN->region_num, psALLOC_IN->region_sizes);
-	psALLOC_OUT->eError = !!(psALLOC_OUT->ge_fd) ? GED_OK : GED_ERROR_OOM;
+	psALLOC_OUT->eError = (psALLOC_OUT->ge_fd >= 0) ? GED_OK : GED_ERROR_OOM;
 	return 0;
 }
 

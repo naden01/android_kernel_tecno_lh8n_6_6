@@ -1277,8 +1277,10 @@ void mtk_drm_crtc_dump(struct drm_crtc *crtc)
 		else
 			comp = priv->ddp_comp[DDP_COMPONENT_DSC0];
 
-		mtk_dump_reg(comp);
-		if (crtc_id == 0 && panel_ext->dsc_params.dual_dsc_enable)
+		if (comp)
+			mtk_dump_reg(comp);
+		if (crtc_id == 0 && panel_ext->dsc_params.dual_dsc_enable &&
+		    priv->ddp_comp[DDP_COMPONENT_DSC1])
 			mtk_dump_reg(priv->ddp_comp[DDP_COMPONENT_DSC1]);
 	}
 
@@ -6843,12 +6845,14 @@ void mtk_crtc_mode_switch_config(struct mtk_drm_crtc *mtk_crtc,
 		else
 			dsc_comp = priv->ddp_comp[DDP_COMPONENT_DSC0];
 
-		dsc_comp->mtk_crtc = mtk_crtc;
+		if (dsc_comp) {
+			dsc_comp->mtk_crtc = mtk_crtc;
 
-		DDPDBG("%s:%s\n", __func__, mtk_dump_comp_str(dsc_comp));
-		mtk_ddp_comp_stop(dsc_comp, cmdq_handle);
-		mtk_ddp_comp_config(dsc_comp, &cfg, cmdq_handle);
-		mtk_ddp_comp_start(dsc_comp, cmdq_handle);
+			DDPDBG("%s:%s\n", __func__, mtk_dump_comp_str(dsc_comp));
+			mtk_ddp_comp_stop(dsc_comp, cmdq_handle);
+			mtk_ddp_comp_config(dsc_comp, &cfg, cmdq_handle);
+			mtk_ddp_comp_start(dsc_comp, cmdq_handle);
+		}
 	}
 
 	drm_update_dal(&mtk_crtc->base, cmdq_handle);
@@ -11544,6 +11548,11 @@ static void mtk_crtc_addon_connector_disconnect(struct drm_crtc *crtc,
 		else
 			dsc_comp = priv->ddp_comp[DDP_COMPONENT_DSC0];
 
+		if (!dsc_comp) {
+			DDPPR_ERR("%s:%d no DSC component\n", __func__, __LINE__);
+			return;
+		}
+
 		switch (priv->data->mmsys_id) {
 		case MMSYS_MT6885:
 			mtk_ddp_remove_dsc_prim_MT6885(mtk_crtc, handle);
@@ -11602,7 +11611,9 @@ static void mtk_crtc_addon_connector_disconnect(struct drm_crtc *crtc,
 			handle, 0);
 		mtk_ddp_comp_stop(dsc_comp, handle);
 
-		if (drm_crtc_index(crtc) == 0 && panel_ext->dsc_params.dual_dsc_enable)
+		if (drm_crtc_index(crtc) == 0 &&
+		    panel_ext->dsc_params.dual_dsc_enable &&
+		    priv->ddp_comp[DDP_COMPONENT_DSC1])
 			mtk_ddp_comp_stop(priv->ddp_comp[DDP_COMPONENT_DSC1], handle);
 	}
 
@@ -11674,6 +11685,13 @@ void mtk_crtc_addon_connector_connect(struct drm_crtc *crtc,
 			dsc_comp = priv->ddp_comp[DDP_COMPONENT_DSC1];
 		else
 			dsc_comp = priv->ddp_comp[DDP_COMPONENT_DSC0];
+
+		if (!dsc_comp) {
+			DDPPR_ERR("%s:%d no DSC component\n", __func__, __LINE__);
+			if (flush)
+				cmdq_pkt_destroy(handle);
+			return;
+		}
 
 		if (mtk_crtc->scaling_ctx.scaling_en) {
 			cfg.w = mtk_crtc_get_width_by_comp(__func__, crtc, dsc_comp, true);
@@ -11790,12 +11808,14 @@ void mtk_crtc_addon_connector_connect(struct drm_crtc *crtc,
 
 		if (drm_crtc_index(crtc) == 0 && panel_ext && panel_ext->dsc_params.dual_dsc_enable) {
 			dsc_comp = priv->ddp_comp[DDP_COMPONENT_DSC1];
-			dsc_comp->mtk_crtc = mtk_crtc;
-			mtk_disp_mutex_add_comp_with_cmdq(mtk_crtc, dsc_comp->id,
-				mtk_crtc_is_frame_trigger_mode(&mtk_crtc->base),
-				handle, 0);
-			mtk_ddp_comp_config(dsc_comp, &cfg, handle);
-			mtk_ddp_comp_start(dsc_comp, handle);
+			if (dsc_comp) {
+				dsc_comp->mtk_crtc = mtk_crtc;
+				mtk_disp_mutex_add_comp_with_cmdq(mtk_crtc, dsc_comp->id,
+					mtk_crtc_is_frame_trigger_mode(&mtk_crtc->base),
+					handle, 0);
+				mtk_ddp_comp_config(dsc_comp, &cfg, handle);
+				mtk_ddp_comp_start(dsc_comp, handle);
+			}
 		}
 
 		if (flush) {
