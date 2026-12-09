@@ -1,5 +1,43 @@
 # Build and port status
 
+## HWC layering-rule fix — December 9, 2026
+
+The live `_b` `dmesg` (audit of `lh8n-logs-20261208-225054`) showed every
+frame ended in `[HRT] gles invalid, disp:3, head:0, tail:0` →
+`check_disp_info fail` → `layering_rule_start error:-14`. Vendor HWC
+zero-fills the unused display slots, so `gtail >= layer_num` (`0 >= 0`)
+rejected the whole frame. Three follow-on fixes ship with it:
+
+- `check_disp_info()` only validates the GLES range when the slot has layers
+  (`d6d68ad96`).
+- `_copy_layer_info_from_disp()` skips `mml_cfg[][]` when the 5.10 HWC sends
+  a NULL pointer (it does not know the field) and frees both per-display
+  buffers on every error path; `set_disp_info()` normalizes empty slots
+  (NULL input pointers, gles -1) so `rollback_to_GPU()` cannot hit
+  `invalid gles_head:0` (`98d21216b`).
+- `nq.c` reads `queue_size` once before the bounds check and modulo.
+
+## Touch, thermal and gauge findings — December 9, 2026
+
+- **FTS touch** (`096469b3a`): the FT8720 reports ROM id `0x8720`, but
+  `fts_get_ic_information()` kept `rom_idl = 0x25`. `fts_fwupg_init()`
+  selected the 0x8725 setting and `fts_check_bootid()` rejected the real
+  chip, so fw recovery never downloaded and the IC stayed in boot mode.
+  chip-id reads returned `0xef` and ESD reset the panel every 2.5 s
+  (61 resets in the audit log). The detected id is now stored in
+  `chip_idl`/`rom_idl`.
+- **Thermal** (`f6b64766b`): `thermal_monitor.ko` is built and staged, but
+  `thermal_interface.ko` was never enabled and the mt6833 overlay disables
+  the device-modules thermal pass, so the vendor thermal HAL aborts with
+  "ThermalHAL could not be initialized properly." The LH8n config now
+  builds `thermal_interface.ko` and the MD `mtk-cl-scg-off` cooler.
+- **Charger/gauge**: `xm ... enable charger ret = -95` logs the PE5+ algo
+  state (`ALG_NOT_READY`), not the enable result; `charger_dev_enable()`
+  still runs. `soc:0`/`coulomb service stop` happen because the kernel is
+  in FG-daemon mode (`gm->algo.active == false`) until the vendor battery
+  daemon sends FG daemon cmd 805, which needs a completed boot. Both are
+  symptoms of the boot loop, not regressions.
+
 ## Live GPU/gralloc check on `_b` — December 7, 2026
 
 The phone was reachable over adb on slot `_b`, kernel
