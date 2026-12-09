@@ -132,7 +132,11 @@ static struct mtk_drm_property mtk_crtc_property[CRTC_PROP_MAX] = {
 	{DRM_MODE_PROP_ATOMIC, "BL_SYNC_GAMMA_GAIN", 0, ULONG_MAX, 0},
 	{DRM_MODE_PROP_ATOMIC, "DYNAMIC_WCG_OFF", 0, ULONG_MAX, 0},
 	{DRM_MODE_PROP_ATOMIC, "WCG_BY_COLOR_MODE", 0, ULONG_MAX, 0},
-	{DRM_MODE_PROP_ATOMIC, "STYLUS_MODE", 0, ULONG_MAX, 0}
+	{DRM_MODE_PROP_ATOMIC, "STYLUS_MODE", 0, ULONG_MAX, 0},
+	/* Legacy vendor property required by the stock 5.10 HWC binary;
+	 * without it DrmModeCrtc::init fails and HRT bails out.
+	 */
+	{DRM_MODE_PROP_ATOMIC, "SKIP_CONFIG", 0, ULONG_MAX, 0}
 };
 
 static struct cmdq_pkt *sb_cmdq_handle;

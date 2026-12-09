@@ -121,6 +121,9 @@ enum MTK_PLANE_PROP {
 	PLANE_PROP_DIRTY_ROI_W,
 	PLANE_PROP_DIRTY_ROI_H,
 	PLANE_PROP_MODE,
+	/* Legacy MTK vendor properties required by the stock HWC binary. */
+	PLANE_PROP_PLANE_ALPHA,
+	PLANE_PROP_ALPHA_CON,
 	PLANE_PROP_MAX,
 };
 
