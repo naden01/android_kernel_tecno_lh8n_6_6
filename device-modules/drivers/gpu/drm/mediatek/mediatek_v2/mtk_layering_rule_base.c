@@ -5621,29 +5621,31 @@ static int gen_hrt_pattern(struct drm_device *dev)
 
 /**** UT Program end ****/
 
-/* ABI of the stock 5.10 vendor HWC: the uapi struct was built with three
- * CRTCs, while this kernel's internal struct carries LYE_CRTC (4) slots.
- * drm_ioctl() dispatches by nr only and copies _IOC_SIZE(HWC cmd) bytes,
- * so the fields must be translated here or every member after
- * input_config[] is read at the wrong offset.
+/* ABI of the stock 5.10 vendor HWC (4 CRTCs, no disp_caps/frame_idx/wb_cfg):
+ * this kernel's uapi struct has the same 4-slot prefix but appends extra
+ * fields, so drm_ioctl()'s byte-count copy from the HWC (0xa8 bytes) must
+ * be translated field by field instead of being cast.
  */
+#define LYE_CRTC_V3 4
+
 struct drm_mtk_layering_info_v3 {
-	struct drm_mtk_layer_config *input_config[3];
-	int disp_mode[3];
-	int disp_mode_idx[3];
-	int layer_num[3];
-	int gles_head[3];
-	int gles_tail[3];
-	__u32 disp_caps[3];
-	__u32 frame_idx[3];
+	struct drm_mtk_layer_config *input_config[LYE_CRTC_V3];
+	int disp_mode[LYE_CRTC_V3];
+	int disp_mode_idx[LYE_CRTC_V3];
+	int layer_num[LYE_CRTC_V3];
+	int gles_head[LYE_CRTC_V3];
+	int gles_tail[LYE_CRTC_V3];
 	int hrt_num;
 	__u32 disp_idx;
 	__u32 disp_list;
 	int res_idx;
 	__u32 hrt_weight;
 	__u32 hrt_idx;
-	struct mml_frame_info *mml_cfg[3];
+	struct mml_frame_info *mml_cfg[LYE_CRTC_V3];
 };
+
+_Static_assert(sizeof(struct drm_mtk_layering_info_v3) == 0xa8,
+	       "vendor HWC layering ABI size");
 
 static void layering_info_from_v3(struct drm_mtk_layering_info *dst,
 				  const struct drm_mtk_layering_info_v3 *src)
@@ -5651,15 +5653,13 @@ static void layering_info_from_v3(struct drm_mtk_layering_info *dst,
 	int i;
 
 	memset(dst, 0, sizeof(*dst));
-	for (i = 0; i < 3; i++) {
+	for (i = 0; i < LYE_CRTC_V3; i++) {
 		dst->input_config[i] = src->input_config[i];
 		dst->disp_mode[i] = src->disp_mode[i];
 		dst->disp_mode_idx[i] = src->disp_mode_idx[i];
 		dst->layer_num[i] = src->layer_num[i];
 		dst->gles_head[i] = src->gles_head[i];
 		dst->gles_tail[i] = src->gles_tail[i];
-		dst->disp_caps[i] = src->disp_caps[i];
-		dst->frame_idx[i] = src->frame_idx[i];
 		dst->mml_cfg[i] = src->mml_cfg[i];
 	}
 	dst->hrt_num = src->hrt_num;
@@ -5675,13 +5675,12 @@ static void layering_info_to_v3(struct drm_mtk_layering_info_v3 *dst,
 {
 	int i;
 
-	for (i = 0; i < 3; i++) {
+	for (i = 0; i < LYE_CRTC_V3; i++) {
 		dst->disp_mode[i] = src->disp_mode[i];
 		dst->disp_mode_idx[i] = src->disp_mode_idx[i];
 		dst->layer_num[i] = src->layer_num[i];
 		dst->gles_head[i] = src->gles_head[i];
 		dst->gles_tail[i] = src->gles_tail[i];
-		dst->disp_caps[i] = src->disp_caps[i];
 	}
 	dst->hrt_num = src->hrt_num;
 	dst->disp_idx = src->disp_idx;
