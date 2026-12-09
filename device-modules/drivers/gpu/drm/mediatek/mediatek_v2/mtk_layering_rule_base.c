@@ -5621,15 +5621,95 @@ static int gen_hrt_pattern(struct drm_device *dev)
 
 /**** UT Program end ****/
 
-int mtk_layering_rule_ioctl(struct drm_device *dev, void *data,
-			    struct drm_file *file_priv)
+/* ABI of the stock 5.10 vendor HWC: the uapi struct was built with three
+ * CRTCs, while this kernel's internal struct carries LYE_CRTC (4) slots.
+ * drm_ioctl() dispatches by nr only and copies _IOC_SIZE(HWC cmd) bytes,
+ * so the fields must be translated here or every member after
+ * input_config[] is read at the wrong offset.
+ */
+struct drm_mtk_layering_info_v3 {
+	struct drm_mtk_layer_config *input_config[3];
+	int disp_mode[3];
+	int disp_mode_idx[3];
+	int layer_num[3];
+	int gles_head[3];
+	int gles_tail[3];
+	__u32 disp_caps[3];
+	__u32 frame_idx[3];
+	int hrt_num;
+	__u32 disp_idx;
+	__u32 disp_list;
+	int res_idx;
+	__u32 hrt_weight;
+	__u32 hrt_idx;
+	struct mml_frame_info *mml_cfg[3];
+};
+
+static void layering_info_from_v3(struct drm_mtk_layering_info *dst,
+				  const struct drm_mtk_layering_info_v3 *src)
 {
-	struct drm_mtk_layering_info *disp_info_user = data;
+	int i;
+
+	memset(dst, 0, sizeof(*dst));
+	for (i = 0; i < 3; i++) {
+		dst->input_config[i] = src->input_config[i];
+		dst->disp_mode[i] = src->disp_mode[i];
+		dst->disp_mode_idx[i] = src->disp_mode_idx[i];
+		dst->layer_num[i] = src->layer_num[i];
+		dst->gles_head[i] = src->gles_head[i];
+		dst->gles_tail[i] = src->gles_tail[i];
+		dst->disp_caps[i] = src->disp_caps[i];
+		dst->frame_idx[i] = src->frame_idx[i];
+		dst->mml_cfg[i] = src->mml_cfg[i];
+	}
+	dst->hrt_num = src->hrt_num;
+	dst->disp_idx = src->disp_idx;
+	dst->disp_list = src->disp_list;
+	dst->res_idx = src->res_idx;
+	dst->hrt_weight = src->hrt_weight;
+	dst->hrt_idx = src->hrt_idx;
+}
+
+static void layering_info_to_v3(struct drm_mtk_layering_info_v3 *dst,
+				const struct drm_mtk_layering_info *src)
+{
+	int i;
+
+	for (i = 0; i < 3; i++) {
+		dst->disp_mode[i] = src->disp_mode[i];
+		dst->disp_mode_idx[i] = src->disp_mode_idx[i];
+		dst->layer_num[i] = src->layer_num[i];
+		dst->gles_head[i] = src->gles_head[i];
+		dst->gles_tail[i] = src->gles_tail[i];
+		dst->disp_caps[i] = src->disp_caps[i];
+	}
+	dst->hrt_num = src->hrt_num;
+	dst->disp_idx = src->disp_idx;
+	dst->hrt_weight = src->hrt_weight;
+	dst->hrt_idx = src->hrt_idx;
+}
+
+static int layering_rule_ioctl_core(struct drm_device *dev,
+				    struct drm_mtk_layering_info *disp_info_user)
+{
 	int ret;
 
 	ret = layering_rule_start(disp_info_user, 0, dev);
 	if (ret < 0)
 		DDPPR_ERR("layering_rule_start error:%d\n", ret);
+
+	return 0;
+}
+
+int mtk_layering_rule_ioctl(struct drm_device *dev, void *data,
+			    struct drm_file *file_priv)
+{
+	struct drm_mtk_layering_info_v3 *disp_info_v3 = data;
+	struct drm_mtk_layering_info disp_info;
+
+	layering_info_from_v3(&disp_info, disp_info_v3);
+	layering_rule_ioctl_core(dev, &disp_info);
+	layering_info_to_v3(disp_info_v3, &disp_info);
 
 	return 0;
 }
@@ -5686,7 +5766,7 @@ int mtk_layering_rule_ioctl_compat(struct file *file, unsigned int cmd,
 	data.hrt_weight = data32.hrt_weight;
 	data.hrt_idx = data32.hrt_idx;
 
-	err = mtk_layering_rule_ioctl(dev, &data, file_priv);
+	err = layering_rule_ioctl_core(dev, &data);
 	if (err)
 		return err;
 
