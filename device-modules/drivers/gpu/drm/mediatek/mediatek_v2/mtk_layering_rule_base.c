@@ -3783,6 +3783,8 @@ _copy_layer_info_from_disp(struct drm_mtk_layering_info *disp_info_user,
 		DDPPR_ERR("%s:%d invalid mml_cfg[%d]:0x%p\n",
 			__func__, __LINE__,
 			disp_idx, l_info->mml_cfg[disp_idx]);
+		vfree(l_info->input_config[disp_idx]);
+		l_info->input_config[disp_idx] = NULL;
 		return -ENOMEM;
 	}
 
@@ -3798,9 +3800,13 @@ _copy_layer_info_from_disp(struct drm_mtk_layering_info *disp_info_user,
 					l_info->input_config[disp_idx],
 					disp_info_user->input_config[disp_idx],
 					layer_size);
-			return -EFAULT;
+			goto err_free;
 		}
-		if (copy_from_user(l_info->mml_cfg[disp_idx],
+		/* 5.10 vendor HWC does not send mml_cfg; the vzalloc'd zeros are
+		 * what check_is_mml_layer() expects for a non-MML frame.
+		 */
+		if (disp_info_user->mml_cfg[disp_idx] &&
+		    copy_from_user(l_info->mml_cfg[disp_idx],
 				   disp_info_user->mml_cfg[disp_idx],
 				   mml_cfg_size)) {
 			DDPMSG("%s:%d copy failed:(0x%p,0x%p), size:%ld\n",
@@ -3808,11 +3814,18 @@ _copy_layer_info_from_disp(struct drm_mtk_layering_info *disp_info_user,
 					l_info->mml_cfg[disp_idx],
 					disp_info_user->mml_cfg[disp_idx],
 					mml_cfg_size);
-			return -EFAULT;
+			goto err_free;
 		}
 	}
 
 	return ret;
+
+err_free:
+	vfree(l_info->input_config[disp_idx]);
+	vfree(l_info->mml_cfg[disp_idx]);
+	l_info->input_config[disp_idx] = NULL;
+	l_info->mml_cfg[disp_idx] = NULL;
+	return -EFAULT;
 }
 
 static int set_disp_info(struct drm_mtk_layering_info *disp_info_user,
@@ -3827,8 +3840,28 @@ static int set_disp_info(struct drm_mtk_layering_info *disp_info_user,
 
 	for (i = 0; i < HRT_DISP_TYPE_NUM; i++) {
 		if (_copy_layer_info_from_disp(disp_info_user, debug_mode, i)) {
+			int j;
+
+			/* Slots < i were allocated above; empty slots are NULL. */
+			for (j = 0; j < i; j++) {
+				vfree(layering_info.input_config[j]);
+				vfree(layering_info.mml_cfg[j]);
+				layering_info.input_config[j] = NULL;
+				layering_info.mml_cfg[j] = NULL;
+			}
 			mutex_unlock(&layering_info_lock);
 			return -EFAULT;
+		}
+		/* Empty slots keep the vendor HWC values: input_config/mml_cfg
+		 * are user pointers and gles is 0.  Normalize them so later
+		 * stages never dereference a user address or treat 0 as a
+		 * valid GLES range.
+		 */
+		if (layering_info.layer_num[i] <= 0) {
+			layering_info.input_config[i] = NULL;
+			layering_info.mml_cfg[i] = NULL;
+			layering_info.gles_head[i] = -1;
+			layering_info.gles_tail[i] = -1;
 		}
 	}
 

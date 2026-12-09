@@ -259,16 +259,15 @@ static int irq_bh_worker(void *arg)
 		/* Deal with all pending notifications in one go */
 		while ((rx->hdr.write_cnt - rx->hdr.read_cnt) > 0) {
 			struct notification nf;
+			/* Read once: the SWd can update queue_size concurrently. */
+			u32 qsize = READ_ONCE(rx->hdr.queue_size);
 
-			if (!rx->hdr.queue_size ||
-			    rx->hdr.queue_size > NQ_NUM_ELEMS) {
-				mc_dev_err(-EINVAL, "invalid NQ size %u",
-					rx->hdr.queue_size);
+			if (!qsize || qsize > NQ_NUM_ELEMS) {
+				mc_dev_err(-EINVAL, "invalid NQ size %u", qsize);
 				break;
 			}
 
-			nf = rx->notification[
-				rx->hdr.read_cnt % rx->hdr.queue_size];
+			nf = rx->notification[rx->hdr.read_cnt % qsize];
 
 			/*
 			 * Ensure read_cnt writing happens after buffer read
