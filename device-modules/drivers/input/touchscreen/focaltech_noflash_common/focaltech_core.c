@@ -782,10 +782,18 @@ static int fts_get_ic_information(struct fts_ts_data *ts_data)
 
 		FTS_INFO("get ic information, chip id = 0x%02x%02x(cid type=0x%x)",
 			 id[0], id[1], 0);
-		/* 0x8720 is what this device reports; the 5.10 stack accepts it. */
+		/* 0x8720 is what this device reports; the 5.10 stack accepts it.
+		 * Use the detected ROM id: fts_check_bootid() and fts_fwupg_init()
+		 * match the setting table against rom_id, and a 0x25 constant made
+		 * the 0x8720 chip never match, so fw recovery never downloaded and
+		 * the IC stayed in boot mode (chip id 0xef, ESD reset every 2.5s).
+		 */
 		if ((id[0] == 0x87) &&
-		    ((id[1] == 0x20) || (id[1] == 0x25) || (id[1] == 0xA5)))
+		    ((id[1] == 0x20) || (id[1] == 0x25) || (id[1] == 0xA5))) {
+			ts_data->ic_info.ids.chip_idl = id[1];
+			ts_data->ic_info.ids.rom_idl = id[1];
 			return 0;
+		}
 
 		FTS_DEBUG("can't get ic informaton,retry:%d", cnt);
 	}
