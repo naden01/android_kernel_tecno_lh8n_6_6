@@ -3915,6 +3915,8 @@ static int copy_layer_info_to_user(struct drm_device *dev,
 	struct drm_mtk_layering_info *l_info = &layering_info;
 
 	disp_info_user->hrt_num = l_info->hrt_num;
+	/* The vendor HWC treats -1 as "not answered" and aborts HRT. */
+	disp_info_user->disp_idx = l_info->disp_idx;
 	if (get_layering_opt(LYE_OPT_SPHRT))
 		disp_info_user->hrt_idx = _layering_rule_get_hrt_idx(l_info->disp_idx);
 	else
@@ -4977,6 +4979,13 @@ static int layering_rule_start(struct drm_mtk_layering_info *disp_info_user,
 
 	if (get_layering_opt(LYE_OPT_SPHRT))
 		disp_idx = disp_info_user->disp_idx;
+	/* HWC passes -1 to ask which display this frame belongs to; it then
+	 * checks the value written back.  Never index the HRT arrays with it.
+	 */
+	if (disp_idx < 0 || disp_idx >= HRT_DISP_TYPE_NUM)
+		disp_idx = 0;
+	layering_info.disp_idx = disp_idx;
+	disp_info_user->disp_idx = disp_idx;
 	/* fix the hrt bandwidth before the 1st valid input layers
 	 * else hrt bandwidth will be 0 at boot logo scenario
 	 * and underflow/underrun issue may happened

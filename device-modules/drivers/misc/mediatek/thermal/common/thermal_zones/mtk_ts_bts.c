@@ -1453,7 +1453,10 @@ static int mtkts_bts_probe(struct platform_device *pdev)
 		return -ENOMEM;
 
 
-	thermistor_ch3 = iio_channel_get(&pdev->dev, "thermistor-ch3");
+	/* LH8n exposes three board thermistors (ch0..ch2); the AP-skin NTC
+	 * (thermal-sensor3) is auxadc ch2, not the N17 ch3.
+	 */
+	thermistor_ch3 = iio_channel_get(&pdev->dev, "thermistor-ch2");
 	ret = IS_ERR(thermistor_ch3);
 	if (ret) {
 		mtkts_bts_printk("[%s] fail to get auxadc iio ch0: %d\n",
