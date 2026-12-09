@@ -70,6 +70,10 @@ EARLY = [
     'tran_touch.ko',
     'focaltech_noflash_common.ko',
     'ilitek_common.ko',
+    # thermal_monitor resolves symbols from these two; they must be loaded
+    # before it or the thermal HAL aborts and system_server blocks on it.
+    'connadp.ko',
+    'imgsensor_isp6s.ko',
 ]
 
 # Ported LH8n 6.6 modules required in vendor_boot even if absent from the base load list.
