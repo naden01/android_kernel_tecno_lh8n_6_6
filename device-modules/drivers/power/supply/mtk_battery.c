@@ -3738,9 +3738,17 @@ int battery_init(struct platform_device *pdev)
 
 	gm->is_probe_done = true;
 
-	if (ret == 0 && b_recovery_mode == 0)
+	if (ret == 0 && b_recovery_mode == 0) {
 		bm_err(gm, "[%s]: daemon mode DONE\n", __func__);
-	else {
+		/* The vendor fuelgauged only starts ~110 s into boot; until it
+		 * pushes a level over netlink the kernel reports soc 0, and
+		 * BatteryService powers the device off as "no power" even while
+		 * charging.  Seed the gauge from the LK shutdown OCV so a sane
+		 * level exists from the first poll; the daemon simply takes
+		 * over when it reports. */
+		gm->algo.active = true;
+		battery_algo_init(gm);
+	} else {
 		gm->algo.active = true;
 		battery_algo_init(gm);
 		bm_err(gm, "[%s]: enable Kernel mode Gauge\n", __func__);
