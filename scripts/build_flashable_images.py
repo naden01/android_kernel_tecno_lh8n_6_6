@@ -70,11 +70,14 @@ EARLY = [
     'tran_touch.ko',
     'focaltech_noflash_common.ko',
     'ilitek_common.ko',
-    # thermal_monitor resolves symbols from these two; they must be loaded
-    # before it or the thermal HAL aborts and system_server blocks on it.
-    'connadp.ko',
-    'imgsensor_isp6s.ko',
 ]
+
+# Appended after the stock list.  thermal_monitor itself is not in the stock
+# vendor_boot list, so without it the vendor thermal HAL aborts and
+# system_server blocks in HardwarePropertiesManagerService until the watchdog
+# kills it.  depmod pulls its providers (connadp, imgsensor_isp6s, ...) in
+# ahead of it, after the clock/GPU providers it needs.
+EXTRA = ['thermal_monitor.ko']
 
 # Ported LH8n 6.6 modules required in vendor_boot even if absent from the base load list.
 PRESERVE = [
@@ -278,6 +281,8 @@ def build_vendor_ramdisk(
     for name in EARLY:
         add(name)
     for name in base_load:
+        add(name)
+    for name in EXTRA:
         add(name)
     for name in PRESERVE:
         add(name)

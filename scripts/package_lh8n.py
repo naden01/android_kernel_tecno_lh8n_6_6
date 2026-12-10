@@ -88,15 +88,12 @@ EARLY = [
     'met_gpu_api.ko',
     'met_gpueb_api.ko',
     'mtk_gpufreq_mt6833.ko',
-    # thermal_monitor resolves symbols from these two; they must be in the
-    # vendor_boot ramdisk before it or the thermal HAL never starts and
-    # system_server blocks waiting for it.
-    'connadp.ko',
-    'imgsensor_isp6s.ko',
 ]
 # Fingerprint needs the Trustonic TEE module (mcDrvModule, already in the stock
 # vendor_boot list at line 113) to be loaded first, so it goes last.
-LATE = ['gf_spi_tee.ko']
+# thermal_monitor comes after the GPU/clock providers; fix_vendor_boot.py then
+# pulls in connadp and imgsensor_isp6s ahead of it.
+LATE = ['gf_spi_tee.ko', 'thermal_monitor.ko']
 
 # Load lists: keep stock order, drop entries with no built module
 used = set()
