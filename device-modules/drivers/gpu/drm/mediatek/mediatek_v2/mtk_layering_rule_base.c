@@ -3749,9 +3749,52 @@ static int check_disp_info(struct drm_mtk_layering_info *disp_info)
 	return 0;
 }
 
+/* The 5.10 vendor HWC allocates 0x3c-byte layer configs (no
+ * buffer_alloc_id, which this kernel added before compress/secure); the
+ * per-layer arrays it passes are therefore not the 6.6 struct.  Reading
+ * them at the 6.6 stride mixes up layer 1+, and the ovl_id written back
+ * for the client-target layer lands at the wrong offset, so HWC aborts in
+ * beforePresent().  Translate layer by layer for the legacy ABI.
+ */
+struct drm_mtk_layer_config_v3 {
+	__u32 ovl_id;
+	__u32 src_fmt;
+	int dataspace;
+	__u32 dst_offset_x, dst_offset_y;
+	__u32 dst_width, dst_height;
+	int ext_sel_layer;
+	__u32 src_offset_x, src_offset_y;
+	__u32 src_width, src_height;
+	__u32 layer_caps;
+	__u32 clip;
+	__u8 compress;
+	__u8 secure;
+};
+
+_Static_assert(sizeof(struct drm_mtk_layer_config_v3) == 0x3c,
+	       "vendor HWC layer config ABI size");
+
+static void layer_config_from_v3(struct drm_mtk_layer_config *dst,
+				 const struct drm_mtk_layer_config_v3 *src)
+{
+	memset(dst, 0, sizeof(*dst));
+	memcpy(dst, src, offsetof(struct drm_mtk_layer_config, buffer_alloc_id));
+	dst->compress = src->compress;
+	dst->secure = src->secure;
+}
+
+static void layer_config_to_v3(struct drm_mtk_layer_config_v3 *dst,
+			       const struct drm_mtk_layer_config *src)
+{
+	memset(dst, 0, sizeof(*dst));
+	memcpy(dst, src, offsetof(struct drm_mtk_layer_config, buffer_alloc_id));
+	dst->compress = src->compress;
+	dst->secure = src->secure;
+}
+
 static int
 _copy_layer_info_from_disp(struct drm_mtk_layering_info *disp_info_user,
-			   int debug_mode, int disp_idx)
+			   int debug_mode, int disp_idx, bool legacy_abi)
 {
 	struct drm_mtk_layering_info *l_info = &layering_info;
 	unsigned long layer_size = 0, mml_cfg_size = 0;
@@ -3786,6 +3829,25 @@ _copy_layer_info_from_disp(struct drm_mtk_layering_info *disp_info_user,
 		vfree(l_info->input_config[disp_idx]);
 		l_info->input_config[disp_idx] = NULL;
 		return -ENOMEM;
+	}
+
+	if (legacy_abi) {
+		struct drm_mtk_layer_config_v3 v3;
+		struct drm_mtk_layer_config *dst = l_info->input_config[disp_idx];
+		const char __user *src = (const char __user *)
+			disp_info_user->input_config[disp_idx];
+		int i;
+
+		for (i = 0; i < layer_num; i++) {
+			if (copy_from_user(&v3, src + i * sizeof(v3),
+					   sizeof(v3)))
+				goto err_free;
+			layer_config_from_v3(&dst[i], &v3);
+		}
+		/* mml_cfg stays zeroed: the 5.10 mml_frame_info (0x120) is a
+		 * different, smaller layout and MT6833 has no MML.
+		 */
+		return 0;
 	}
 
 	if (debug_mode) {
@@ -3829,7 +3891,7 @@ err_free:
 }
 
 static int set_disp_info(struct drm_mtk_layering_info *disp_info_user,
-			 int debug_mode)
+			 int debug_mode, bool legacy_abi)
 {
 	int i;
 
@@ -3839,7 +3901,8 @@ static int set_disp_info(struct drm_mtk_layering_info *disp_info_user,
 
 
 	for (i = 0; i < HRT_DISP_TYPE_NUM; i++) {
-		if (_copy_layer_info_from_disp(disp_info_user, debug_mode, i)) {
+		if (_copy_layer_info_from_disp(disp_info_user, debug_mode, i,
+					       legacy_abi)) {
 			int j;
 
 			/* Slots < i were allocated above; empty slots are NULL. */
@@ -3872,7 +3935,8 @@ static int set_disp_info(struct drm_mtk_layering_info *disp_info_user,
 
 static int
 _copy_layer_info_by_disp(struct drm_mtk_layering_info *disp_info_user,
-			 int debug_mode, unsigned int disp_idx)
+			 int debug_mode, unsigned int disp_idx,
+			 bool legacy_abi)
 {
 	struct drm_mtk_layering_info *l_info = &layering_info;
 	unsigned long layer_size = 0;
@@ -3890,6 +3954,26 @@ _copy_layer_info_by_disp(struct drm_mtk_layering_info *disp_info_user,
 	layer_size = sizeof(struct drm_mtk_layer_config) *
 		     disp_info_user->layer_num[disp_idx];
 
+	if (legacy_abi) {
+		struct drm_mtk_layer_config *src = l_info->input_config[disp_idx];
+		char __user *dst = (char __user *)
+			disp_info_user->input_config[disp_idx];
+		struct drm_mtk_layer_config_v3 v3;
+		int i, n = l_info->layer_num[disp_idx];
+
+		for (i = 0; i < n; i++) {
+			layer_config_to_v3(&v3, &src[i]);
+			if (copy_to_user(dst + i * sizeof(v3), &v3,
+					 sizeof(v3))) {
+				DDPINFO("[DISP][FB]: copy_to_user failed! line:%d\n",
+					__LINE__);
+				ret = -EFAULT;
+				break;
+			}
+		}
+		goto out;
+	}
+
 	if (debug_mode) {
 		memcpy(disp_info_user->input_config[disp_idx],
 		       l_info->input_config[disp_idx], layer_size);
@@ -3900,6 +3984,10 @@ _copy_layer_info_by_disp(struct drm_mtk_layering_info *disp_info_user,
 				__LINE__);
 			ret = -EFAULT;
 		}
+	}
+
+out:
+	if (!debug_mode) {
 		vfree(l_info->input_config[disp_idx]);
 		vfree(l_info->mml_cfg[disp_idx]);
 	}
@@ -3908,7 +3996,8 @@ _copy_layer_info_by_disp(struct drm_mtk_layering_info *disp_info_user,
 }
 
 static int copy_layer_info_to_user(struct drm_device *dev,
-	struct drm_mtk_layering_info *disp_info_user, int debug_mode)
+	struct drm_mtk_layering_info *disp_info_user, int debug_mode,
+	bool legacy_abi)
 {
 	int ret = 0;
 	unsigned int i;
@@ -3927,7 +4016,8 @@ static int copy_layer_info_to_user(struct drm_device *dev,
 		disp_info_user->hrt_weight = sum_overlap_w_of_bwm;
 
 	for (i = 0; i < HRT_DISP_TYPE_NUM; i++)
-		_copy_layer_info_by_disp(disp_info_user, debug_mode, i);
+		_copy_layer_info_by_disp(disp_info_user, debug_mode, i,
+					 legacy_abi);
 
 	return ret;
 }
@@ -4931,7 +5021,8 @@ int layering_rule_get_available_hrt(struct drm_crtc *crtc)
 }
 
 static int layering_rule_start(struct drm_mtk_layering_info *disp_info_user,
-			       int debug_mode, struct drm_device *dev)
+			       int debug_mode, struct drm_device *dev,
+			       bool legacy_abi)
 {
 	int ret;
 	int overlap_num;
@@ -4964,7 +5055,7 @@ static int layering_rule_start(struct drm_mtk_layering_info *disp_info_user,
 		return -EFAULT;
 	}
 
-	if (set_disp_info(disp_info_user, debug_mode)) {
+	if (set_disp_info(disp_info_user, debug_mode, legacy_abi)) {
 		DRM_MMP_MARK(layering, 0, 2);
 		DRM_MMP_EVENT_END(layering, 0, 0);
 		return -EFAULT;
@@ -5210,7 +5301,8 @@ static int layering_rule_start(struct drm_mtk_layering_info *disp_info_user,
 				(layering_info.layer_num[disp_idx] << 8) |
 				disp_idx);
 
-	ret = copy_layer_info_to_user(dev, disp_info_user, debug_mode);
+	ret = copy_layer_info_to_user(dev, disp_info_user, debug_mode,
+				      legacy_abi);
 
 	DRM_MMP_EVENT_END(layering, (unsigned long)disp_info_user,
 			(unsigned long)dev);
@@ -5394,7 +5486,7 @@ static int load_hrt_test_data(struct drm_mtk_layering_info *disp_info,
 			}
 		} else if (strncmp(line_buf, "[test_start]", 12) == 0) {
 			tok = parse_hrt_data_value(line_buf, &test_case);
-			layering_rule_start(disp_info, 1, dev);
+			layering_rule_start(disp_info, 1, dev, false);
 			is_test_pass = true;
 		} else if (strncmp(line_buf, "[test_end]", 10) == 0) {
 			vfree(disp_info->input_config[0]);
@@ -5689,11 +5781,12 @@ static void layering_info_to_v3(struct drm_mtk_layering_info_v3 *dst,
 }
 
 static int layering_rule_ioctl_core(struct drm_device *dev,
-				    struct drm_mtk_layering_info *disp_info_user)
+				    struct drm_mtk_layering_info *disp_info_user,
+				    bool legacy_abi)
 {
 	int ret;
 
-	ret = layering_rule_start(disp_info_user, 0, dev);
+	ret = layering_rule_start(disp_info_user, 0, dev, legacy_abi);
 	if (ret < 0)
 		DDPPR_ERR("layering_rule_start error:%d\n", ret);
 
@@ -5707,7 +5800,7 @@ int mtk_layering_rule_ioctl(struct drm_device *dev, void *data,
 	struct drm_mtk_layering_info disp_info;
 
 	layering_info_from_v3(&disp_info, disp_info_v3);
-	layering_rule_ioctl_core(dev, &disp_info);
+	layering_rule_ioctl_core(dev, &disp_info, true);
 	layering_info_to_v3(disp_info_v3, &disp_info);
 
 	return 0;
@@ -5765,7 +5858,7 @@ int mtk_layering_rule_ioctl_compat(struct file *file, unsigned int cmd,
 	data.hrt_weight = data32.hrt_weight;
 	data.hrt_idx = data32.hrt_idx;
 
-	err = layering_rule_ioctl_core(dev, &data);
+	err = layering_rule_ioctl_core(dev, &data, false);
 	if (err)
 		return err;
 
