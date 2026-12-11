@@ -1,5 +1,36 @@
 # Build and port status
 
+## December 11, 2026 — boot completed on `_b` (HWC 0x3c ABI fix, `1e10a65ed`)
+
+`1e10a65ed` (CI run `48773425869`, build OK: 565 modules, 0 errors) was flashed
+to `_b` as a KSU-patched `boot.img` plus the CI `vendor_boot.img`. Result:
+**`sys.boot_completed=1`** for the first time on 6.6, `bootanim=stopped`,
+SurfaceFlinger and `composer@2.3-service` stable, no composer tombstones,
+thermal HAL running, KSU `su` = uid 0 `u:r:ksu:s0`, battery capacity 46%.
+
+Why it works: the stock 5.10 HWC allocates `drm_mtk_layer_config` at **0x3c**
+per layer (no `buffer_alloc_id`) and prefills `ovl_id = (uint32_t)-1`; this
+kernel's struct is **0x48**. The 0x48-stride copy-back wrote HWC layer 1's
+`ovl_id` as `0xffffffff`, so `HWCDisplay::beforePresent()` aborted with
+`invalid index for client target`. The kernel now translates layer configs
+both ways for the legacy ioctl ABI (compat keeps 6.6).
+
+Evidence: `/home/naze/lh8n-debug/lh8n-6.6-logs-1e10a65ed.zip` (after/before
+logs, dmesg, logcat, boot6.6.log, bat6.6.log, tombstones, pstore, screen.png).
+
+### Open after boot: fingerprint HAL never registers
+
+`hwservicemanager` aborts in `tryStartService()`/`getService()` for
+`android.hardware.biometrics.fingerprint@2.1::IBiometricsFingerprint/default`:
+`init.svc.vendor.fps_hal` is `running` but the interface is never registered,
+`/dev/goodix_fp` does not exist, and each retry spawns threads until
+hwservicemanager aborts (~9.5k threads observed), then it restarts.
+`gf_spi_tee.ko` is loaded but never probes: the DT node is
+`fingerprint { compatible = "mediatek,goodix-fp"; }` while `gf_of_match`
+lists `tran_fp` and `goodix,goodix-fp`, and the only fingerprint SPI device is
+`spi0.0` (`spi:tran_fp`). Camera `seninf_clk_open` oops remains suppressed by
+`chmod 000 /dev/seninf`, not fixed.
+
 ## HWC layering-rule fix — December 9, 2026
 
 The live `_b` `dmesg` (audit of `lh8n-logs-20261208-225054`) showed every
