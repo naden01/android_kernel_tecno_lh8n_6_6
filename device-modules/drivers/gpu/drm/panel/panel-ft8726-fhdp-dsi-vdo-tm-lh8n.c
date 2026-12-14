@@ -523,7 +523,7 @@ static const struct drm_display_mode switch_mode_60hz = {
 };
 
 static struct mtk_panel_params ext_params_120hz = {
-	.data_rate = 874,
+	.data_rate = 1000,
 	.esd_check_enable = 1,
 	.cust_esd_check = 1,
 	.lcm_esd_check_table = {
@@ -572,7 +572,7 @@ static struct mtk_panel_params ext_params_120hz = {
 };
 
 static struct mtk_panel_params ext_params_90hz = {
-	.data_rate = 874,
+	.data_rate = 1000,
 	.esd_check_enable = 1,
 	.cust_esd_check = 1,
 	.lcm_esd_check_table = {
@@ -621,7 +621,7 @@ static struct mtk_panel_params ext_params_90hz = {
 };
 
 static struct mtk_panel_params ext_params_60hz = {
-	.data_rate = 874,
+	.data_rate = 1000,
 	.esd_check_enable = 1,
 	.cust_esd_check = 1,
 	.lcm_esd_check_table = {
