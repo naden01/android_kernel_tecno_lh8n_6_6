@@ -139,6 +139,13 @@ static const struct of_device_id gf_of_match[] = {
 MODULE_DEVICE_TABLE(of, gf_of_match);
 #endif
 
+static const struct spi_device_id gf_spi_id[] = {
+	{ "tran_fp", 0 },
+	{ "goodix,goodix-fp", 0 },
+	{ }
+};
+MODULE_DEVICE_TABLE(spi, gf_spi_id);
+
 int gf_spi_read_bytes(struct gf_device *gf_dev, u16 addr, u32 data_len,
 		      u8 * rx_buf);
 
@@ -2155,6 +2162,7 @@ static struct spi_driver gf_spi_driver = {
 		   .of_match_table = gf_of_match,
 #endif
 		    },
+	.id_table = gf_spi_id,
 	.probe = gf_probe,
 	.remove = gf_remove,
 };
@@ -2280,30 +2288,14 @@ static int gf_probe(struct spi_device *spi)
 		    && ((rx_test[0] != 0x08) || (rx_test[3] != 0x25))
 		    && ((rx_test[0] != 0x10) || (rx_test[3] != 0x25))
 		    && ((rx_test[0] != 0x05) || (rx_test[3] != 0x01))) {
-			goodix_fp_exist = false;
-			gf_debug(ERR_LOG,
-				 "%s, get goodix FP sensor chipID fail!!\n",
-				 __func__);
-			//goto err_readid;
-			//workaround to solve two spi device
-			pr_err("%s cannot find the sensor,now exit\n",
-			       __func__);
-			/*N17 code for HQ-301145 by zhujingyi at 20230625 start */
-			gf_hw_power_disable(gf_dev);
-			/*N17 code for HQ-301145 by zhujingyi at 20230625 end */
-			if (gf_dev->pinctrl_gpios) {
-				devm_pinctrl_put(gf_dev->pinctrl_gpios);
-			}
-			spi_fingerprint = spi;
-			gf_spi_clk_enable(gf_dev, 0);
-			kfree(gf_dev->spi_buffer);
-			mutex_destroy(&gf_dev->buf_lock);
-			mutex_destroy(&gf_dev->release_lock);
-			spi_set_drvdata(spi, NULL);
-			gf_dev->spi = NULL;
-			kfree(gf_dev);
-			gf_dev = NULL;
-			return 0;
+			/* The sensor answers SPI only after the HAL has reset
+			 * it, so this REE-side read is not a usable gate: keep
+			 * the device and let the HAL drive reset and its own
+			 * chip-ID read through the ioctl path.
+			 */
+			goodix_fp_exist = true;
+			pr_err("%s chipID read 0x%x..0x%x, keeping device for HAL\n",
+			       __func__, rx_test[0], rx_test[3]);
 		} else {
 			goodix_fp_exist = true;
 			//set_fp_vendor(FP_VENDOR_GOODIX);

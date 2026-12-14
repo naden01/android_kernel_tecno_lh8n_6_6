@@ -9,7 +9,7 @@
 #include <linux/sysfs.h>
 
 static struct kobject *tran_fp_kobj;
-static char fp_vendor_name[64] = "goodix";
+static char fp_vendor_name[64] = "goodix_tee";
 
 static ssize_t vendor_name_show(struct kobject *kobj,
 				struct kobj_attribute *attr, char *buf)
