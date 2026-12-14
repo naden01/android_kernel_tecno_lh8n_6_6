@@ -322,6 +322,18 @@ static int mtk_plane_atomic_get_property(struct drm_plane *plane,
 	return -EINVAL;
 }
 
+static bool mtk_plane_format_mod_supported(struct drm_plane *plane,
+					   u32 format, u64 modifier)
+{
+	/* The vendor HWC tags buffers with its own modifier (0xa0...0001)
+	 * whose low bits are MTK_FMT_PREMULTIPLIED/SECURE; OVL compression
+	 * is passed in the layer config, not the modifier. Without this
+	 * callback the DRM core only accepts LINEAR and rejects every
+	 * commit that carries such a layer with -EINVAL.
+	 */
+	return true;
+}
+
 static const struct drm_plane_funcs mtk_plane_funcs = {
 	.update_plane = drm_atomic_helper_update_plane,
 	.disable_plane = drm_atomic_helper_disable_plane,
@@ -331,6 +343,7 @@ static const struct drm_plane_funcs mtk_plane_funcs = {
 	.atomic_destroy_state = mtk_drm_plane_destroy_state,
 	.atomic_set_property = mtk_plane_atomic_set_property,
 	.atomic_get_property = mtk_plane_atomic_get_property,
+	.format_mod_supported = mtk_plane_format_mod_supported,
 };
 
 static int mtk_plane_atomic_check(struct drm_plane *plane,
