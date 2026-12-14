@@ -407,6 +407,13 @@ int gf_hw_power_enable(struct gf_device *gf_dev)
 			"fp_vdd_vreg regulator get failed!\n");
 		return -EPERM;
 	}
+	/* The VFP LDO comes up at 1.8 V, which leaves the sensor answering
+	 * SPI with a single byte (chip id 0x00010000 instead of 0x02010503).
+	 * The stock 5.10 driver runs it at 3.6 V.
+	 */
+	rc = regulator_set_voltage(gf_dev->vreg, 3600000, 3600000);
+	if (rc)
+		pr_err("set fp_vdd voltage failed rc=%d\n", rc);
 	if (regulator_is_enabled(gf_dev->vreg) > 0) {
 		pr_info("fp_vdd_vreg is already enabled!\n");
 	} else {
