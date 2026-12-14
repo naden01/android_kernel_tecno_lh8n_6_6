@@ -510,7 +510,14 @@ static void gf_irq_gpio_cfg(struct gf_device *gf_dev)
 
 	//pinctrl_select_state(gf_dev->pinctrl_gpios, gf_dev->pins_irirq);
 
-	node = of_find_compatible_node(NULL, NULL, "mediatek,goodix-fp");
+	/* The base DTS has an empty "mediatek,goodix-fp" stub without
+	 * interrupts; it sorts before our SPI child, so a bare
+	 * of_find_compatible_node() maps to virq 0 and request_threaded_irq
+	 * fails with -EINVAL. Prefer the device we are bound to.
+	 */
+	node = of_node_get(gf_dev->spi->dev.of_node);
+	if (!node)
+		node = of_find_compatible_node(NULL, NULL, "mediatek,goodix-fp");
 	if (!node)
 		node = of_find_compatible_node(NULL, NULL, "tran_fp");
 	if (node) {
