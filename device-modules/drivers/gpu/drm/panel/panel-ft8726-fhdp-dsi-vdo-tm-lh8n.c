@@ -527,7 +527,10 @@ static struct mtk_panel_params ext_params_120hz = {
 	.esd_check_enable = 1,
 	.cust_esd_check = 1,
 	.lcm_esd_check_table = {
-		[0] = { .cmd = 0x0a, .count = 1, .para_list = { 0x9c } },
+		/* RDDPM 0x0c = normal mode, display on. 0x9c is the ILI7807S
+		 * value and made every ESD poll fail into a panel reset.
+		 */
+		[0] = { .cmd = 0x0a, .count = 1, .para_list = { 0x0c } },
 	},
 	.physical_width_um = 69174,
 	.physical_height_um = 157563,
@@ -573,7 +576,10 @@ static struct mtk_panel_params ext_params_90hz = {
 	.esd_check_enable = 1,
 	.cust_esd_check = 1,
 	.lcm_esd_check_table = {
-		[0] = { .cmd = 0x0a, .count = 1, .para_list = { 0x9c } },
+		/* RDDPM 0x0c = normal mode, display on. 0x9c is the ILI7807S
+		 * value and made every ESD poll fail into a panel reset.
+		 */
+		[0] = { .cmd = 0x0a, .count = 1, .para_list = { 0x0c } },
 	},
 	.physical_width_um = 69174,
 	.physical_height_um = 157563,
@@ -619,7 +625,10 @@ static struct mtk_panel_params ext_params_60hz = {
 	.esd_check_enable = 1,
 	.cust_esd_check = 1,
 	.lcm_esd_check_table = {
-		[0] = { .cmd = 0x0a, .count = 1, .para_list = { 0x9c } },
+		/* RDDPM 0x0c = normal mode, display on. 0x9c is the ILI7807S
+		 * value and made every ESD poll fail into a panel reset.
+		 */
+		[0] = { .cmd = 0x0a, .count = 1, .para_list = { 0x0c } },
 	},
 	.physical_width_um = 69174,
 	.physical_height_um = 157563,
