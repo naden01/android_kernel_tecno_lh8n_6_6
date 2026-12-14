@@ -1342,7 +1342,7 @@ static long gf_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 		break;
 	}
 
-
+	pr_err("%s: cmd=0x%x ret=%d\n", __func__, cmd, retval);
 	FUNC_EXIT();
 	return retval;
 }
@@ -1516,6 +1516,7 @@ static int gf_open(struct inode *inode, struct file *filp)
 		gf_debug(ERR_LOG, "%s, No device for minor %d\n", __func__,
 			 iminor(inode));
 	}
+	pr_err("%s: status=%d\n", __func__, status);
 	FUNC_EXIT();
 	return status;
 }
@@ -2521,6 +2522,13 @@ static void gf_remove(struct spi_device *spi)
 	struct gf_device *gf_dev = spi_get_drvdata(spi);
 
 	FUNC_ENTRY();
+	/* GF_IOC_REMOVE clears drvdata, and the HAL issues it on its own
+	 * failure path, so rmmod/unbind afterwards must not deref NULL.
+	 */
+	if (!gf_dev) {
+		pr_err("%s: no drvdata, already removed by HAL\n", __func__);
+		return;
+	}
 	//wakeup_source_unregister(&fp_wakesrc);
 	//wakeup_source_trash(&fp_wakesrc);
 	/* make sure ops on existing fds can abort cleanly */
