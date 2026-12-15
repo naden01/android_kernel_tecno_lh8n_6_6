@@ -178,8 +178,8 @@ static struct mtk_drm_property mtk_plane_property[PLANE_PROP_MAX] = {
 	/* 5.10 vendor HWC needs these legacy names for DrmModePlane init and
 	 * writes layer alpha through them. Keep the names identical.
 	 */
-	{DRM_MODE_PROP_ATOMIC, "PLANE_PROP_PLANE_ALPHA", 0, UINT_MAX, 0},
-	{DRM_MODE_PROP_ATOMIC, "PLANE_PROP_ALPHA_CON", 0, UINT_MAX, 0},
+	{DRM_MODE_PROP_ATOMIC, "PLANE_PROP_PLANE_ALPHA", 0, 0xFF, 0xFF},
+	{DRM_MODE_PROP_ATOMIC, "PLANE_PROP_ALPHA_CON", 0, 0x1, 0x1},
 };
 
 static void mtk_plane_reset(struct drm_plane *plane)
@@ -206,6 +206,8 @@ static void mtk_plane_reset(struct drm_plane *plane)
 	plane->state->pixel_blend_mode = DRM_MODE_BLEND_PREMULTI;
 #endif
 
+	state->prop_val[PLANE_PROP_ALPHA_CON] = 0x1;
+	state->prop_val[PLANE_PROP_PLANE_ALPHA] = 0xFF;
 	state->base.plane = plane;
 	state->pending.format = DRM_FORMAT_RGB565;
 }
@@ -248,6 +250,10 @@ mtk_plane_duplicate_state(struct drm_plane *plane)
 		old_state->prop_val[PLANE_PROP_OVL_CSC_SET_BRIGHTNESS];
 	state->prop_val[PLANE_PROP_OVL_CSC_SET_COLORTRANSFORM] =
 		old_state->prop_val[PLANE_PROP_OVL_CSC_SET_COLORTRANSFORM];
+	state->prop_val[PLANE_PROP_ALPHA_CON] =
+		old_state->prop_val[PLANE_PROP_ALPHA_CON];
+	state->prop_val[PLANE_PROP_PLANE_ALPHA] =
+		old_state->prop_val[PLANE_PROP_PLANE_ALPHA];
 	state->pending = old_state->pending;
 	state->comp_state = old_state->comp_state;
 	state->crtc = old_state->crtc;
@@ -283,6 +289,15 @@ static int mtk_plane_atomic_set_property(struct drm_plane *plane,
 	for (i = 0; i < PLANE_PROP_MAX; i++) {
 		if (mtk_plane->plane_property[i] == property) {
 			plane_state->prop_val[i] = val;
+			if (i == PLANE_PROP_PLANE_ALPHA) {
+				u16 a = (u16)(val & 0xFF);
+
+				plane_state->base.alpha = (a << 8) | a;
+			} else if (i == PLANE_PROP_ALPHA_CON) {
+				plane_state->base.pixel_blend_mode = val ?
+					DRM_MODE_BLEND_COVERAGE :
+					DRM_MODE_BLEND_PIXEL_NONE;
+			}
 			DDPDBG("set property:%s %llu\n", property->name, val);
 			return ret;
 		}

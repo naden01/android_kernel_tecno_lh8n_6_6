@@ -2835,13 +2835,26 @@ static void mtk_ovl_layer_config(struct mtk_ddp_comp *comp, unsigned int idx,
 
 	mtk_ovl_color_manage(comp, idx, state, handle);
 
+	alpha_con = (unsigned int)pending->prop_val[PLANE_PROP_ALPHA_CON];
+	if (state->base.pixel_blend_mode != DRM_MODE_BLEND_PIXEL_NONE)
+		alpha_con = 1;
 	alpha = 0xFF & (state->base.alpha >> 8);
+	if (alpha == 0xFF &&
+	    (fmt == DRM_FORMAT_RGBX8888 || fmt == DRM_FORMAT_BGRX8888 ||
+	     fmt == DRM_FORMAT_XRGB8888 || fmt == DRM_FORMAT_XBGR8888))
+		alpha_con = 0;
 
 	DDPINFO("Blending: state->base.alpha =0x%x, alpha = 0x%x\n", state->base.alpha, alpha);
 	if (state->base.fb) {
 		if (state->base.fb->format->has_alpha) {
 			pixel_blend_mode = state->base.pixel_blend_mode;
 			DDPINFO("Blending:real alpha exist X mode(%x)\n", fmt);
+		}
+		if (pending->modifier & MTK_FMT_PREMULTIPLIED) {
+			modifier |= MTK_FMT_PREMULTIPLIED;
+			if (alpha_con && state->base.fb->format->has_alpha &&
+			    pixel_blend_mode == DRM_MODE_BLEND_PIXEL_NONE)
+				pixel_blend_mode = DRM_MODE_BLEND_PREMULTI;
 		}
 		DDPINFO("Blending: has_alpha %d pixel_blend_mode=0x%x\n",
 			state->base.fb->format->has_alpha, state->base.pixel_blend_mode);
