@@ -65,6 +65,8 @@ PRESERVE = [
     'met_gpueb_api.ko',
     'fhctl.ko',
     'mtk_gpufreq_mt6833.ko',
+    'CPU_DVFS.ko',
+    'cpufreq_sugov_ext.ko',
     'tran_touch.ko',
     'opsMediator.ko',
     'focaltech_noflash_common.ko',

@@ -90,7 +90,7 @@ EARLY = [
 # vendor_boot list at line 113) to be loaded first, so it goes last.
 # thermal_monitor comes after the GPU/clock providers; fix_vendor_boot.py then
 # pulls in connadp and imgsensor_isp6s ahead of it.
-LATE = ['gf_spi_tee.ko', 'thermal_monitor.ko']
+LATE = ['gf_spi_tee.ko', 'CPU_DVFS.ko', 'cpufreq_sugov_ext.ko', 'thermal_monitor.ko']
 
 # Load lists: keep stock order, drop entries with no built module
 used = set()

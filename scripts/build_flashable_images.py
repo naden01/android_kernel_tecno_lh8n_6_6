@@ -74,7 +74,7 @@ EARLY = [
 # system_server blocks in HardwarePropertiesManagerService until the watchdog
 # kills it.  depmod pulls its providers (connadp, imgsensor_isp6s, ...) in
 # ahead of it, after the clock/GPU providers it needs.
-EXTRA = ['thermal_monitor.ko']
+EXTRA = ['CPU_DVFS.ko', 'cpufreq_sugov_ext.ko', 'thermal_monitor.ko']
 
 # Ported LH8n 6.6 modules required in vendor_boot even if absent from the base load list.
 PRESERVE = [

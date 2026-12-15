@@ -2985,6 +2985,7 @@
 
 		scmi {
 			compatible = "arm,scmi";
+			status = "disabled";
 			mboxes = <0x8a 0x00 0x8a 0x01>;
 			shmem = <0x8b 0x8c>;
 			mbox-names = "tx", "rx";
@@ -3118,6 +3119,35 @@
 		hv_thd_volt = <0xce4>;
 		lv1_thd_volt = <0xc4e>;
 		lv2_thd_volt = <0xbb8>;
+		lvsys-thd-enable = <0x00>;
+		vbat-thd-enable = <0x01>;
+		bat0-thd-volts-l = <
+			0xcb2 0xc1c 0xa8c
+			0xcb2 0xc1c 0xa8c
+			0xcb2 0xc1c 0xa8c
+			0xcb2 0xc1c 0xa8c>;
+		bat0-thd-volts-h = <
+			0xce4 0xc4e 0xbb8
+			0xce4 0xc4e 0xbb8
+			0xce4 0xc4e 0xbb8
+			0xce4 0xc4e 0xbb8>;
+		bat1-thd-volts-l = <
+			0xcb2 0xc1c 0xa8c
+			0xcb2 0xc1c 0xa8c
+			0xcb2 0xc1c 0xa8c
+			0xcb2 0xc1c 0xa8c>;
+		bat1-thd-volts-h = <
+			0xce4 0xc4e 0xbb8
+			0xce4 0xc4e 0xbb8
+			0xce4 0xc4e 0xbb8
+			0xce4 0xc4e 0xbb8>;
+		temperature-stage-threshold = <0x19 0x0a 0x00>;
+		throttle-level = <0x00 0x01 0x02 0x03>,
+				 <0x00 0x01 0x02 0x03>,
+				 <0x00 0x01 0x02 0x03>,
+				 <0x00 0x01 0x02 0x03>;
+		bootmode = <0x56>;
+		gauge = <0xd5>;
 	};
 
 	pbm {
@@ -3164,14 +3194,14 @@
 	thermal-sensor1 {
 		compatible = "mediatek,mtboard-thermistor1";
 		io-channels = <0x76 0x00>;
-		io-channel-names = "thermistor-ch0";
+		io-channel-names = "thermistor-ch1";
 		phandle = <0x163>;
 	};
 
 	thermal-sensor2 {
 		compatible = "mediatek,mtboard-thermistor2";
 		io-channels = <0x76 0x01>;
-		io-channel-names = "thermistor-ch1";
+		io-channel-names = "thermistor-ch2";
 		phandle = <0x164>;
 	};
 
@@ -5667,7 +5697,7 @@
 				};
 			};
 
-			mtk_gauge {
+			mtk-gauge {
 				compatible = "mediatek,mt6359p-gauge";
 				bootmode = <0x56>;
 				io-channels = <0x8f 0x03 0x8f 0x00 0x8f 0x0e 0x8f 0x0f 0x8f 0x10 0x76 0x04>;
@@ -5679,10 +5709,12 @@
 				SHUTDOWN_1_TIME = <0x1e>;
 				KEEP_100_PERCENT = <0x01>;
 				R_FG_VALUE = <0x19>;
+				r-fg-value = <0x19>;
 				EMBEDDED_SEL = <0x01>;
 				PMIC_SHUTDOWN_CURRENT = <0x14>;
 				FG_METER_RESISTANCE = <0x64>;
 				CAR_TUNE_VALUE = <0x64>;
+				car-tune-value = <0x64>;
 				HWOCV_OLDOCV_DIFF = <0x3e8>;
 				HWOCV_SWOCV_DIFF = <0x3e8>;
 				SWOCV_OLDOCV_DIFF = <0x3e8>;
@@ -7621,7 +7653,7 @@
 		pmic_auxadc = "/pwrap@10026000/mt6359p/pmic_auxadc";
 		pmic_efuse = "/pwrap@10026000/mt6359p/pmic_efuse";
 		thermal_efuse_data1 = "/pwrap@10026000/mt6359p/pmic_efuse/e_data1";
-		mtk_gauge = "/pwrap@10026000/mt6359p/mtk_gauge";
+		mtk_gauge = "/pwrap@10026000/mt6359p/mtk-gauge";
 		mt6359keys = "/pwrap@10026000/mt6359p/mt6359keys";
 		mt6359codec = "/pwrap@10026000/mt6359p/mt6359codec";
 		mt6359p_clock_buffer = "/pwrap@10026000/mt6359p/mt6359p_clock_buffer";
