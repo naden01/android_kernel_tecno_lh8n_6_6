@@ -352,7 +352,7 @@ void seninf_clk_open(struct SENINF_CLK *pclk)
 	for (i = SENINF_CLK_IDX_SYS_MIN_NUM;
 		i < SENINF_CLK_IDX_SYS_MAX_NUM;
 		i++) {
-		if (pclk->clk_sel[i] != NULL) {
+		if (!IS_ERR_OR_NULL(pclk->clk_sel[i])) {
 			if (clk_prepare_enable(pclk->clk_sel[i]))
 				PK_DBG("[CAMERA SENSOR] failed sys idx= %d\n",
 					i);
@@ -370,7 +370,7 @@ void seninf_clk_release(struct SENINF_CLK *pclk)
 
 	do {
 		i--;
-		if (pclk->clk_sel[i] != NULL) {
+		if (!IS_ERR_OR_NULL(pclk->clk_sel[i])) {
 			for (; atomic_read(&pclk->enable_cnt[i]) > 0;) {
 				clk_disable_unprepare(pclk->clk_sel[i]);
 				atomic_dec(&pclk->enable_cnt[i]);
