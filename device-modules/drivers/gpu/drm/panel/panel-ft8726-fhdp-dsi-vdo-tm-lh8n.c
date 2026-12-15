@@ -486,40 +486,44 @@ static int lcm_enable(struct drm_panel *panel)
 	return 0;
 }
 
+/* Timings from the stock 5.10 ft8726_fhdp_dsi_vdo_tm_tm_lh8n.ko
+ * (drm_display_mode: u16 fields after clock). The ft8725 1130-pixel
+ * htotal is too narrow for the MT6382 BDG line budget.
+ */
 static const struct drm_display_mode switch_mode_120hz = {
-	.clock = 341440,
+	.clock = 379182,
 	.hdisplay = 1080,
-	.hsync_start = 1102,
-	.hsync_end = 1112,
-	.htotal = 1130,
+	.hsync_start = 1202,
+	.hsync_end = 1212,
+	.htotal = 1246,
 	.vdisplay = 2460,
-	.vsync_start = 2498,
-	.vsync_end = 2508,
-	.vtotal = 2518,
+	.vsync_start = 2512,
+	.vsync_end = 2516,
+	.vtotal = 2536,
 };
 
 static const struct drm_display_mode switch_mode_90hz = {
-	.clock = 341712,
+	.clock = 380603,
 	.hdisplay = 1080,
-	.hsync_start = 1102,
-	.hsync_end = 1112,
-	.htotal = 1130,
+	.hsync_start = 1202,
+	.hsync_end = 1212,
+	.htotal = 1246,
 	.vdisplay = 2460,
-	.vsync_start = 3340,
-	.vsync_end = 3350,
-	.vtotal = 3360,
+	.vsync_start = 3370,
+	.vsync_end = 3373,
+	.vtotal = 3394,
 };
 
 static const struct drm_display_mode switch_mode_60hz = {
-	.clock = 341712,
+	.clock = 379930,
 	.hdisplay = 1080,
-	.hsync_start = 1102,
-	.hsync_end = 1112,
-	.htotal = 1130,
+	.hsync_start = 1202,
+	.hsync_end = 1212,
+	.htotal = 1246,
 	.vdisplay = 2460,
-	.vsync_start = 5020,
-	.vsync_end = 5030,
-	.vtotal = 5040,
+	.vsync_start = 5058,
+	.vsync_end = 5062,
+	.vtotal = 5082,
 };
 
 static struct mtk_panel_params ext_params_120hz = {
@@ -536,7 +540,6 @@ static struct mtk_panel_params ext_params_120hz = {
 	.physical_height_um = 157563,
 	.dsc_params = {
 		.bdg_dsc_enable = 1,
-		.enable = 1,
 		.ver = 17,
 		.slice_mode = 1,
 		.dsc_cfg = 34,
@@ -586,7 +589,6 @@ static struct mtk_panel_params ext_params_90hz = {
 	.physical_height_um = 157563,
 	.dsc_params = {
 		.bdg_dsc_enable = 1,
-		.enable = 1,
 		.ver = 17,
 		.slice_mode = 1,
 		.dsc_cfg = 34,
@@ -636,7 +638,6 @@ static struct mtk_panel_params ext_params_60hz = {
 	.physical_height_um = 157563,
 	.dsc_params = {
 		.bdg_dsc_enable = 1,
-		.enable = 1,
 		.ver = 17,
 		.slice_mode = 1,
 		.dsc_cfg = 34,

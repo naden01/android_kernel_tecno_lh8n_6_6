@@ -3429,17 +3429,7 @@ void DSI_Config_VDO_Timing_with_DSC(struct mtk_dsi *dsi)
 
 	t_hsa = 4;
 	t_hbp = 4;
-	/* DSC sends chunk_size * slices bytes per line, not the
-	 * uncompressed width * bpp; using the latter overflows the line
-	 * budget and makes t_hfp negative (written as 0xfffffxx0), which
-	 * stretches every line and halves the refresh rate.
-	 */
-	if (dsi->ext && dsi->ext->params &&
-	    dsi->ext->params->dsc_params.enable)
-		ps_wc = dsi->ext->params->dsc_params.chunk_size *
-			(dsi->ext->params->dsc_params.slice_mode + 1);
-	else
-		ps_wc = width * dsiTmpBufBpp / 8;
+	ps_wc = width * dsiTmpBufBpp / 8;
 	t_hbllp = 16 * dsi->lanes;
 	ap_tx_total_word_cnt =
 		(get_bdg_line_cycle() * lanes * bdg_rxtx_ratio + 99) / 100;
