@@ -63,6 +63,7 @@ PRESERVE = [
     'met_gpu_adv_api.ko',
     'met_gpu_api.ko',
     'met_gpueb_api.ko',
+    'fhctl.ko',
     'mtk_gpufreq_mt6833.ko',
     'tran_touch.ko',
     'opsMediator.ko',
