@@ -138,6 +138,9 @@ static int __gpufreq_pdrv_remove(struct platform_device *pdev);
 static void __mt_update_gpufreqs_power_table(void);
 static int (*mt_gpufreq_wrap_fp) (void);
 
+void (*mtk_devfreq_set_cur_freq_fp)(unsigned long) = NULL;
+EXPORT_SYMBOL(mtk_devfreq_set_cur_freq_fp);
+
 /**
  * ===============================================
  * Local Variable Definition
@@ -858,6 +861,9 @@ int __gpufreq_generic_commit_gpu(int target_oppidx, enum gpufreq_dvfs_state key)
 
 	__gpufreq_footprint_oppidx(target_oppidx);
 
+	if (mtk_devfreq_set_cur_freq_fp)
+		mtk_devfreq_set_cur_freq_fp((unsigned long)g_gpu.cur_freq);
+
 done_unlock:
 	mutex_unlock(&gpufreq_lock);
 
@@ -1285,6 +1291,9 @@ static int __gpufreq_custom_commit_gpu(unsigned int target_freq,
 	g_gpu.cur_oppidx = __gpufreq_get_idx_by_fgpu(target_freq);
 
 	__gpufreq_footprint_oppidx(g_gpu.cur_oppidx);
+
+	if (mtk_devfreq_set_cur_freq_fp)
+		mtk_devfreq_set_cur_freq_fp((unsigned long)g_gpu.cur_freq);
 
 done_unlock:
 	mutex_unlock(&gpufreq_lock);
