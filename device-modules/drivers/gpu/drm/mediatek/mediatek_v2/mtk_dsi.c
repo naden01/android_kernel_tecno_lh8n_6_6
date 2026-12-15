@@ -3462,13 +3462,6 @@ void DSI_Config_VDO_Timing_with_DSC(struct mtk_dsi *dsi)
 	}
 
 	t_hfp = ap_tx_total_word_cnt - ap_tx_total_word_cnt_no_hfp_wc;
-	pr_info("[DSI-DBG2] fmt=%d lanes=%d vsa=%u vbp=%u vfp=%u vact=%u hsa=%u hbp=%u hfp=%u width=%u ps_wc=%u bpp=%u line_cycle=%u ratio=%u no_hfp=%u data_rate=%u pll=%u dsc=%u\n",
-		dsi->format, dsi->lanes, t_vsa, t_vbp, t_vfp, height, t_hsa,
-		t_hbp, t_hfp, width, ps_wc, dsiTmpBufBpp, get_bdg_line_cycle(),
-		bdg_rxtx_ratio, ap_tx_total_word_cnt_no_hfp_wc,
-		dsi->ext ? dsi->ext->params->data_rate : 0,
-		dsi->ext ? dsi->ext->params->pll_clk : 0,
-		dsi->ext ? dsi->ext->params->dsc_params.enable : 0);
 	DDPINFO(
 	"[DISP]-kernel-%s, ps_wc=%d, get_bdg_line_cycle=%d, ap_tx_total_word_cnt=%d, data_phy_cycle=%d, ap_tx_total_word_cnt_no_hfp_wc=%d\n",
 	__func__, ps_wc, get_bdg_line_cycle(), ap_tx_total_word_cnt,
@@ -3560,21 +3553,6 @@ static void mtk_dsi_config_vdo_timing(struct mtk_dsi *dsi)
 	writel(dsi->hsa_byte, dsi->regs + DSI_HSA_WC(dsi->driver_data));
 	writel(dsi->hbp_byte, dsi->regs + DSI_HBP_WC(dsi->driver_data));
 	writel(dsi->hfp_byte, dsi->regs + DSI_HFP_WC(dsi->driver_data));
-	pr_info("[DSI-DBG] fmt=%d lanes=%d vsa=%u vbp=%u vfp=%u vact=%u hsa_wc=%u hbp_wc=%u hfp_wc=%u data_rate=%u pll_clk=%u dsc_en=%u\n",
-		dsi->format, dsi->lanes, dsi->vsa, dsi->vbp, dsi->vfp, vact,
-		dsi->hsa_byte, dsi->hbp_byte, dsi->hfp_byte,
-		dsi->ext ? dsi->ext->params->data_rate : 0,
-		dsi->ext ? dsi->ext->params->pll_clk : 0,
-		dsi->ext ? dsi->ext->params->dsc_params.enable : 0);
-	pr_info("[DSI-DBG] regs VSA=%u VBP=%u VFP=%u VACT=%u HSA=%u HBP=%u HFP=%u PSCTRL=0x%x\n",
-		readl(dsi->regs + DSI_VSA_NL(dsi->driver_data)),
-		readl(dsi->regs + DSI_VBP_NL(dsi->driver_data)),
-		readl(dsi->regs + DSI_VFP_NL(dsi->driver_data)),
-		readl(dsi->regs + DSI_VACT_NL(dsi->driver_data)),
-		readl(dsi->regs + DSI_HSA_WC(dsi->driver_data)),
-		readl(dsi->regs + DSI_HBP_WC(dsi->driver_data)),
-		readl(dsi->regs + DSI_HFP_WC(dsi->driver_data)),
-		readl(dsi->regs + DSI_PSCTRL(dsi->driver_data)));
 	DDPDUMP("%s, 0x58=0x%x\n", __func__, readl(dsi->regs + DSI_HFP_WC(dsi->driver_data)));
 
 	if (dsi->ext && dsi->ext->params->vdo_per_frame_lp_enable) {
