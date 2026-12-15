@@ -175,6 +175,11 @@ static void bdg_config_init(struct device_node *node)
 	}
 
 	ret = of_property_read_u32(node, "bdg-rxtx-ratio", &bdg_rxtx_ratio);
+	/* The stock LH8n DT names it bdg_rxtx_ratio (0xf5 = 245). Missing it
+	 * left the 229 default, which made the AP word budget smaller than
+	 * the uncompressed 3240-byte payload and t_hfp negative. */
+	if (ret)
+		ret = of_property_read_u32(node, "bdg_rxtx_ratio", &bdg_rxtx_ratio);
 	if (!ret) {
 		DDPINFO("%s: read bdg_rxtx_ratio:%d,", __func__, bdg_rxtx_ratio);
 	} else {

@@ -3462,9 +3462,10 @@ void DSI_Config_VDO_Timing_with_DSC(struct mtk_dsi *dsi)
 	}
 
 	t_hfp = ap_tx_total_word_cnt - ap_tx_total_word_cnt_no_hfp_wc;
-	pr_info("[DSI-DBG2] fmt=%d lanes=%d vsa=%u vbp=%u vfp=%u vact=%u hsa=%u hbp=%u hfp=%u width=%u ps_wc=%u bpp=%u line_cycle=%u data_rate=%u pll=%u dsc=%u\n",
+	pr_info("[DSI-DBG2] fmt=%d lanes=%d vsa=%u vbp=%u vfp=%u vact=%u hsa=%u hbp=%u hfp=%u width=%u ps_wc=%u bpp=%u line_cycle=%u ratio=%u no_hfp=%u data_rate=%u pll=%u dsc=%u\n",
 		dsi->format, dsi->lanes, t_vsa, t_vbp, t_vfp, height, t_hsa,
 		t_hbp, t_hfp, width, ps_wc, dsiTmpBufBpp, get_bdg_line_cycle(),
+		bdg_rxtx_ratio, ap_tx_total_word_cnt_no_hfp_wc,
 		dsi->ext ? dsi->ext->params->data_rate : 0,
 		dsi->ext ? dsi->ext->params->pll_clk : 0,
 		dsi->ext ? dsi->ext->params->dsc_params.enable : 0);
