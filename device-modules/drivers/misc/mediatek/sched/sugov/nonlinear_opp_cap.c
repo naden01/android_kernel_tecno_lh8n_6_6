@@ -2080,8 +2080,10 @@ int init_opp_cap_info(struct proc_dir_entry *dir)
 	init_sys_max_cap_cpu();
 
 	ret = init_dpt_io();
-	if (ret)
-		pr_info("init_dpt_io fail, return=%d\n", ret);
+	if (ret) {
+		pr_debug("init_dpt_io fail, return=%d\n", ret);
+		ret = 0;
+	}
 
 	if (legacy_api_support_get()) {
 		for (int i = 0; i < MAX_NR_CPUS; i++) {

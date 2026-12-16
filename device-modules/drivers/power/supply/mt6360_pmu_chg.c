@@ -35,7 +35,7 @@
 #define MT6360_PMU_QC_STATUS1		0x328
 #define FLOAT_DELAY_TIME		2000
 
-static bool dbg_log_en = true;
+static bool dbg_log_en;
 module_param(dbg_log_en, bool, 0644);
 #define mt_dbg(dev, fmt, ...) \
 	do { \
@@ -1236,7 +1236,7 @@ static int __mt6360_enable(struct mt6360_chg_info *mci, bool en)
 
 	mt_dbg(mci->dev, "%s: en = %d\n", __func__, en);
 /*N17 code for HQ-306722 by xm tianye9 at 2023/07/08 start*/
-	dev_info(mci->dev,"N17 in %s, set charger en =%d\n", __func__, en);
+	dev_dbg(mci->dev,"N17 in %s, set charger en =%d\n", __func__, en);
 /*N17 code for HQ-306722 by xm tianye9 at 2023/07/08 end*/
 
 	/* Workaround for vsys overshoot */
@@ -2884,7 +2884,7 @@ static int mt6360_chg_mivr_task_threadfn(void *data)
 
 	dev_info(mci->dev, "%s ++\n", __func__);
 	while (!kthread_should_stop()) {
-		wait_event(mci->mivr_wq, atomic_read(&mci->mivr_cnt) > 0 ||
+		wait_event_interruptible(mci->mivr_wq, atomic_read(&mci->mivr_cnt) > 0 ||
 							 kthread_should_stop());
 		mt_dbg(mci->dev, "%s: enter mivr thread\n", __func__);
 		if (kthread_should_stop())

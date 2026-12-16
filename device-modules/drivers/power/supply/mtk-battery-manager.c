@@ -1173,7 +1173,7 @@ static int bs_psy_get_property(struct power_supply *psy,
 		verify_psy = power_supply_get_by_name("batt_verify");
 		if (verify_psy == NULL) {
 			val->intval = 0;
-			pr_err("[%s]batt verify psy is not rdy\n", __func__);
+			pr_debug("[%s]batt verify psy is not rdy\n", __func__);
 			return 0;
 		}
 		if (bm->gm1->fake_bat_cycle > 0) {

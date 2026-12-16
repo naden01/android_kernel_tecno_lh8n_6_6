@@ -2527,6 +2527,7 @@
 
 	gce_mbox_bdg {
 		compatible = "mediatek,mailbox-gce-bdg";
+		status = "disabled";
 		#mbox-cells = <0x03>;
 		#gce-event-cells = <0x01>;
 		#gce-subsys-cells = <0x02>;

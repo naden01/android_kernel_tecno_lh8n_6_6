@@ -60,7 +60,7 @@
 #include "mtk_pd.h"
 #include "mtk_charger_algorithm_class.h"
 
-static int pd_dbg_level = PD_DEBUG_LEVEL;
+static int pd_dbg_level = PD_ERROR_LEVEL;
 #define PD_VBUS_IR_DROP_THRESHOLD 1200
 
 static bool algo_waiver_test;
@@ -68,8 +68,7 @@ module_param(algo_waiver_test, bool, 0644);
 
 int pd_get_debug_level(void)
 {
-	/* N17 code for HQHW-4815 by p-xuyechen at 2023/8/15 */
-	return PD_DEBUG_LEVEL;
+	return pd_dbg_level;
 }
 
 static char *pd_state_to_str(int state)
