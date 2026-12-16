@@ -1063,7 +1063,7 @@ static inline int pe50_get_ita_lmt(struct pe50_algo_info *info)
 	mutex_lock(&data->ext_lock);
 
 /*N17 code for HQ-308575 by xm tianye9 at 2023/07/24 start*/
-	PE50_ERR("N17:div_rate = %d,data->ita_jeita = %d, switch2_1_single_enable = %d, data->switch1_1_single_enable = %d\n",
+	PE50_DBG("N17:div_rate = %d,data->ita_jeita = %d, switch2_1_single_enable = %d, data->switch1_1_single_enable = %d\n",
 		 data->div_rate, data->ita_jeita, data->switch2_1_single_enable,
 		 data->switch1_1_single_enable);
 /*N17 code for HQ-308575 by xm tianye9 at 2023/07/24 end*/
@@ -1098,7 +1098,7 @@ static inline int pe50_get_ita_lmt(struct pe50_algo_info *info)
 /* N17 code for HQ-307331 by tongjiacheng at 20230726 end */
 
 /*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 start*/
-	PE50_ERR
+	PE50_DBG
 	    ("N17:ita(org, jeita, throt, bat_lmt)=%d(%d,%d,%d,%d)\n",
 	     data->ita, data->ita_lmt, data->ita_jeita,
 	     data->input_current_limit, ibat_lmt);
@@ -3830,7 +3830,7 @@ static bool pe50_check_thermal_level(struct pe50_algo_info *info,
 		PE50_ERR("NO SUCH STATE\n");
 		return false;
 	}
-	PE50_INFO("%s(%d,%d)\n", tdata->name, tdata->temp, *tdata->temp_level);
+	PE50_DBG("%s(%d,%d)\n", tdata->name, tdata->temp, *tdata->temp_level);
 	return true;
 }
 

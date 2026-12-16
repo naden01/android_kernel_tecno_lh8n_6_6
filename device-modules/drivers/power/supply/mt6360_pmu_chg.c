@@ -659,7 +659,7 @@ static int mt6360_get_charging_status(
 			mci->psy_usb_type = POWER_SUPPLY_USB_TYPE_DCP;
 	}
 /* N17 code for HQHW-4608 by tongjiacheng at 20230714 end */
-	dev_info(mci->dev, "%s: cur_stat:%d pre_stat:%d chg_stat:%d\n", __func__, cur_stat,pre_stat,*chg_stat);
+	dev_dbg(mci->dev, "%s: cur_stat:%d pre_stat:%d chg_stat:%d\n", __func__, cur_stat,pre_stat,*chg_stat);
 	return 0;
 }
 /*N17 code for HQHW-4192 by miaozhichao at 2023/6/28 end*/
@@ -783,7 +783,7 @@ static bool is_usb_rdy(struct device *dev)
 	node = of_parse_phandle(dev->of_node, "usb", 0);
 	if (node) {
 		ready = !of_property_read_bool(node, "cdp-block");
-		dev_info(dev, "usb ready=%d\n", ready);
+		dev_dbg(dev, "usb ready=%d\n", ready);
 	} else
 		dev_info(dev, "usb node missing or invalid\n");
 
@@ -822,7 +822,7 @@ static int __mt6360_enable_usbchgen(struct mt6360_chg_info *mci, bool en)
 					__func__);
 				break;
 			}
-			dev_info(mci->dev, "%s: CDP block\n", __func__);
+			dev_dbg(mci->dev, "%s: CDP block\n", __func__);
 			if (IS_ENABLED(CONFIG_TCPC_CLASS)) {
 				if (!atomic_read(&mci->tcpc_attach)) {
 					dev_info(mci->dev,
@@ -3220,7 +3220,7 @@ static int mt6360_charger_get_online(struct mt6360_chg_info *mci,
 			return ret;
 		}
 	}
-	dev_info(mci->dev, "%s: online = %d\n", __func__, pwr_rdy);
+	dev_dbg(mci->dev, "%s: online = %d\n", __func__, pwr_rdy);
 	*val = pwr_rdy;
 	return 0;
 }
@@ -3252,7 +3252,7 @@ static int mt6360_charger_get_property(struct power_supply *psy,
 			dev_err(mci->dev, "%s get charger info fail\n", __func__);
 	}
 
-	dev_err(mci->dev, "%s: prop = %d\n", __func__, psp);
+	dev_dbg(mci->dev, "%s: prop = %d\n", __func__, psp);
 	switch (psp) {
 	case POWER_SUPPLY_PROP_ONLINE:
 		ret = mt6360_charger_get_online(mci, &pwr_rdy);

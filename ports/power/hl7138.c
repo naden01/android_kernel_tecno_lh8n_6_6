@@ -914,7 +914,7 @@ static int hl7138_get_adc(struct charger_device *chg_dev, enum adc_channel chan,
 		*min = val;
 	if (max && max != min)
 		*max = val;
-	dev_info(chip->dev, "%s %s %d\n", "__hl7138_get_adc",
+	dev_dbg(chip->dev, "%s %s %d\n", "__hl7138_get_adc",
 		 hl7138_adc_name[idx], val);
 
 out:

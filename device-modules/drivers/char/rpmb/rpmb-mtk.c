@@ -2702,7 +2702,7 @@ static int rpmb_gp_listenDci(void *arg)
 	return 0;
 }
 
-static enum mc_result rpmb_gp_open_session(void)
+static enum mc_result __maybe_unused rpmb_gp_open_session(void)
 {
 	int cnt = 0;
 	enum mc_result mc_ret = MC_DRV_ERR_UNKNOWN;
@@ -2794,13 +2794,14 @@ static enum mc_result rpmb_gp_open_session(void)
 
 static int rpmb_thread(void *context)
 {
-	enum mc_result ret;
-
 	MSG(INFO, "%s start\n", __func__);
+#if IS_ENABLED(CONFIG_RPMB_TRUSTONIC_GP)
+	{
+		enum mc_result ret = rpmb_gp_open_session();
 
-	ret = rpmb_gp_open_session();
-	MSG(INFO, "%s rpmb_gp_open_session, ret = %x\n", __func__, ret);
-
+		MSG(INFO, "%s rpmb_gp_open_session, ret = %x\n", __func__, ret);
+	}
+#endif
 	return 0;
 }
 #endif

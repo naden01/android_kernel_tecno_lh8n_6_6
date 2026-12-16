@@ -908,7 +908,7 @@ static int pd_authentication(struct adapter_device *dev,
 
 	if (tcpm_inquire_typec_attach_state(info->tcpc[active_idx]) !=
 			TYPEC_ATTACHED_SNK) {
-		dev_notice(info->dev, "%s not Attached.SNK\n", __func__);
+		dev_dbg(info->dev, "%s not Attached.SNK\n", __func__);
 		mutex_unlock(&info->idx_lock);
 		return ret;
 	}

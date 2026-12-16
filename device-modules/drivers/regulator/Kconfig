@@ -225,5 +225,13 @@ config DEVICE_MODULES_REGULATOR_RT6160
 	  The wide output range is from 2025mV to 5200mV and can be used on most
 	  common application scenario.
 
+config REGULATOR_ET5904
+	tristate "ET5904 4-channel camera LDO voltage regulator"
+	depends on I2C
+	select REGMAP_I2C
+	help
+	  Support for the ET5904 I2C 4-channel LDO PMIC used for camera
+	  and display power rails on Transsion LH8n.
+
 endif
 
