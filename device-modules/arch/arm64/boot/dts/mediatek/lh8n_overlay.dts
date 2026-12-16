@@ -229,6 +229,8 @@
 						regulator-name = "ET5904LDO16";
 						regulator-min-microvolt = <0x927c0>;
 						regulator-max-microvolt = <0x1b7740>;
+						regulator-boot-on;
+						regulator-always-on;
 						phandle = <0x0a>;
 					};
 
