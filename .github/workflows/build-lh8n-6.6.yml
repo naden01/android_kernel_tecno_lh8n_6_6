@@ -80,6 +80,11 @@ jobs:
           restore-keys: |
             lh8n-kobj-
 
+      - name: Integrate KernelSU-Next
+        working-directory: kernel
+        run: |
+          curl -LSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/v3.4.2/kernel/setup.sh" | bash -s v3.4.2
+
       - name: Apply LH8n ports & build kernel, DTB/DTBO, and external modules
         env:
           CLANG: ${{ runner.temp }}/lh8n-tools/clang
