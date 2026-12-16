@@ -214,7 +214,6 @@ struct pinctrl_state *pinctrl_i2c_data_gpio;
 struct pinctrl_state *pinctrl_i2c_clk_gpio;
 static void tran_i2c_driver_ability_init(struct device *dev)
 {
-	int ret = 0;
 	pinctrl = devm_pinctrl_get(dev);
 	if (IS_ERR(pinctrl)) {
 		pr_err("Cannot find ftm pinctrl!\n");
@@ -222,17 +221,15 @@ static void tran_i2c_driver_ability_init(struct device *dev)
 	}
 	pinctrl_i2c_clk_gpio = pinctrl_lookup_state(pinctrl, "i2c_ldo_sclk_mode");
 	if (IS_ERR(pinctrl_i2c_clk_gpio)) {
-		ret = PTR_ERR(pinctrl_i2c_clk_gpio);
-		pr_err("Cannot find pinctrl pinctrl_i2c_clk_gpio\n");
-		//return;
+		pr_err("Cannot find pinctrl pinctrl_i2c_clk_gpio: %ld\n",
+		       PTR_ERR(pinctrl_i2c_clk_gpio));
 	} else {
 		pinctrl_select_state(pinctrl, pinctrl_i2c_clk_gpio);
 	}
 	pinctrl_i2c_data_gpio = pinctrl_lookup_state(pinctrl, "i2c_ldo_sda_mode");
 	if (IS_ERR(pinctrl_i2c_data_gpio)) {
-		ret = PTR_ERR(pinctrl_i2c_data_gpio);
-		pr_err("Cannot find pinctrl pinctrl_i2c_data_gpio\n");
-		//return;
+		pr_err("Cannot find pinctrl pinctrl_i2c_data_gpio: %ld\n",
+		       PTR_ERR(pinctrl_i2c_data_gpio));
 	} else {
 		pinctrl_select_state(pinctrl, pinctrl_i2c_data_gpio);
 	}
@@ -434,21 +431,18 @@ static int et5904_i2c_probe(struct i2c_client *i2c)
 	}
 
 	dev_info(&i2c->dev, "regulator ic device id: 0x%x.\n", data);
-	if(data == 0x04)
-	{
-		printk("enable gpio\n");
-		if(regulator_en)
-		{
+	if (data == 0x04) {
+		if (regulator_en) {
 			status = regulator_enable(regulator_en);
+			if (status)
+				dev_err(&i2c->dev, "regulator_en enable failed: %d\n", status);
 			mdelay(10);
 		}
-	}
-	else
-	{
-		printk("disable gpio\n");
-		if(regulator_en)
-		{
+	} else {
+		if (regulator_en) {
 			status = regulator_enable(regulator_en);
+			if (status)
+				dev_err(&i2c->dev, "regulator_en enable failed: %d\n", status);
 			mdelay(10);
 			regulator_disable(regulator_en);
 		}
