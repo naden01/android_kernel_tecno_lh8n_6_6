@@ -1916,7 +1916,7 @@ static int cmdq_sec_probe(struct platform_device *pdev)
 		cmdq_util_pkvm_disable();
 
 		gz_node = of_find_compatible_node(NULL, NULL, "mediatek,trusty-mtee-v1");
-		if (!gz_node) {
+		if (!gz_node || !of_device_is_available(gz_node)) {
 			cmdq_err("failed to get android,trusty-virtio-v1");
 			goto cmdq_sec_probe_mtee_end;
 		}
