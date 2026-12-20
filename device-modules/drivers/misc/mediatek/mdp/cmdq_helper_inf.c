@@ -28,7 +28,8 @@ static struct cmdqMDPFuncStruct *cmdq_mdp_get_func_priv(void)
 static bool cmdq_core_is_valid_group_priv(u32 engGroup)
 {
 	/* check range */
-	if (engGroup >= cmdq_mdp_get_func_priv()->getGroupMax())
+	if (!cmdq_mdp_get_func_priv()->getGroupMax ||
+	    engGroup >= cmdq_mdp_get_func_priv()->getGroupMax())
 		return false;
 
 	return true;
@@ -44,12 +45,16 @@ EXPORT_SYMBOL(cmdq_core_should_print_msg);
 
 u32 mdp_get_group_isp(void)
 {
+	if (!cmdq_mdp_get_func_priv()->getGroupIsp)
+		return 0;
 	return cmdq_mdp_get_func_priv()->getGroupIsp();
 }
 EXPORT_SYMBOL(mdp_get_group_isp);
 
 u32 mdp_get_group_wpe(void)
 {
+	if (!cmdq_mdp_get_func_priv()->getGroupWpe)
+		return 0;
 	return cmdq_mdp_get_func_priv()->getGroupWpe();
 }
 EXPORT_SYMBOL(mdp_get_group_wpe);
@@ -60,7 +65,7 @@ s32 cmdqCoreRegisterCB(u32 engGroup,
 {
 	struct CmdqCBkStruct *callback;
 
-	if (!cmdq_core_is_valid_group_priv(engGroup))
+	if (!cmdq_group_cb || !cmdq_core_is_valid_group_priv(engGroup))
 		return -EFAULT;
 
 	CMDQ_MSG("Register %d group engines' callback\n", engGroup);

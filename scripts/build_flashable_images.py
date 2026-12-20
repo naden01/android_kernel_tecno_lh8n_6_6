@@ -324,7 +324,13 @@ def build_vendor_ramdisk(
     }, used_built
 
 
-def stage_vendor_modules(modules_dir: Path, kobj: Path, used_vb: set[str], out_dir: Path) -> int:
+def stage_vendor_modules(
+    modules_dir: Path,
+    kobj: Path,
+    used_vb: set[str],
+    out_dir: Path,
+    stage2_load: list[str] | None = None,
+) -> int:
     """Stage remaining 6.6 modules for /vendor/lib/modules (2nd-stage userspace)."""
     vmod_dir = out_dir / 'vendor_modules'
     if vmod_dir.exists():
@@ -342,18 +348,25 @@ def stage_vendor_modules(modules_dir: Path, kobj: Path, used_vb: set[str], out_d
     added = set()
 
     def visit(n: str):
-        if n in added or n in visiting or n not in staged_set:
+        real = n if n in staged_set else ALIASES.get(n)
+        if not real or real in added or real in visiting or real not in staged_set:
             return
-        visiting.add(n)
-        for dep in dep_map.get(n, ()):
+        visiting.add(real)
+        for dep in dep_map.get(real, ()):
             visit(dep)
-        visiting.remove(n)
-        added.add(n)
-        load.append(n)
+        visiting.remove(real)
+        added.add(real)
+        load.append(real)
 
-    for name in raw_ko:
+    seed = stage2_load if stage2_load else raw_ko
+    for name in seed:
         visit(name)
     (vmod_dir / 'modules.load').write_text('\n'.join(load) + '\n')
+
+    # Create alias symlinks expected by vendor/build.prop and init.*.rc.
+    for alias, target in ALIASES.items():
+        if target in staged_set and not (vmod_dir / alias).exists():
+            os.symlink(target, vmod_dir / alias)
     return len(load)
 
 
@@ -437,7 +450,9 @@ def main():
 
     # 3. Stage dtbo.img & 2nd-stage /vendor/lib/modules
     shutil.copy2(args.dtbo, dtbo_img)
-    vmod_count = stage_vendor_modules(Path(args.modules_dir), Path(args.kobj), used_vb, out_dir)
+    stage2_path = ramdisk_dir / 'vendor-stage2-modules.load'
+    stage2_load = stage2_path.read_text().split() if stage2_path.exists() else None
+    vmod_count = stage_vendor_modules(Path(args.modules_dir), Path(args.kobj), used_vb, out_dir, stage2_load)
 
     manifest = {
         'boot': {'size': boot_img.stat().st_size, 'sha256': sha256_file(boot_img)},

@@ -2346,21 +2346,23 @@
 		compatible = "mediatek,dpmaif";
 		reg = <0x00 0x10014000 0x00 0x1000 0x00 0x1022d000 0x00 0x1000 0x00 0x1022c000 0x00 0x1000 0x00 0x1022e000 0x00 0x1000>;
 		interrupts = <0x00 0xd1 0x04 0x00>;
-		mediatek,dpmaif_cap = <0x06>;
+		mediatek,dpmaif-ver = <0x02>;
+		mediatek,dpmaif-cap = <0x06>;
 		clocks = <0x02 0x37 0x02 0x24>;
 		clock-names = "infra-dpmaif-clk", "infra-dpmaif-blk-clk";
 		interconnects = <0x68 0x24 0x68 0x00>;
 		interconnect-names = "icc-dpmaif-bw";
 		required-opps = <0x69 0x6a>;
-		net_spd_ver = <0x02>;
-		mediatek,ap_plat_info = <0x1ab1>;
+		net-spd-ver = <0x02>;
+		mediatek,ap-plat-info = <0x1ab1>;
+		dpmaif-infracfg = <0x02>;
 		phandle = <0x140>;
 	};
 
 	ccifdriver@10209000 {
 		compatible = "mediatek,ccci_ccif";
 		reg = <0x00 0x10209000 0x00 0x1000 0x00 0x1020a000 0x00 0x1000>;
-		mediatek,sram_size = <0x200>;
+		mediatek,sram-size = <0x200>;
 		interrupts = <0x00 0xc2 0x04 0x00 0x00 0xc3 0x04 0x00>;
 		clocks = <0x02 0x1e 0x02 0x21 0x02 0x19 0x02 0x1a 0x02 0x39 0x02 0x33>;
 		clock-names = "infra-ccif-ap", "infra-ccif-md", "infra-ccif1-ap", "infra-ccif1-md", "infra-ccif4-md", "infra-ccif5-md";
@@ -2370,14 +2372,15 @@
 
 	mddriver {
 		compatible = "mediatek,mddriver";
-		mediatek,mdhif_type = <0x06>;
+		mediatek,mdhif-type = <0x06>;
 		mediatek,md_id = <0x00>;
-		mediatek,ap_plat_info = <0x1ab1>;
-		mediatek,md_generation = <0x1899>;
-		mediatek,offset_epon_md1 = <0x2844>;
-		mediatek,cldma_capability = <0x0e>;
-		mediatek,power_flow_config = <0x02>;
-		mediatek,srclken_o1 = <0x200000>;
+		mediatek,ap-plat-info = <0x1ab1>;
+		mediatek,md-generation = <0x1899>;
+		mediatek,offset-epon-md1 = <0x2844>;
+		mediatek,cldma-capability = <0x0e>;
+		mediatek,boot-status-value = <0x5443000c>;
+		mediatek,power-flow-config = <0x02>;
+		mediatek,srclken-o1 = <0x200000>;
 		interrupts = <0x00 0x4e 0x01 0x00 0x00 0xc2 0x04 0x00 0x00 0xc3 0x04 0x00>;
 		md_vmodem-supply = <0x72>;
 		md_vsram-supply = <0x73>;
@@ -2385,7 +2388,7 @@
 		power-domains = <0x04 0x00>;
 		ccci-infracfg = <0x02>;
 		ccci-topckgen = <0x15>;
-		ccci_spmsleep = <0x75>;
+		ccci-spmsleep = <0x75>;
 		phandle = <0x108>;
 	};
 
