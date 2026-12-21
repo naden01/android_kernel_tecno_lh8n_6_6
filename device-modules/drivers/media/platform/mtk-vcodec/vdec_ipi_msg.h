@@ -56,6 +56,44 @@ enum vdec_ipi_msg_status {
  * @VCU_IPIMSG_XXX_ACK  : VCU ack AP cmd message id
  */
 enum vdec_ipi_msg_id {
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+	AP_IPIMSG_DEC_INIT = AP_IPIMSG_VDEC_SEND_BASE,
+	AP_IPIMSG_DEC_START,
+	AP_IPIMSG_DEC_END,
+	AP_IPIMSG_DEC_DEINIT,
+	AP_IPIMSG_DEC_RESET,
+	AP_IPIMSG_DEC_SET_PARAM,
+	AP_IPIMSG_DEC_QUERY_CAP,
+	AP_IPIMSG_DEC_FRAME_BUFFER,
+	AP_IPIMSG_DEC_BACKUP,
+	AP_IPIMSG_DEC_RESUME,
+	AP_IPIMSG_DEC_PWR_CTRL,
+
+	VCU_IPIMSG_DEC_INIT_DONE = VCU_IPIMSG_VDEC_ACK_BASE,
+	VCU_IPIMSG_DEC_START_DONE,
+	VCU_IPIMSG_DEC_DONE,
+	VCU_IPIMSG_DEC_DEINIT_DONE,
+	VCU_IPIMSG_DEC_RESET_DONE,
+	VCU_IPIMSG_DEC_SET_PARAM_DONE,
+	VCU_IPIMSG_DEC_QUERY_CAP_DONE,
+	VCU_IPIMSG_DEC_BACKUP_DONE,
+	VCU_IPIMSG_DEC_RESUME_DONE,
+	VCU_IPIMSG_DEC_PWR_CTRL_DONE,
+
+	VCU_IPIMSG_DEC_PUT_FRAME_BUFFER = VCU_IPIMSG_VDEC_SEND_BASE,
+	VCU_IPIMSG_DEC_LOCK_CORE,
+	VCU_IPIMSG_DEC_UNLOCK_CORE,
+	VCU_IPIMSG_DEC_LOCK_LAT,
+	VCU_IPIMSG_DEC_UNLOCK_LAT,
+	VCU_IPIMSG_DEC_MEM_ALLOC,
+	VCU_IPIMSG_DEC_MEM_FREE,
+	VCU_IPIMSG_DEC_WAITISR,
+	VCU_IPIMSG_DEC_GET_FRAME_BUFFER,
+	VCU_IPIMSG_DEC_CHECK_CODEC_ID,
+	VCU_IPIMSG_DEC_GET_KERNEL_PARAM,
+	VCU_IPIMSG_DEC_SMI_DBG_DUMP,
+	VCU_IPIMSG_DEC_SLICE_DONE_ISR,
+#else
 	AP_IPIMSG_DEC_INIT = AP_IPIMSG_VDEC_SEND_BASE,
 	AP_IPIMSG_DEC_START,
 	AP_IPIMSG_DEC_DEINIT,
@@ -94,6 +132,7 @@ enum vdec_ipi_msg_id {
 	/** only support in vcu **/
 	VCU_IPIMSG_DEC_GET_FRAME_BUFFER,
 	VCU_IPIMSG_DEC_SLICE_DONE_ISR,
+#endif
 
 	AP_IPIMSG_DEC_PUT_FRAME_BUFFER_DONE = AP_IPIMSG_VDEC_ACK_BASE,
 	AP_IPIMSG_DEC_LOCK_CORE_DONE,
@@ -226,6 +265,34 @@ enum vdec_get_kernel_param_type {
 	GET_KPARAM_MAX = 0xFFFFFFFF
 };
 
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+#define VDEC_MSG_AP_SEND_PREFIX	\
+	__u32 msg_id;	\
+	__u32 ctx_id;	\
+	__u32 vcu_inst_addr
+
+#ifndef CONFIG_64BIT
+#define VDEC_MSG_PREFIX	\
+	__u32 msg_id;	\
+	__u32 ctx_id;	\
+	__s32 status;	\
+	union {	\
+		__u64 ap_inst_addr_64;		\
+		__u32 ap_inst_addr;	\
+	}
+#else
+#define VDEC_MSG_PREFIX	\
+	__u32 msg_id;	\
+	__u32 ctx_id;	\
+	__s32 status;	\
+	__u64 ap_inst_addr
+#endif
+
+struct vdec_ap_ipi_cmd {
+	VDEC_MSG_AP_SEND_PREFIX;
+	__u32 drain_type;
+};
+#else
 #define VDEC_MSG_AP_SEND_PREFIX	\
 	__u32 msg_id;	\
 	__u32 ctx_id;	\
@@ -260,6 +327,7 @@ struct vdec_ap_ipi_cmd {
 	__u32 drain_type;
 	__u32 reserved;
 };
+#endif
 
 /**
  * struct vdec_ap_ipi_cmd - generic AP to VCU ipi command format for instance independent
@@ -336,6 +404,57 @@ struct vdec_ap_ipi_init {
  * @ap_inst_addr        : AP vcodec_vcu_inst instance address
  * @vcu_inst_addr : VCU decoder instance address
  */
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+struct vdec_vcu_ipi_init_ack {
+	VDEC_MSG_PREFIX;
+	__u32 vcu_inst_addr;
+};
+
+struct vdec_ap_ipi_dec_start {
+	VDEC_MSG_AP_SEND_PREFIX;
+	__u32 data[3];
+	__u32 reserved;
+};
+
+struct vdec_ap_ipi_set_param {
+	VDEC_MSG_AP_SEND_PREFIX;
+	__u32 id;
+	__u32 data[12];
+};
+
+struct vdec_ap_ipi_query_cap {
+	__u32 msg_id;
+	__u32 ctx_id;
+	__u32 id;
+#ifndef CONFIG_64BIT
+	union {
+		__u64 ap_inst_addr_64;
+		__u32 ap_inst_addr;
+	};
+	union {
+		__u64 ap_data_addr_64;
+		__u32 ap_data_addr;
+	};
+#else
+	__u64 ap_inst_addr;
+	__u64 ap_data_addr;
+#endif
+};
+
+struct vdec_vcu_ipi_query_cap_ack {
+	VDEC_MSG_PREFIX;
+	__u32 id;
+#ifndef CONFIG_64BIT
+	union {
+		__u64 ap_data_addr_64;
+		__u32 ap_data_addr;
+	};
+#else
+	__u64 ap_data_addr;
+#endif
+	__u32 vcu_data_addr;
+};
+#else
 struct vdec_vcu_ipi_init_ack {
 	VDEC_MSG_PREFIX;
 	__u64 vcu_inst_addr;
@@ -407,6 +526,7 @@ struct vdec_vcu_ipi_query_cap_ack {
 	__u64 vcu_data_addr;
 	__u32 id;
 };
+#endif
 
 /*
  * struct vdec_ipi_fb - decoder frame buffer information for set frame ipi

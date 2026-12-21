@@ -447,7 +447,9 @@ int vcu_enc_init(struct venc_vcu_inst *vcu)
 	memset(&out, 0, sizeof(out));
 	out.msg_id = AP_IPIMSG_ENC_INIT;
 	out.ap_inst_addr = (unsigned long)vcu->ctx->id;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	out.ctx_id = vcu->ctx->id;
+#endif
 
 	vcu_enc_set_pid(vcu);
 	status = vcu_enc_send_msg(vcu, &out, sizeof(out));
@@ -493,7 +495,9 @@ int vcu_enc_query_cap(struct venc_vcu_inst *vcu, unsigned int id, void *out)
 	msg.msg_id = AP_IPIMSG_ENC_QUERY_CAP;
 	msg.id = id;
 	msg.ap_inst_addr = (unsigned long)vcu->ctx->id;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	msg.ctx_id = vcu->ctx->id;
+#endif
 
 	vcu_enc_set_pid(vcu);
 	err = vcu_enc_send_msg(vcu, &msg, sizeof(msg));
@@ -518,7 +522,9 @@ int vcu_enc_set_param(struct venc_vcu_inst *vcu,
 	memset(&out, 0, sizeof(out));
 	out.msg_id = AP_IPIMSG_ENC_SET_PARAM;
 	out.vcu_inst_addr = vcu->inst_addr;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	out.ctx_id = vcu->ctx->id;
+#endif
 	out.param_id = id;
 	switch (id) {
 	case VENC_SET_PARAM_ENC:
@@ -689,7 +695,9 @@ int vcu_enc_encode(struct venc_vcu_inst *vcu, unsigned int bs_mode,
 	memset(&out, 0, sizeof(out));
 	out.msg_id = AP_IPIMSG_ENC_ENCODE;
 	out.vcu_inst_addr = vcu->inst_addr;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	out.ctx_id = vcu->ctx->id;
+#endif
 	out.bs_mode = bs_mode;
 	if (frm_buf) {
 		out.fb_num_planes = frm_buf->num_planes;
@@ -762,7 +770,9 @@ int vcu_enc_encode(struct venc_vcu_inst *vcu, unsigned int bs_mode,
 		memset(&out_slb, 0, sizeof(out_slb));
 		out_slb.msg_id = AP_IPIMSG_ENC_SET_PARAM;
 		out_slb.vcu_inst_addr = vcu->inst_addr;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		out_slb.ctx_id = vcu->ctx->id;
+#endif
 		out_slb.param_id = VENC_SET_PARAM_RELEASE_SLB;
 		out_slb.data_item = 2;
 		out_slb.data[0] = 1; //release_slb 1
@@ -818,7 +828,9 @@ int vcu_enc_encode(struct venc_vcu_inst *vcu, unsigned int bs_mode,
 			memset(&out_slb, 0, sizeof(out_slb));
 			out_slb.msg_id = AP_IPIMSG_ENC_SET_PARAM;
 			out_slb.vcu_inst_addr = vcu->inst_addr;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 			out_slb.ctx_id = vcu->ctx->id;
+#endif
 			out_slb.param_id = VENC_SET_PARAM_RELEASE_SLB;
 			out_slb.data_item = 2;
 			out_slb.data[0] = 0; //release_slb 0
@@ -872,7 +884,9 @@ int vcu_enc_deinit(struct venc_vcu_inst *vcu)
 	memset(&out, 0, sizeof(out));
 	out.msg_id = AP_IPIMSG_ENC_DEINIT;
 	out.vcu_inst_addr = vcu->inst_addr;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	out.ctx_id = vcu->ctx->id;
+#endif
 
 	mutex_lock(vcu->ctx_ipi_lock);
 	ret = vcu_enc_send_msg(vcu, &out, sizeof(out));

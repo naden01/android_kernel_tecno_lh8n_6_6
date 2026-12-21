@@ -24,6 +24,28 @@
  * @VCU_IPIMSG_ENC_XXX_DONE:    VCU ack AP cmd message id
  */
 enum venc_ipi_msg_id {
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+	AP_IPIMSG_ENC_INIT = AP_IPIMSG_VENC_SEND_BASE,
+	AP_IPIMSG_ENC_SET_PARAM,
+	AP_IPIMSG_ENC_ENCODE,
+	AP_IPIMSG_ENC_DEINIT,
+	AP_IPIMSG_ENC_QUERY_CAP,
+	AP_IPIMSG_ENC_BACKUP,
+	AP_IPIMSG_ENC_PWR_CTRL,
+	AP_IPIMSG_ENC_RESUME,
+	AP_IPIMSG_ENC_SET_CONFIG,
+
+	VCU_IPIMSG_ENC_INIT_DONE = VCU_IPIMSG_VENC_ACK_BASE,
+	VCU_IPIMSG_ENC_SET_PARAM_DONE,
+	VCU_IPIMSG_ENC_ENCODE_DONE,
+	VCU_IPIMSG_ENC_DEINIT_DONE,
+	VCU_IPIMSG_ENC_QUERY_CAP_DONE,
+	VCU_IPIMSG_ENC_TRACE,
+	VCU_IPIMSG_ENC_BACKUP_DONE,
+	VCU_IPIMSG_ENC_PWR_CTRL_DONE,
+	VCU_IPIMSG_ENC_RESUME_DONE,
+	VCU_IPIMSG_ENC_SET_CONFIG_DONE,
+#else
 	AP_IPIMSG_ENC_INIT = AP_IPIMSG_VENC_SEND_BASE,
 	AP_IPIMSG_ENC_SET_PARAM,
 	AP_IPIMSG_ENC_ENCODE,
@@ -46,6 +68,7 @@ enum venc_ipi_msg_id {
 	VCU_IPIMSG_ENC_PWR_CTRL_DONE,
 	VCU_IPIMSG_ENC_RESUME_DONE,
 	VCU_IPIMSG_ENC_SET_CONFIG_DONE,
+#endif
 
 	VCU_IPIMSG_ENC_POWER_ON = VCU_IPIMSG_VENC_SEND_BASE,
 	VCU_IPIMSG_ENC_POWER_OFF,
@@ -148,6 +171,85 @@ enum venc_set_param_type {
 	VENC_SET_PARAM_CONFIG,
 };
 
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+#define VENC_MSG_AP_SEND_PREFIX	\
+	__u32 msg_id;	\
+	__u32 vcu_inst_addr
+
+#ifndef CONFIG_64BIT
+#define VENC_MSG_PREFIX	\
+	__u32 msg_id;	\
+	__s32 status;	\
+	union {	\
+		__u64 ap_inst_addr_64;		\
+		__u32 ap_inst_addr;	\
+	}
+#else
+#define VENC_MSG_PREFIX	\
+	__u32 msg_id;	\
+	__s32 status;	\
+	__u64 ap_inst_addr
+#endif
+
+struct venc_ap_ipi_msg_init {
+	VENC_MSG_PREFIX;
+};
+
+struct venc_ap_ipi_query_cap {
+	__u32 msg_id;
+	__u32 id;
+#ifndef CONFIG_64BIT
+	union {
+		__u64 ap_inst_addr_64;
+		__u32 ap_inst_addr;
+	};
+	union {
+		__u64 ap_data_addr_64;
+		__u32 ap_data_addr;
+	};
+#else
+	__u64 ap_inst_addr;
+	__u64 ap_data_addr;
+#endif
+};
+
+struct venc_vcu_ipi_query_cap_ack {
+	VENC_MSG_PREFIX;
+	__u32 id;
+#ifndef CONFIG_64BIT
+	union {
+		__u64 ap_data_addr_64;
+		__u32 ap_data_addr;
+	};
+#else
+	__u64 ap_data_addr;
+#endif
+	__u32 vcu_data_addr;
+};
+
+struct venc_ap_ipi_msg_set_param {
+	VENC_MSG_AP_SEND_PREFIX;
+	__u32 param_id;
+	__u32 data_item;
+	__u32 data[8];
+};
+
+struct venc_ap_ipi_msg_enc {
+	VENC_MSG_AP_SEND_PREFIX;
+	__u32 input_size[3];
+	__u32 bs_size;
+	__u32 data_offset[3];
+	__u8 fb_num_planes;
+	__u8 bs_mode;
+	__u32 sec_mem_handle;
+	__u16 reserved1;
+	__u32 reserved2;
+};
+
+struct venc_ap_ipi_msg_deinit {
+	VENC_MSG_AP_SEND_PREFIX;
+};
+#else
 #define VENC_MSG_AP_SEND_PREFIX	\
 	__u32 msg_id;	\
 	__u32 ctx_id;	\
@@ -277,6 +379,7 @@ struct venc_ap_ipi_msg_deinit {
 	VENC_MSG_AP_SEND_PREFIX;
 	__u32 reserved;
 };
+#endif
 
 /**
  * enum venc_ipi_msg_status - VCU ack AP cmd status
@@ -341,7 +444,12 @@ struct venc_vcu_ipi_msg_trace {
  */
 struct venc_vcu_ipi_msg_init {
 	VENC_MSG_PREFIX;
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+	__u32 vcu_inst_addr;
+	__u32 reserved;
+#else
 	__u64 vcu_inst_addr;
+#endif
 };
 
 /**
