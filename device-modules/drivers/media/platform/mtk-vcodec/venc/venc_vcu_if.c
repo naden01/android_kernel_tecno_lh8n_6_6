@@ -35,7 +35,7 @@ static void handle_query_cap_ack_msg(struct venc_vcu_inst *vcu,
 	if (vcu == NULL)
 		return;
 	mtk_vcodec_debug(vcu, "+ ap_inst_addr = 0x%lx, vcu_data_addr = 0x%llx, id = %d",
-		(uintptr_t)msg->ap_inst_addr, msg->vcu_data_addr, msg->id);
+		(uintptr_t)msg->ap_inst_addr, (unsigned long long)msg->vcu_data_addr, msg->id);
 	/* mapping VCU address to kernel virtual address */
 	data = VCU_FPTR(vcu_mapping_dm_addr)(vcu->dev, msg->vcu_data_addr);
 	if (data == NULL)
