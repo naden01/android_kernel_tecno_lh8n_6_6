@@ -823,7 +823,7 @@ static int ram_update(struct aw_haptic *aw_haptic)
 {
 	aw_haptic->ram_init = false;
 	aw_haptic->rtp_init = false;
-	return request_firmware_nowait(THIS_MODULE, FW_ACTION_HOTPLUG,
+	return request_firmware_nowait(THIS_MODULE, FW_ACTION_UEVENT,
 				       aw_ram_name[aw_haptic->ram_file_num],
 				       aw_haptic->dev, GFP_KERNEL,
 				       aw_haptic, ram_load);
@@ -3422,13 +3422,7 @@ err_id:
 err_ctrl_init:
 err_chip_private_init:
 err_irq_config:
-	if (gpio_is_valid(aw_haptic->irq_gpio))
-		devm_gpio_free(&i2c->dev, aw_haptic->irq_gpio);
-
 err_irq_gpio_request:
-	if (gpio_is_valid(aw_haptic->reset_gpio))
-		devm_gpio_free(&i2c->dev, aw_haptic->reset_gpio);
-
 err_parse_dt:
 err_reset_gpio_request:
 	devm_kfree(&i2c->dev, aw_haptic);
@@ -3454,11 +3448,6 @@ static void aw_i2c_remove(struct i2c_client *i2c)
 	timed_output_dev_unregister(&aw_haptic->vib_dev);
 #endif
 	devm_free_irq(&i2c->dev, gpio_to_irq(aw_haptic->irq_gpio), aw_haptic);
-	if (gpio_is_valid(aw_haptic->irq_gpio))
-		devm_gpio_free(&i2c->dev, aw_haptic->irq_gpio);
-
-	if (gpio_is_valid(aw_haptic->reset_gpio))
-		devm_gpio_free(&i2c->dev, aw_haptic->reset_gpio);
 }
 
 static int aw_i2c_suspend(struct device *dev)

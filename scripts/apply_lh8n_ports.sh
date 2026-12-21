@@ -120,7 +120,7 @@ rm -rf "$DM/sound/soc/codecs/snd-soc-fs1599.c" "$DM/sound/soc/codecs/fs1599"
 cp -a "$S/peripherals/fs1599" "$DM/sound/soc/codecs/fs1599"
 cat > "$DM/sound/soc/codecs/fs1599/Makefile" <<'EOF'
 obj-m += snd-soc-fs1599.o
-snd-soc-fs1599-objs := fsm_i2c.o fsm_misc.o fsm_codec.o fsm_firmware.o fsm_core.o fs1599.o
+snd-soc-fs1599-objs := fsm_i2c.o fsm_core.o fs1599.o
 EOF
 
 grep -q 'leds-aw22xxx.o' "$DM/drivers/leds/Makefile" || echo 'obj-m += leds-aw22xxx.o' >> "$DM/drivers/leds/Makefile"
