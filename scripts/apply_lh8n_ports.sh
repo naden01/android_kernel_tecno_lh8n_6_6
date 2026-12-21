@@ -107,14 +107,26 @@ grep -q 'obj-m += opsMediator/' "$TSM" || echo 'obj-m += opsMediator/' >> "$TSM"
 
 # --- peripherals -----------------------------------------------------------
 mkdir -p "$DM/drivers/misc/lh8n"
-cp "$S/peripherals/aw862xx_haptic.c" "$S/peripherals/tran_fp.c" "$DM/drivers/misc/lh8n/"
+rm -rf "$DM/drivers/misc/lh8n/aw862xx_haptic.c" "$DM/drivers/misc/lh8n/aw862xx_haptic"
+cp -a "$S/peripherals/aw862xx_haptic" "$DM/drivers/misc/lh8n/aw862xx_haptic"
+cat > "$DM/drivers/misc/lh8n/aw862xx_haptic/Makefile" <<'EOF'
+obj-m += aw862xx_haptic.o
+aw862xx_haptic-objs := haptic_nv.o aw862xx.o aw8624.o aw8623x.o
+EOF
+cp "$S/peripherals/tran_fp.c" "$DM/drivers/misc/lh8n/"
 cp "$S/peripherals/leds-aw22xxx.c" "$DM/drivers/leds/"
 cp "$S/peripherals/flashlights-aw36515.c" "$DM/drivers/misc/mediatek/flashlight/"
-cp "$S/peripherals/snd-soc-fs1599.c" "$DM/sound/soc/codecs/"
+rm -rf "$DM/sound/soc/codecs/snd-soc-fs1599.c" "$DM/sound/soc/codecs/fs1599"
+cp -a "$S/peripherals/fs1599" "$DM/sound/soc/codecs/fs1599"
+cat > "$DM/sound/soc/codecs/fs1599/Makefile" <<'EOF'
+obj-m += snd-soc-fs1599.o
+snd-soc-fs1599-objs := fsm_i2c.o fsm_misc.o fsm_codec.o fsm_firmware.o fsm_core.o fs1599.o
+EOF
 
 grep -q 'leds-aw22xxx.o' "$DM/drivers/leds/Makefile" || echo 'obj-m += leds-aw22xxx.o' >> "$DM/drivers/leds/Makefile"
 grep -q 'flashlights-aw36515.o' "$DM/drivers/misc/mediatek/flashlight/Makefile" || echo 'obj-m += flashlights-aw36515.o' >> "$DM/drivers/misc/mediatek/flashlight/Makefile"
-grep -q 'snd-soc-fs1599.o' "$DM/sound/soc/codecs/Makefile" || echo 'obj-m += snd-soc-fs1599.o' >> "$DM/sound/soc/codecs/Makefile"
+sed -i '/snd-soc-fs1599\.o/d' "$DM/sound/soc/codecs/Makefile"
+grep -q 'obj-m += fs1599/' "$DM/sound/soc/codecs/Makefile" || echo 'obj-m += fs1599/' >> "$DM/sound/soc/codecs/Makefile"
 
 # --- mtk & transsion misc modules ------------------------------------------
 # device-modules/Kbuild lists drivers/misc/* subdirectories explicitly rather
@@ -124,10 +136,11 @@ cp "$S"/transsion/*.c "$S"/transsion/*.h "$DM/drivers/misc/lh8n/"
 {
     echo "# SPDX-License-Identifier: GPL-2.0"
     # Sort by object name so the Makefile is stable across hosts/locales.
-    printf '%s\n' "$S/peripherals/aw862xx_haptic.c" "$S/peripherals/tran_fp.c" \
+    printf '%s\n' "$S/peripherals/tran_fp.c" \
         "$S"/mtk/*.c "$S"/transsion/*.c |
         while IFS= read -r f; do basename "${f%.c}.o"; done | sort |
         while IFS= read -r o; do echo "obj-m += $o"; done
+    echo "obj-m += aw862xx_haptic/"
 } > "$DM/drivers/misc/lh8n/Makefile"
 grep -q 'drivers/misc/lh8n/' "$DM/Kbuild" || echo 'obj-y += drivers/misc/lh8n/' >> "$DM/Kbuild"
 if [ -f "$DM/Makefile.ext" ] && ! grep -q 'drivers/misc/lh8n/' "$DM/Makefile.ext"; then

@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: GPL-2.0
-obj-m += aw862xx_haptic.o
 obj-m += ccci_md_clk.o
 obj-m += ccci_rtc.o
 obj-m += look_around.o
@@ -17,3 +16,4 @@ obj-m += trancam_driver_elapsedtime.o
 obj-m += trans_sched.o
 obj-m += transsion_resmonitor.o
 obj-m += transsion_tranlog.o
+obj-m += aw862xx_haptic/
