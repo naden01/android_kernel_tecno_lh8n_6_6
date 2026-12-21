@@ -2757,7 +2757,8 @@ static enum led_brightness brightness_get(struct led_classdev *cdev)
 	return aw_haptic->amplitude;
 }
 
-static void brightness_set(struct led_classdev *cdev, enum led_brightness level)
+static int brightness_set_blocking(struct led_classdev *cdev,
+				   enum led_brightness level)
 {
 	struct aw_haptic *aw_haptic = container_of(cdev, struct aw_haptic,
 						   vib_dev);
@@ -2766,30 +2767,30 @@ static void brightness_set(struct led_classdev *cdev, enum led_brightness level)
 
 	aw_info("enter");
 	if (!transient_data)
-		return;
+		return 0;
 	del_timer(&transient_data->timer);
 	if (level == 0) {
 		aw_haptic->state = 0;
 		pm_qos_enable(aw_haptic, false);
 		schedule_work(&aw_haptic->vibrator_work);
-		return;
+		return 0;
 	}
 	if (!aw_haptic->ram_init) {
 		transient_data->activate = 0;
 		aw_err("ram init failed, not allow to play!");
-		return;
+		return 0;
 	}
 	duration = transient_data->duration;
 	aw_info("duration is %llu", duration);
 	if (duration == 0) {
 		transient_data->activate = 0;
 		aw_info("duration is 0, no work");
-		return;
+		return 0;
 	} else if (duration > 100 && duration <= 120) {
 		if (duration - 100 > aw_haptic->ram.ram_num) {
 			transient_data->activate = 0;
 			aw_err("waveform out of range!");
-			return;
+			return 0;
 		}
 		mutex_lock(&aw_haptic->lock);
 		aw_haptic->state = level;
@@ -2803,7 +2804,7 @@ static void brightness_set(struct led_classdev *cdev, enum led_brightness level)
 		if ((duration - 5000000) >= (sizeof(aw_rtp_name) / AW_NAME_MAX)) {
 			transient_data->activate = 0;
 			aw_err("rtp file out of range!");
-			return;
+			return 0;
 		}
 		mutex_lock(&aw_haptic->lock);
 		aw_haptic->state = level;
@@ -2821,8 +2822,55 @@ static void brightness_set(struct led_classdev *cdev, enum led_brightness level)
 		mutex_unlock(&aw_haptic->lock);
 		schedule_work(&aw_haptic->vibrator_work);
 	}
+	return 0;
 }
 #endif
+
+static struct class *aw_timed_output_class;
+static struct device *aw_timed_output_dev;
+
+static ssize_t enable_show(struct device *dev, struct device_attribute *attr,
+			   char *buf)
+{
+	struct aw_haptic *aw_haptic = dev_get_drvdata(dev);
+	int remaining = 0;
+
+	if (hrtimer_active(&aw_haptic->timer)) {
+		ktime_t r = hrtimer_get_remaining(&aw_haptic->timer);
+		remaining = (int)ktime_to_ms(r);
+		if (remaining < 0)
+			remaining = 0;
+	}
+	return sysfs_emit(buf, "%d\n", remaining);
+}
+
+static ssize_t enable_store(struct device *dev, struct device_attribute *attr,
+			    const char *buf, size_t count)
+{
+	struct aw_haptic *aw_haptic = dev_get_drvdata(dev);
+	unsigned int val = 0;
+
+	if (kstrtouint(buf, 0, &val) < 0)
+		return count;
+
+	mutex_lock(&aw_haptic->lock);
+	hrtimer_cancel(&aw_haptic->timer);
+	aw_haptic->duration = val;
+	if (val > 0) {
+		aw_haptic->state = 1;
+		aw_haptic->activate_mode = aw_haptic->ram_init ?
+					   AW_RAM_LOOP_MODE : AW_CONT_MODE;
+		hrtimer_start(&aw_haptic->timer, ms_to_ktime(val),
+			      HRTIMER_MODE_REL);
+	} else {
+		aw_haptic->state = 0;
+	}
+	mutex_unlock(&aw_haptic->lock);
+	schedule_work(&aw_haptic->vibrator_work);
+	return count;
+}
+
+static DEVICE_ATTR_RW(enable);
 
 static int vibrator_init(struct aw_haptic *aw_haptic)
 {
@@ -2849,12 +2897,22 @@ static int vibrator_init(struct aw_haptic *aw_haptic)
 	aw_haptic->vib_dev.name = "vibrator";
 #endif
 	aw_haptic->vib_dev.brightness_get = brightness_get;
-	aw_haptic->vib_dev.brightness_set = brightness_set;
+	aw_haptic->vib_dev.brightness_set_blocking = brightness_set_blocking;
 	ret = devm_led_classdev_register(&aw_haptic->i2c->dev,
 					 &aw_haptic->vib_dev);
 	if (ret < 0) {
 		aw_err("fail to create led dev");
 		return ret;
+	}
+	aw_timed_output_class = class_create("timed_output");
+	if (!IS_ERR(aw_timed_output_class)) {
+		aw_timed_output_dev = device_create(aw_timed_output_class, NULL,
+						    0, aw_haptic, "vibrator");
+		if (!IS_ERR(aw_timed_output_dev)) {
+			if (device_create_file(aw_timed_output_dev,
+					       &dev_attr_enable) < 0)
+				aw_err("fail to create timed_output enable");
+		}
 	}
 #endif
 

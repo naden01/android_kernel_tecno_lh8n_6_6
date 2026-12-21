@@ -476,8 +476,12 @@ static int fsm_i2c_probe(struct i2c_client *i2c)
 		fsm_set_pdev(&i2c->dev);
 		fsm_misc_init();
 		fsm_sysfs_init(&i2c->dev);
-		// fsm_codec_register(&i2c->dev, fsm_dev->id);
 	}
+#if defined(CONFIG_FSM_CODEC)
+	ret = fsm_codec_register(&i2c->dev, fsm_dev->id);
+	if (ret)
+		dev_err(&i2c->dev, "fsm_codec_register failed: %d\n", ret);
+#endif
 
 	dev_info(&i2c->dev, "i2c probe completed");
 

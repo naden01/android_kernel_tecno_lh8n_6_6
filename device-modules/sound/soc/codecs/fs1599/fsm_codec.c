@@ -218,4 +218,78 @@ void fsm_add_card_controls(struct snd_soc_card *card)
 			ARRAY_SIZE(fsm_snd_controls));
 }
 EXPORT_SYMBOL(fsm_add_card_controls);
+
+static int fsm_dai_startup(struct snd_pcm_substream *substream,
+			   struct snd_soc_dai *dai)
+{
+	if (substream->stream == SNDRV_PCM_STREAM_PLAYBACK)
+		fsm_speaker_onn();
+	return 0;
+}
+
+static void fsm_dai_shutdown(struct snd_pcm_substream *substream,
+			     struct snd_soc_dai *dai)
+{
+	if (substream->stream == SNDRV_PCM_STREAM_PLAYBACK)
+		fsm_speaker_off();
+}
+
+static int fsm_dai_mute_stream(struct snd_soc_dai *dai, int mute, int stream)
+{
+	if (stream != SNDRV_PCM_STREAM_PLAYBACK)
+		return 0;
+	if (mute)
+		fsm_speaker_off();
+	else
+		fsm_speaker_onn();
+	return 0;
+}
+
+static const struct snd_soc_dai_ops fsm_dai_ops = {
+	.startup = fsm_dai_startup,
+	.shutdown = fsm_dai_shutdown,
+	.mute_stream = fsm_dai_mute_stream,
+};
+
+static struct snd_soc_dai_driver fsm_dai_driver = {
+	.name = "fs1599-aif",
+	.playback = {
+		.stream_name = "Playback",
+		.channels_min = 1,
+		.channels_max = 2,
+		.rates = SNDRV_PCM_RATE_8000_96000,
+		.formats = SNDRV_PCM_FMTBIT_S16_LE | SNDRV_PCM_FMTBIT_S24_LE |
+			   SNDRV_PCM_FMTBIT_S32_LE,
+	},
+	.capture = {
+		.stream_name = "Capture",
+		.channels_min = 1,
+		.channels_max = 2,
+		.rates = SNDRV_PCM_RATE_8000_96000,
+		.formats = SNDRV_PCM_FMTBIT_S16_LE | SNDRV_PCM_FMTBIT_S24_LE |
+			   SNDRV_PCM_FMTBIT_S32_LE,
+	},
+	.ops = &fsm_dai_ops,
+	.symmetric_rate = 1,
+};
+
+static const struct snd_soc_component_driver fsm_component_driver_primary = {
+	.controls = fsm_snd_controls,
+	.num_controls = ARRAY_SIZE(fsm_snd_controls),
+};
+
+static const struct snd_soc_component_driver fsm_component_driver_secondary = {};
+
+int fsm_codec_register(struct device *dev, int id)
+{
+	const struct snd_soc_component_driver *comp =
+		(id == 0) ? &fsm_component_driver_primary :
+			    &fsm_component_driver_secondary;
+
+	if (id == 0) {
+		atomic_set(&fsm_amp_switch, 0);
+		atomic_set(&fsm_amp_select, 0xF);
+	}
+	return devm_snd_soc_register_component(dev, comp, &fsm_dai_driver, 1);
+}
 #endif

@@ -856,19 +856,15 @@ static int __mt6360_enable_usbchgen(struct mt6360_chg_info *mci, bool en)
 	}
 	mt6360_set_usbsw_state(mci, usbsw);
 
-/*N17 code for HQ-293343 by miaozhichao at 2023/5/1 start*/
+	if (en) {
 #ifdef CONFIG_MTK_SOFT_HVDCP_2
-	if (mci->rerun_apsd) {
 		ret = regmap_write(mci->regmap, MT6360_PMU_QC_STATUS1, DP_DM_CTL_N);
-		dev_info(mci->dev, "%s: clear DP_DM_CTRL for rerun apsd.\n", __func__);
-		msleep(50);
+		msleep(20);
+#endif
 		ret = regmap_update_bits(mci->regmap, MT6360_PMU_DEVICE_TYPE,
 					 MT6360_USBCHGEN_MASK, 0);
-		dev_info(mci->dev, "%s: MT6360_PMU_DEVICE_TYPE 0 for rerun apsd.\n", __func__);
-		msleep(50);
+		msleep(20);
 	}
-#endif
-/*N17 code for HQ-293343 by miaozhichao at 2023/5/1 end*/
 
 	ret = regmap_update_bits(mci->regmap, MT6360_PMU_DEVICE_TYPE,
 				 MT6360_USBCHGEN_MASK, en ? 0xff : 0);
@@ -952,7 +948,7 @@ static void mt6360_get_hvdcp_work(struct work_struct *work)
 		dev_err(mci->dev, "%s get charger psy fail\n", __func__);
 		schedule_delayed_work(&mci->get_hvdcp_work,
 						msecs_to_jiffies(HVDCP_DPDM_DELAY_1S));
-
+		return;
 	}
 	info = power_supply_get_drvdata(psy);
 	/* No HVDCP on a PD source */
@@ -1068,6 +1064,7 @@ static int mt6360_chgdet_post_process(struct mt6360_chg_info *mci)
 	switch (usb_status) {
 	case MT6360_CHG_TYPE_UNDER_GOING:
 		dev_info(mci->dev, "%s: under going...\n", __func__);
+		mci->attach = false;
 		return ret;
 	case MT6360_CHG_TYPE_SDP:
 		dev_info(mci->dev,

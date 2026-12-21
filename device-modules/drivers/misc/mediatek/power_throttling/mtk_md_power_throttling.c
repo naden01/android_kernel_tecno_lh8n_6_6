@@ -166,7 +166,7 @@ static int __used md_limit_default_setting(struct device *dev, enum md_pt_type t
 static int __used parse_md_limit_table(struct device *dev)
 {
 	struct device_node *np = dev->of_node;
-	int i, j, num, ret;
+	int i, j, num = 0, ret;
 	struct md_pt_priv *pt_info_p;
 	char buf[32];
 
@@ -177,7 +177,7 @@ static int __used parse_md_limit_table(struct device *dev)
 			ret = md_limit_default_setting(dev, i);
 			if (ret)
 				return ret;
-
+			continue;
 		} else if (num <= 0 || num > pt_info_p->max_lv) {
 			pt_info_p->max_lv = 0;
 			continue;
