@@ -883,11 +883,11 @@ static int ram_config(struct aw_haptic *aw_haptic, int duration)
 		aw_haptic->activate_mode = AW_RAM_MODE;
 	} else if ((duration >= aw_haptic->info.duration_time[0]) &&
 		(duration < aw_haptic->info.duration_time[1])) {
-		wavseq = 2;
+		wavseq = 1;
 		aw_haptic->activate_mode = AW_RAM_MODE;
 	} else if ((duration >= aw_haptic->info.duration_time[1]) &&
 		(duration < aw_haptic->info.duration_time[2])) {
-		wavseq = 1;
+		wavseq = 5;
 		aw_haptic->activate_mode = AW_RAM_MODE;
 	} else if (duration >= aw_haptic->info.duration_time[2]) {
 		wavseq = 4;
