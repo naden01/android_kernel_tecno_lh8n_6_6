@@ -6,6 +6,7 @@
 	interrupt-parent = <0x01>;
 	#address-cells = <0x02>;
 	#size-cells = <0x02>;
+	dma-ranges = <0x00 0x00 0x00 0x00 0x04 0x00>;
 
 	aliases {
 		i2c0 = "/i2c@11e00000";
@@ -3975,7 +3976,7 @@
 		clock-names = "MDP_IMG_DL_ASYNC0", "MDP_IMG_DL_ASYNC1", "MDP_IMG_DL_RELAY0_ASYNC0", "MDP_IMG_DL_RELAY1_ASYNC1", "MDP_APB_BUS";
 		dma-ranges = <0x02 0x00 0x02 0x00 0x01 0x00>;
 		iommus = <0x59 0x20040 0x59 0x20041 0x59 0x20042 0x59 0x20043>;
-		dma_mask_bit = <0x23>;
+		dma-mask-bit = <0x23>;
 		phandle = <0xa9>;
 	};
 

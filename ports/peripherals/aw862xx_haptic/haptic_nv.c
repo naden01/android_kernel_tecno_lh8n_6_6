@@ -3591,6 +3591,7 @@ static const struct file_operations richtap_fops = {
 static struct miscdevice richtap_misc = {
 	.minor = MISC_DYNAMIC_MINOR,
 	.name = "aw8697_haptic",
+	.mode = 0666,
 	.fops = &richtap_fops,
 };
 #endif
