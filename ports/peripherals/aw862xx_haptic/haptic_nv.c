@@ -3320,6 +3320,281 @@ static int input_framework_init(struct aw_haptic *aw_haptic)
 }
 #endif
 
+#ifdef AAC_RICHTAP_SUPPORT
+#include <linux/miscdevice.h>
+
+static struct aw_haptic *g_aw_haptic;
+
+static void richtap_clean_buf(struct aw_haptic *aw_haptic, int status)
+{
+	struct mmap_buf_format *opbuf = aw_haptic->start_buf;
+	int i = 0;
+
+	for (i = 0; i < RICHTAP_MMAP_BUF_SUM; i++) {
+		memset(opbuf->data, 0, RICHTAP_MMAP_BUF_SIZE);
+		opbuf->status = status;
+		opbuf = opbuf->kernel_next;
+	}
+}
+
+static void richtap_update_fifo_data(struct aw_haptic *aw_haptic, uint32_t fifo_len)
+{
+	int32_t samples_left = 0, pos = 0, retry = 30;
+
+	do {
+		if (aw_haptic->curr_buf->status == MMAP_BUF_DATA_VALID) {
+			samples_left = aw_haptic->curr_buf->length - aw_haptic->pos;
+			if (samples_left <= 0)
+				samples_left = 0;
+			if (samples_left < fifo_len) {
+				memcpy(&aw_haptic->rtp_ptr[pos], &aw_haptic->curr_buf->data[aw_haptic->pos], samples_left);
+				pos += samples_left;
+				fifo_len -= samples_left;
+				aw_haptic->curr_buf->status = MMAP_BUF_DATA_INVALID;
+				aw_haptic->curr_buf->length = 0;
+				aw_haptic->curr_buf = aw_haptic->curr_buf->kernel_next;
+				aw_haptic->pos = 0;
+			} else {
+				memcpy(&aw_haptic->rtp_ptr[pos], &aw_haptic->curr_buf->data[aw_haptic->pos], fifo_len);
+				aw_haptic->pos += fifo_len;
+				pos += fifo_len;
+				fifo_len = 0;
+			}
+		} else if (aw_haptic->curr_buf->status == MMAP_BUF_DATA_FINISHED) {
+			break;
+		} else {
+			if ((retry-- <= 0) || !atomic_read(&aw_haptic->richtap_rtp_mode)) {
+				atomic_set(&aw_haptic->richtap_rtp_mode, false);
+				return;
+			}
+			usleep_range(1000, 1000);
+		}
+	} while (fifo_len > 0 && atomic_read(&aw_haptic->richtap_rtp_mode));
+	if (pos <= 0)
+		return;
+	aw_haptic->func->set_rtp_data(aw_haptic, aw_haptic->rtp_ptr, pos);
+}
+
+static bool richtap_rtp_start(struct aw_haptic *aw_haptic)
+{
+	int cnt = 200;
+	bool rtp_work_flag = false;
+	uint8_t reg_val = 0;
+
+	mutex_lock(&aw_haptic->lock);
+	aw_haptic->func->play_mode(aw_haptic, AW_RTP_MODE);
+	aw_haptic->func->haptic_start(aw_haptic);
+
+	while (cnt) {
+		reg_val = aw_haptic->func->get_glb_state(aw_haptic);
+		if ((reg_val & AW_BIT_GLBRD_STATE_MASK) == AW_BIT_STATE_RTP_GO) {
+			cnt = 0;
+			rtp_work_flag = true;
+			break;
+		} else if (atomic_read(&aw_haptic->richtap_rtp_mode)) {
+			cnt--;
+			usleep_range(2000, 2500);
+		} else {
+			break;
+		}
+	}
+
+	if (!rtp_work_flag)
+		aw_haptic->func->play_stop(aw_haptic);
+
+	mutex_unlock(&aw_haptic->lock);
+	return rtp_work_flag;
+}
+
+static void richtap_rtp_work(struct work_struct *work)
+{
+	struct aw_haptic *aw_haptic = container_of(work, struct aw_haptic, richtap_rtp_work);
+	uint32_t retry = 0, tmp_len = 0;
+	uint8_t glb_state_val = 0;
+
+	atomic_set(&aw_haptic->richtap_rtp_mode, true);
+	aw_haptic->curr_buf = aw_haptic->start_buf;
+
+	do {
+		if (aw_haptic->curr_buf->status == MMAP_BUF_DATA_VALID) {
+			if ((tmp_len + aw_haptic->curr_buf->length) > aw_haptic->ram.base_addr) {
+				memcpy(&aw_haptic->rtp_ptr[tmp_len], aw_haptic->curr_buf->data,
+				       (aw_haptic->ram.base_addr - tmp_len));
+				aw_haptic->pos = aw_haptic->ram.base_addr - tmp_len;
+				tmp_len = aw_haptic->ram.base_addr;
+				continue;
+			} else {
+				memcpy(&aw_haptic->rtp_ptr[tmp_len], aw_haptic->curr_buf->data,
+				       aw_haptic->curr_buf->length);
+				tmp_len += aw_haptic->curr_buf->length;
+				aw_haptic->curr_buf->status = MMAP_BUF_DATA_INVALID;
+				aw_haptic->curr_buf->length = 0;
+				aw_haptic->pos = 0;
+				aw_haptic->curr_buf = aw_haptic->curr_buf->kernel_next;
+				continue;
+			}
+		} else if (aw_haptic->curr_buf->status == MMAP_BUF_DATA_FINISHED) {
+			break;
+		}
+		if (!atomic_read(&aw_haptic->richtap_rtp_mode))
+			return;
+		msleep(1);
+	} while (tmp_len < aw_haptic->ram.base_addr && retry++ < 30);
+
+	if (tmp_len <= 0)
+		return;
+	if (richtap_rtp_start(aw_haptic)) {
+		pm_qos_enable(aw_haptic, true);
+		aw_haptic->func->set_rtp_data(aw_haptic, aw_haptic->rtp_ptr, tmp_len);
+		aw_haptic->func->set_rtp_aei(aw_haptic, false);
+		while (aw_haptic->curr_buf->status != MMAP_BUF_DATA_FINISHED) {
+			if (aw_haptic->func->rtp_get_fifo_afs(aw_haptic) != 1) {
+				richtap_update_fifo_data(aw_haptic, (aw_haptic->ram.base_addr >> 2));
+			} else if (!atomic_read(&aw_haptic->richtap_rtp_mode)) {
+				pm_qos_enable(aw_haptic, false);
+				return;
+			} else {
+				usleep_range(1000, 1001);
+			}
+
+			glb_state_val = aw_haptic->func->get_glb_state(aw_haptic);
+			if ((glb_state_val & AW_BIT_GLBRD_STATE_MASK) == AW_BIT_STATE_STANDBY)
+				break;
+		}
+		atomic_set(&aw_haptic->richtap_rtp_mode, false);
+		pm_qos_enable(aw_haptic, false);
+	} else {
+		atomic_set(&aw_haptic->richtap_rtp_mode, false);
+	}
+}
+
+static int richtap_file_open(struct inode *inode, struct file *file)
+{
+	if (!try_module_get(THIS_MODULE))
+		return -ENODEV;
+	file->private_data = (void *)g_aw_haptic;
+	return 0;
+}
+
+static int richtap_file_release(struct inode *inode, struct file *file)
+{
+	module_put(THIS_MODULE);
+	return 0;
+}
+
+static long richtap_file_unlocked_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
+{
+	struct aw_haptic *aw_haptic = (struct aw_haptic *)filp->private_data;
+	int ret = 0, tmp;
+
+	if (!aw_haptic)
+		return -ENODEV;
+
+	switch (cmd) {
+	case RICHTAP_GET_HWINFO:
+		tmp = RICHTAP_AW_8697;
+		if (copy_to_user((void __user *)arg, &tmp, sizeof(int)))
+			ret = -EFAULT;
+		break;
+	case RICHTAP_RTP_MODE:
+		mutex_lock(&aw_haptic->lock);
+		aw_haptic->func->play_stop(aw_haptic);
+		mutex_unlock(&aw_haptic->lock);
+		if (copy_from_user(aw_haptic->rtp_ptr, (void __user *)arg,
+				   RICHTAP_MMAP_BUF_SIZE * RICHTAP_MMAP_BUF_SUM)) {
+			ret = -EFAULT;
+			break;
+		}
+		tmp = *((int *)aw_haptic->rtp_ptr);
+		if (tmp > (RICHTAP_MMAP_BUF_SIZE * RICHTAP_MMAP_BUF_SUM - 4)) {
+			ret = -EINVAL;
+			break;
+		}
+		upload_lra(aw_haptic, AW_OSC_CALI_LRA);
+		if (richtap_rtp_start(aw_haptic))
+			aw_haptic->func->set_rtp_data(aw_haptic, &aw_haptic->rtp_ptr[4], tmp);
+		break;
+	case RICHTAP_OFF_MODE:
+		break;
+	case RICHTAP_GET_F0:
+		tmp = aw_haptic->f0;
+		if (copy_to_user((void __user *)arg, &tmp, sizeof(uint32_t)))
+			ret = -EFAULT;
+		break;
+	case RICHTAP_SETTING_GAIN:
+		if (arg > 0x80)
+			arg = 0x80;
+		aw_haptic->func->set_gain(aw_haptic, (uint8_t)arg);
+		break;
+	case RICHTAP_STREAM_MODE:
+		atomic_set(&aw_haptic->richtap_rtp_mode, false);
+		richtap_clean_buf(aw_haptic, MMAP_BUF_DATA_INVALID);
+		cancel_work_sync(&aw_haptic->richtap_rtp_work);
+		mutex_lock(&aw_haptic->lock);
+		aw_haptic->func->play_stop(aw_haptic);
+		mutex_unlock(&aw_haptic->lock);
+		upload_lra(aw_haptic, AW_OSC_CALI_LRA);
+		queue_work(aw_haptic->richtap_workqueue, &aw_haptic->richtap_rtp_work);
+		break;
+	case RICHTAP_STOP_MODE:
+		atomic_set(&aw_haptic->richtap_rtp_mode, false);
+		richtap_clean_buf(aw_haptic, MMAP_BUF_DATA_FINISHED);
+		cancel_work_sync(&aw_haptic->richtap_rtp_work);
+		mutex_lock(&aw_haptic->lock);
+		aw_haptic->func->play_stop(aw_haptic);
+		mutex_unlock(&aw_haptic->lock);
+		aw_haptic->func->set_rtp_aei(aw_haptic, false);
+		break;
+	default:
+		break;
+	}
+	return ret;
+}
+
+static int richtap_file_mmap(struct file *filp, struct vm_area_struct *vma)
+{
+	unsigned long phys;
+	struct aw_haptic *aw_haptic = (struct aw_haptic *)filp->private_data;
+
+	if (!aw_haptic || !aw_haptic->start_buf)
+		return -ENODEV;
+	if ((vma->vm_end - vma->vm_start) != (PAGE_SIZE << RICHTAP_MMAP_PAGE_ORDER))
+		return -ENOMEM;
+
+	phys = virt_to_phys(aw_haptic->start_buf);
+	return remap_pfn_range(vma, vma->vm_start, (phys >> PAGE_SHIFT),
+			       (vma->vm_end - vma->vm_start), vma->vm_page_prot);
+}
+
+static ssize_t richtap_read(struct file *file, char __user *user_buf,
+			    size_t count, loff_t *ppos)
+{
+	return 0;
+}
+
+static ssize_t richtap_write(struct file *file, const char __user *user_buf,
+			     size_t count, loff_t *ppos)
+{
+	return count;
+}
+
+static const struct file_operations richtap_fops = {
+	.owner = THIS_MODULE,
+	.read = richtap_read,
+	.write = richtap_write,
+	.mmap = richtap_file_mmap,
+	.unlocked_ioctl = richtap_file_unlocked_ioctl,
+	.open = richtap_file_open,
+	.release = richtap_file_release,
+};
+
+static struct miscdevice richtap_misc = {
+	.minor = MISC_DYNAMIC_MINOR,
+	.name = "aw8697_haptic",
+	.fops = &richtap_fops,
+};
+#endif
+
 static int aw_i2c_probe(struct i2c_client *i2c)
 {
 	int ret = 0;
@@ -3415,6 +3690,30 @@ static int aw_i2c_probe(struct i2c_client *i2c)
 	haptic_init(aw_haptic);
 	aw_haptic->func->creat_node(aw_haptic);
 	ram_work_init(aw_haptic);
+#ifdef AAC_RICHTAP_SUPPORT
+	aw_haptic->rtp_ptr = devm_kzalloc(&i2c->dev,
+					  RICHTAP_MMAP_BUF_SIZE * RICHTAP_MMAP_BUF_SUM,
+					  GFP_KERNEL);
+	aw_haptic->start_buf = (struct mmap_buf_format *)__get_free_pages(
+		GFP_KERNEL, RICHTAP_MMAP_PAGE_ORDER);
+	if (aw_haptic->rtp_ptr && aw_haptic->start_buf) {
+		struct mmap_buf_format *temp = aw_haptic->start_buf;
+		uint32_t i;
+
+		SetPageReserved(virt_to_page(aw_haptic->start_buf));
+		for (i = 1; i < RICHTAP_MMAP_BUF_SUM; i++) {
+			temp->kernel_next = (aw_haptic->start_buf + i);
+			temp = temp->kernel_next;
+		}
+		temp->kernel_next = aw_haptic->start_buf;
+		aw_haptic->richtap_workqueue = create_singlethread_workqueue("richtap");
+		if (aw_haptic->richtap_workqueue)
+			INIT_WORK(&aw_haptic->richtap_rtp_work, richtap_rtp_work);
+		atomic_set(&aw_haptic->richtap_rtp_mode, false);
+		g_aw_haptic = aw_haptic;
+		misc_register(&richtap_misc);
+	}
+#endif
 	dev_set_drvdata(&i2c->dev, aw_haptic);
 	aw_info("probe completed successfully!");
 	return 0;
@@ -3448,6 +3747,17 @@ static void aw_i2c_remove(struct i2c_client *i2c)
 	mutex_destroy(&aw_haptic->haptic_audio.lock);
 #ifdef TIMED_OUTPUT
 	timed_output_dev_unregister(&aw_haptic->vib_dev);
+#endif
+#ifdef AAC_RICHTAP_SUPPORT
+	if (aw_haptic->richtap_workqueue) {
+		cancel_work_sync(&aw_haptic->richtap_rtp_work);
+		destroy_workqueue(aw_haptic->richtap_workqueue);
+	}
+	misc_deregister(&richtap_misc);
+	if (aw_haptic->start_buf) {
+		ClearPageReserved(virt_to_page(aw_haptic->start_buf));
+		free_pages((unsigned long)aw_haptic->start_buf, RICHTAP_MMAP_PAGE_ORDER);
+	}
 #endif
 	devm_free_irq(&i2c->dev, gpio_to_irq(aw_haptic->irq_gpio), aw_haptic);
 }

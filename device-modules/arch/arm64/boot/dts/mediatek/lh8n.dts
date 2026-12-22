@@ -3982,18 +3982,18 @@
 	mdp@1f000000 {
 		compatible = "mediatek,mdp";
 		reg = <0x00 0x1f000000 0x00 0x1000>;
-		thread_count = <0x18>;
+		thread-count = <0x18>;
 		mboxes = <0xa8 0x0a 0x00 0x01 0x79 0x13 0x00 0x01 0x79 0x14 0x00 0x01 0x79 0x15 0x00 0x01 0x79 0x16 0x00 0x01>;
-		mmsys_config = <0xa9>;
-		mm_mutex = <0xaa>;
-		mdp_rdma0 = <0xab>;
-		mdp_rsz0 = <0xac>;
-		mdp_rsz1 = <0xad>;
-		mdp_wrot0 = <0xae>;
-		mdp_wrot1 = <0xaf>;
-		mdp_tdshp0 = <0xb0>;
-		mdp_aal0 = <0xb1>;
-		mdp_hdr0 = <0xb2>;
+		mmsys-config = <0xa9>;
+		mm-mutex = <0xaa>;
+		mdp-rdma0 = <0xab>;
+		mdp-rsz0 = <0xac>;
+		mdp-rsz1 = <0xad>;
+		mdp-wrot0 = <0xae>;
+		mdp-wrot1 = <0xaf>;
+		mdp-tdshp0 = <0xb0>;
+		mdp-aal0 = <0xb1>;
+		mdp-hdr0 = <0xb2>;
 		mediatek,larb = <0x9f>;
 		g3d_config_base = <0x13000000 0x00 0xffff0000>;
 		mmsys_config_base = <0x14000000 0x01 0xffff0000>;
@@ -4072,10 +4072,10 @@
 		isp-opp = <0xb4>;
 		mdp-dvfsrc-vcore-supply = <0x2e>;
 		isp-dvfsrc-vcore-supply = <0x2e>;
-		dre30_hist_sram_start = [06 00];
-		pq_rb_thread_id = [00 13];
-		pq_rb_event_lock = [02 b6];
-		pq_rb_event_unlock = [02 b7];
+		dre30-hist-sram-start = [06 00];
+		pq-rb-thread-id = [00 13];
+		pq-rb-event-lock = [02 b6];
+		pq-rb-event-unlock = [02 b7];
 		phandle = <0x16b>;
 	};
 
