@@ -2379,10 +2379,10 @@ static ssize_t haptic_audio_store(struct device *dev,
 	return count;
 }
 
-static DEVICE_ATTR(aw_state, 0664, state_show, state_store);
+static DEVICE_ATTR(state, 0664, state_show, state_store);
 static DEVICE_ATTR(reg, 0664, reg_show, reg_store);
-static DEVICE_ATTR(aw_duration, 0664, duration_show, duration_store);
-static DEVICE_ATTR(aw_activate, 0644, activate_show, activate_store);
+static DEVICE_ATTR(duration, 0664, duration_show, duration_store);
+static DEVICE_ATTR(activate, 0644, activate_show, activate_store);
 static DEVICE_ATTR(activate_mode, 0644, activate_mode_show,
 		   activate_mode_store);
 static DEVICE_ATTR(index, 0644, index_show, index_store);
@@ -2408,9 +2408,9 @@ static DEVICE_ATTR(haptic_audio_time, 0664, haptic_audio_time_show,
 		   haptic_audio_time_store);
 static DEVICE_ATTR(haptic_audio, 0664, haptic_audio_show, haptic_audio_store);
 static struct attribute *vibrator_attributes[] = {
-	&dev_attr_aw_state.attr,
-	&dev_attr_aw_duration.attr,
-	&dev_attr_aw_activate.attr,
+	&dev_attr_state.attr,
+	&dev_attr_duration.attr,
+	&dev_attr_activate.attr,
 	&dev_attr_activate_mode.attr,
 	&dev_attr_index.attr,
 	&dev_attr_gain.attr,
