@@ -2339,6 +2339,9 @@ static int mtk_vcu_mmap(struct file *file, struct vm_area_struct *vma)
 				(vcu_ptr->iommu_padding) ?
 				((pa_start + pos) | 0x100000000UL) :
 				(pa_start + pos));
+			if (vma->vm_pgoff == 0 && vcu_ptr->iommu_padding)
+				vma->vm_pgoff = iommu_iova_to_phys(io_domain,
+					(pa_start + pos));
 			if (vma->vm_pgoff == 0) {
 				dev_info(vcu_dev->dev, "[VCU] iommu_iova_to_phys fail vcu_ptr->iommu_padding = %d pa_start = 0x%lx\n",
 					vcu_ptr->iommu_padding, pa_start);
@@ -2422,6 +2425,9 @@ static int mtk_vcu_mmap(struct file *file, struct vm_area_struct *vma)
 				(vcu_ptr->iommu_padding) ?
 				((pa_start + pos) | 0x100000000UL) :
 				(pa_start + pos));
+			if (vma->vm_pgoff == 0 && vcu_ptr->iommu_padding)
+				vma->vm_pgoff = iommu_iova_to_phys(io_domain,
+					(pa_start + pos));
 			if (vma->vm_pgoff == 0) {
 				dev_info(vcu_dev->dev, "[VCU] iommu_iova_to_phys fail vcu_ptr->iommu_padding = %d pa_start = 0x%lx\n",
 					vcu_ptr->iommu_padding, pa_start);

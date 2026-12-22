@@ -96,6 +96,9 @@ static int mt6833_spk_i2s_in_type_get(struct snd_kcontrol *kcontrol,
 	return 0;
 }
 
+extern void fsm_speaker_onn(void);
+extern void fsm_speaker_off(void);
+
 static int mt6833_mt6359_spk_amp_event(struct snd_soc_dapm_widget *w,
 					struct snd_kcontrol *kcontrol,
 					int event)
@@ -108,9 +111,11 @@ static int mt6833_mt6359_spk_amp_event(struct snd_soc_dapm_widget *w,
 	switch (event) {
 	case SND_SOC_DAPM_POST_PMU:
 		/* spk amp on control */
+		fsm_speaker_onn();
 		break;
 	case SND_SOC_DAPM_PRE_PMD:
 		/* spk amp off control */
+		fsm_speaker_off();
 		break;
 	default:
 		break;
