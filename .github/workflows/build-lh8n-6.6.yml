@@ -36,6 +36,25 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Notify Telegram build started
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          REF_NAME: ${{ github.ref_name }}
+          ACTOR: ${{ github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TG_TOKEN" ] || [ -z "$CHAT_ID" ]; then
+            echo "TG_TOKEN/CHAT_ID secrets not set, skipping Telegram notification"
+            exit 0
+          fi
+          msg=$(printf 'LH8n 6.6 build started\nref: %s\ncommit: %s\nby: %s\n%s\n%s' \
+            "$REF_NAME" "$(git log -1 --pretty='%h %s')" "$ACTOR" "$RUN_URL" "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}")
+          curl -fsS -m 60 "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT_ID}" \
+            --data-urlencode "text=${msg}" >/dev/null
+
       - name: Install host build dependencies
         run: |
           sudo apt-get update
@@ -176,3 +195,73 @@ jobs:
           name: flashable-images
           path: out/flashable/
           retention-days: 14
+
+      - name: Notify Telegram build succeeded
+        if: success()
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          REF_NAME: ${{ github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TG_TOKEN" ] || [ -z "$CHAT_ID" ]; then
+            echo "TG_TOKEN/CHAT_ID secrets not set, skipping Telegram notification"
+            exit 0
+          fi
+          api="https://api.telegram.org/bot${TG_TOKEN}"
+          rel=$(cat out/KERNEL_OBJ/include/config/kernel.release 2>/dev/null || echo unknown)
+          msg=$(printf 'LH8n 6.6 build succeeded\nref: %s\ncommit: %s\nkernel: %s\n%s' \
+            "$REF_NAME" "$(git log -1 --pretty='%h %s')" "$rel" "$RUN_URL")
+          curl -fsS -m 60 "$api/sendMessage" \
+            --data-urlencode "chat_id=${CHAT_ID}" \
+            --data-urlencode "text=${msg}" >/dev/null
+          for f in out/flashable/boot.img out/flashable/vendor_boot.img \
+                   out/flashable/dtbo.img out/dist/summary.md; do
+            [ -f "$f" ] || continue
+            cap=$(printf '%s (%s) %s' "$(basename "$f")" \
+              "$(du -h "$f" | cut -f1)" "$(git log -1 --pretty='%h')")
+            curl -fsS -m 300 -F "chat_id=${CHAT_ID}" \
+              -F "document=@${f}" -F "caption=${cap}" \
+              "$api/sendDocument" >/dev/null
+          done
+
+      - name: Notify Telegram build failed
+        if: failure()
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          REF_NAME: ${{ github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TG_TOKEN" ] || [ -z "$CHAT_ID" ]; then
+            echo "TG_TOKEN/CHAT_ID secrets not set, skipping Telegram notification"
+            exit 0
+          fi
+          api="https://api.telegram.org/bot${TG_TOKEN}"
+          msg=$(printf 'LH8n 6.6 build FAILED\nref: %s\ncommit: %s\nlogs: %s' \
+            "$REF_NAME" "$(git log -1 --pretty='%h %s')" "$RUN_URL")
+          curl -fsS -m 60 "$api/sendMessage" \
+            --data-urlencode "chat_id=${CHAT_ID}" \
+            --data-urlencode "text=${msg}" >/dev/null
+          logs=$(mktemp)
+          {
+            echo "LH8n 6.6 build failed"
+            echo "run: ${RUN_URL}"
+            echo "commit: $(git log -1 --pretty='%h %s')"
+            echo
+            for f in out/ports.log out/logs/*.log out/logs/*.txt; do
+              [ -f "$f" ] || continue
+              echo "===== ${f} (tail) ====="
+              tail -c 100000 "$f"
+              echo
+            done
+          } > "$logs"
+          head -c 50000000 "$logs" > "${logs}.send"
+          mv "${logs}.send" "$logs"
+          curl -fsS -m 300 -F "chat_id=${CHAT_ID}" \
+            -F "document=@${logs};filename=failed-logs.txt" \
+            -F "caption=$(git log -1 --pretty='%h') failed build logs" \
+            "$api/sendDocument" >/dev/null
+          rm -f "$logs"
