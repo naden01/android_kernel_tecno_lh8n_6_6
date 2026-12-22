@@ -205,6 +205,9 @@ static int fill_buffer_info(struct system_heap_buffer *buffer,
 	bool coherent = dev_is_dma_coherent(a->dev);
 	int ret = 0;
 
+	if (!get_dma_ops(a->dev))
+		return 0;
+
 	/*
 	 * devices without iommus attribute,
 	 * use common flow, skip set buf_info
@@ -391,6 +394,9 @@ static struct sg_table *mtk_mm_heap_map_dma_buf(struct dma_buf_attachment *attac
 	dmabuf_log_map(attachment->dmabuf);
 	mutex_lock(&buffer->map_lock);
 
+	if (fwspec && !get_dma_ops(attachment->dev))
+		fwspec = NULL;
+
 	if (fwspec && !smmu_v3_enable) {
 		dom_id = MTK_M4U_TO_DOM(fwspec->ids[0]);
 		tab_id = MTK_M4U_TO_TAB(fwspec->ids[0]);
@@ -502,7 +508,7 @@ static void system_heap_unmap_dma_buf(struct dma_buf_attachment *attachment,
 	 * unmap iova when release dma-buf.
 	 * system heap: unmap it every time
 	 */
-	if (is_mtk_mm_heap_dmabuf(buf) && fwspec) {
+	if (is_mtk_mm_heap_dmabuf(buf) && fwspec && get_dma_ops(attachment->dev)) {
 		if (!(attr & DMA_ATTR_SKIP_CPU_SYNC))
 			dma_sync_sgtable_for_cpu(attachment->dev, table, direction);
 		return;
