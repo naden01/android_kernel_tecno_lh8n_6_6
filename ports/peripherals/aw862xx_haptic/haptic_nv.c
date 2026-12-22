@@ -2826,52 +2826,6 @@ static int brightness_set_blocking(struct led_classdev *cdev,
 }
 #endif
 
-static struct class *aw_timed_output_class;
-static struct device *aw_timed_output_dev;
-
-static ssize_t enable_show(struct device *dev, struct device_attribute *attr,
-			   char *buf)
-{
-	struct aw_haptic *aw_haptic = dev_get_drvdata(dev);
-	int remaining = 0;
-
-	if (hrtimer_active(&aw_haptic->timer)) {
-		ktime_t r = hrtimer_get_remaining(&aw_haptic->timer);
-		remaining = (int)ktime_to_ms(r);
-		if (remaining < 0)
-			remaining = 0;
-	}
-	return sysfs_emit(buf, "%d\n", remaining);
-}
-
-static ssize_t enable_store(struct device *dev, struct device_attribute *attr,
-			    const char *buf, size_t count)
-{
-	struct aw_haptic *aw_haptic = dev_get_drvdata(dev);
-	unsigned int val = 0;
-
-	if (kstrtouint(buf, 0, &val) < 0)
-		return count;
-
-	mutex_lock(&aw_haptic->lock);
-	hrtimer_cancel(&aw_haptic->timer);
-	aw_haptic->duration = val;
-	if (val > 0) {
-		aw_haptic->state = 1;
-		aw_haptic->activate_mode = aw_haptic->ram_init ?
-					   AW_RAM_LOOP_MODE : AW_CONT_MODE;
-		hrtimer_start(&aw_haptic->timer, ms_to_ktime(val),
-			      HRTIMER_MODE_REL);
-	} else {
-		aw_haptic->state = 0;
-	}
-	mutex_unlock(&aw_haptic->lock);
-	schedule_work(&aw_haptic->vibrator_work);
-	return count;
-}
-
-static DEVICE_ATTR_RW(enable);
-
 static int vibrator_init(struct aw_haptic *aw_haptic)
 {
 	int ret = 0;
@@ -2892,9 +2846,9 @@ static int vibrator_init(struct aw_haptic *aw_haptic)
 #else
 	aw_info("loaded in leds_cdev framework!");
 #ifdef KERNEL_OVER_5_10
-	aw_haptic->vib_dev.name = "vibrator";
+	aw_haptic->vib_dev.name = "vibrator_single";
 #else
-	aw_haptic->vib_dev.name = "vibrator";
+	aw_haptic->vib_dev.name = "vibrator_single";
 #endif
 	aw_haptic->vib_dev.brightness_get = brightness_get;
 	aw_haptic->vib_dev.brightness_set_blocking = brightness_set_blocking;
@@ -2903,16 +2857,6 @@ static int vibrator_init(struct aw_haptic *aw_haptic)
 	if (ret < 0) {
 		aw_err("fail to create led dev");
 		return ret;
-	}
-	aw_timed_output_class = class_create("timed_output");
-	if (!IS_ERR(aw_timed_output_class)) {
-		aw_timed_output_dev = device_create(aw_timed_output_class, NULL,
-						    0, aw_haptic, "vibrator");
-		if (!IS_ERR(aw_timed_output_dev)) {
-			if (device_create_file(aw_timed_output_dev,
-					       &dev_attr_enable) < 0)
-				aw_err("fail to create timed_output enable");
-		}
 	}
 #endif
 
