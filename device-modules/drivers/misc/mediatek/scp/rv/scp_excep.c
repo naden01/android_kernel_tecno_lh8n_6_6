@@ -308,8 +308,13 @@ void scp_do_regdump(uint32_t *out, uint32_t *out_end)
 		*buf = reg_save_list[i].size;
 		buf++;
 		from = scp_regdump_virt + (reg_save_list[i].addr & 0xfffff);
-		if ((reg_save_list[i].addr & 0xfff00000) < 0x10700000)
+		if ((reg_save_list[i].addr & 0xfff00000) < 0x10700000) {
+			if (!scpreg.scpsys) {
+				buf += (reg_save_list[i].size / sizeof(uint32_t));
+				continue;
+			}
 			from = scpreg.scpsys + (reg_save_list[i].addr & 0xfff);
+		}
 		memcpy_from_scp(buf, from, reg_save_list[i].size);
 		buf += (reg_save_list[i].size / sizeof(uint32_t));
 	}
