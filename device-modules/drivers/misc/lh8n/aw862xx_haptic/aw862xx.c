@@ -582,8 +582,11 @@ static void aw862xx_misc_para_init(struct aw_haptic *aw_haptic)
 		aw_err("dts_info.cont_bemf_set = 0x%02X",
 			aw_haptic->info.cont_bemf_set);
 	}
-	aw_haptic->info.cont_drv2_lvl = AW862XX_DRV2_LVL_FORMULA(
-			      aw_haptic->info.f0_pre, aw_haptic->info.lra_vrms);
+	if (aw_haptic->info.lra_vrms)
+		aw_haptic->info.cont_drv2_lvl = AW862XX_DRV2_LVL_FORMULA(
+				      aw_haptic->info.f0_pre, aw_haptic->info.lra_vrms);
+	else if (!aw_haptic->info.cont_drv2_lvl)
+		aw_haptic->info.cont_drv2_lvl = 0x36;
 	aw_info("lra_vrms=%d, cont_drv2_lvl=0x%02X", aw_haptic->info.lra_vrms,
 		aw_haptic->info.cont_drv2_lvl);
 	if (aw_haptic->info.cont_drv2_lvl > AW862XX_DRV2_LVL_MAX) {

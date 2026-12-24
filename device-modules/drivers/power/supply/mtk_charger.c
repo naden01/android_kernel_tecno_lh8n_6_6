@@ -2370,11 +2370,16 @@ EXPORT_SYMBOL(mtk_chg_enable_vbus_ovp);
 static bool mtk_chg_check_vbus(struct mtk_charger *info)
 {
 	int vchr = 0;
+	int max_vol = info->data.max_charger_voltage;
+
+	if (info->chr_type == POWER_SUPPLY_TYPE_USB_ACA &&
+	    info->data.vbus_sw_ovp_voltage > max_vol)
+		max_vol = info->data.vbus_sw_ovp_voltage;
 
 	vchr = get_vbus(info) * 1000;
-	if (vchr > info->data.max_charger_voltage) {
+	if (vchr > max_vol) {
 		chr_err("%s: vbus(%d mV) > %d mV\n", __func__, vchr / 1000,
-			info->data.max_charger_voltage / 1000);
+			max_vol / 1000);
 		return false;
 	}
 	return true;
@@ -2384,14 +2389,19 @@ static void mtk_battery_notify_VCharger_check(struct mtk_charger *info)
 {
 #if defined(BATTERY_NOTIFY_CASE_0001_VCHARGER)
 	int vchr = 0;
+	int max_vol = info->data.max_charger_voltage;
+
+	if (info->chr_type == POWER_SUPPLY_TYPE_USB_ACA &&
+	    info->data.vbus_sw_ovp_voltage > max_vol)
+		max_vol = info->data.vbus_sw_ovp_voltage;
 
 	vchr = get_vbus(info) * 1000; /* uV */
-	if (vchr < info->data.max_charger_voltage)
+	if (vchr < max_vol)
 		info->notify_code &= ~CHG_VBUS_OV_STATUS;
 	else {
 		info->notify_code |= CHG_VBUS_OV_STATUS;
 		chr_err("[BATTERY] charger_vol(%d mV) > %d mV\n",
-			vchr / 1000, info->data.max_charger_voltage / 1000);
+			vchr / 1000, max_vol / 1000);
 		mtk_chgstat_notify(info);
 	}
 #endif

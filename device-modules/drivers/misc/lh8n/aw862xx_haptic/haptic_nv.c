@@ -878,7 +878,16 @@ static int ram_config(struct aw_haptic *aw_haptic, int duration)
 	if (ret < 0)
 		return ret;
 
-	if ((duration > 0) && (duration < aw_haptic->info.duration_time[0])) {
+	if (duration == 200)
+		duration = 100;
+
+	if (duration == 12) {
+		wavseq = 0;
+		aw_haptic->activate_mode = AW_RAM_MODE;
+	} else if (duration == 65 || duration == 95) {
+		wavseq = 1;
+		aw_haptic->activate_mode = AW_RAM_MODE;
+	} else if ((duration > 0) && (duration < aw_haptic->info.duration_time[0])) {
 		wavseq = 3;
 		aw_haptic->activate_mode = AW_RAM_MODE;
 	} else if ((duration >= aw_haptic->info.duration_time[0]) &&
@@ -888,6 +897,7 @@ static int ram_config(struct aw_haptic *aw_haptic, int duration)
 	} else if ((duration >= aw_haptic->info.duration_time[1]) &&
 		(duration < aw_haptic->info.duration_time[2])) {
 		wavseq = 5;
+		wavloop = 0x0e;
 		aw_haptic->activate_mode = AW_RAM_MODE;
 	} else if (duration >= aw_haptic->info.duration_time[2]) {
 		wavseq = 4;
@@ -2608,22 +2618,18 @@ static void vibrator_work_routine(struct work_struct *work)
 		} else if (aw_haptic->activate_mode == AW_RAM_LOOP_MODE) {
 			ram_vbat_comp(aw_haptic, true);
 			ram_play(aw_haptic);
-#if 0
 			/* run ms timer */
 			hrtimer_start(&aw_haptic->timer,
 				      ktime_set(aw_haptic->duration / 1000,
 						(aw_haptic->duration % 1000) *
 						1000000), HRTIMER_MODE_REL);
-#endif
 		} else if (aw_haptic->activate_mode == AW_CONT_MODE) {
 			aw_haptic->func->cont_config(aw_haptic);
-#if 0
 			/* run ms timer */
 			hrtimer_start(&aw_haptic->timer,
 				      ktime_set(aw_haptic->duration / 1000,
 						(aw_haptic->duration % 1000) *
 						1000000), HRTIMER_MODE_REL);
-#endif
 		} else {
 			aw_err("activate_mode error");
 		}
