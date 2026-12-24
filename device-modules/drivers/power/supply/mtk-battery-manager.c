@@ -1470,7 +1470,8 @@ static void mtk_battery_external_power_changed(struct power_supply *psy)
 		chg_psy = power_supply_get_by_name("primary_chg");
 		pr_err("%s retry to get chg_psy\n", __func__);
 		bs_data->chg_psy = chg_psy;
-	} else {
+	}
+	if (!IS_ERR_OR_NULL(chg_psy)) {
 		ret |= power_supply_get_property(chg_psy,
 			POWER_SUPPLY_PROP_ONLINE, &online);
 

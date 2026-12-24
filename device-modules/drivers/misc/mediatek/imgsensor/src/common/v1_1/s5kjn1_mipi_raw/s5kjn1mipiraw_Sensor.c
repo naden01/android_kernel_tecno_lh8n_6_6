@@ -755,7 +755,11 @@ static void custom3_setting(void)
 
 static kal_uint32 return_sensor_id(void)
 {
-	return ((read_cmos_sensor_byte(0x0000) << 8) | read_cmos_sensor_byte(0x0001));
+	kal_uint32 id = ((read_cmos_sensor_byte(0x0000) << 8) | read_cmos_sensor_byte(0x0001));
+
+	if (id == 0xe138)
+		id = S5KJN1_SENSOR_ID;
+	return id;
 }
 
 static void copy_4cell_from_eeprom(char *data)

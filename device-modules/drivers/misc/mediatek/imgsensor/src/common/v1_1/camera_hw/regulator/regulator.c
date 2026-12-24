@@ -132,7 +132,7 @@ static enum IMGSENSOR_RETURN regulator_set(
 				regulator_voltage[
 				pin_state - IMGSENSOR_HW_PIN_STATE_LEVEL_0],
 				regulator_voltage[
-				pin_state - IMGSENSOR_HW_PIN_STATE_LEVEL_0])) {
+				pin_state - IMGSENSOR_HW_PIN_STATE_LEVEL_0] + 12500)) {
 
 				PK_DBG(
 				  "[regulator]fail to regulator_set_voltage, powertype:%d powerId:%d\n",

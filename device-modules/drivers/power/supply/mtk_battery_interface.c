@@ -809,6 +809,22 @@ void battery_update(struct mtk_battery_manager *bm)
 		curr_now * 100, vbat_now, bat_data->bat_full);
 
 	/*N17 code for HQHW-4192 by miaozhichao at 2023/6/28 */
+	if (bat_data->bat_status != POWER_SUPPLY_STATUS_CHARGING &&
+	    bat_data->bat_status != POWER_SUPPLY_STATUS_FULL &&
+	    !IS_ERR_OR_NULL(bat_data->chg_psy)) {
+		union power_supply_propval chg_online = {0}, chg_stat = {0};
+
+		if (!power_supply_get_property(bat_data->chg_psy,
+				POWER_SUPPLY_PROP_ONLINE, &chg_online) &&
+		    !power_supply_get_property(bat_data->chg_psy,
+				POWER_SUPPLY_PROP_STATUS, &chg_stat) &&
+		    chg_online.intval &&
+		    chg_stat.intval == POWER_SUPPLY_STATUS_CHARGING) {
+			bat_data->bat_status = POWER_SUPPLY_STATUS_CHARGING;
+			if (!IS_ERR_OR_NULL(bat_psy))
+				power_supply_changed(bat_psy);
+		}
+	}
 	charger_dev_is_charging_done(info->chg1_dev, &chg_done);
 	if (chg_done && bat_data->bat_capacity == 100)
 		bat_data->bat_status = POWER_SUPPLY_STATUS_FULL;
