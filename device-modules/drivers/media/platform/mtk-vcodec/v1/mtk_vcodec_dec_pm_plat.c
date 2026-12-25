@@ -437,6 +437,7 @@ void set_vdec_opp(struct mtk_vcodec_dev *dev, u32 freq)
 
 void mtk_vdec_dvfs_sync_vsi_data(struct mtk_vcodec_ctx *ctx)
 {
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	struct mtk_vcodec_dev *dev = ctx->dev;
 	struct vdec_inst *inst = (struct vdec_inst *) ctx->drv_handle;
 
@@ -451,6 +452,7 @@ void mtk_vdec_dvfs_sync_vsi_data(struct mtk_vcodec_ctx *ctx)
 	dev->vdec_dvfs_params.target_freq = inst->vsi->target_freq;
 	ctx->dec_params.operating_rate = inst->vsi->op_rate;
 	mtk_vcodec_cpu_adaptive_ctrl(ctx, inst->vsi->cpu_hint);
+#endif
 }
 
 void mtk_vdec_dvfs_begin_inst(struct mtk_vcodec_ctx *ctx)
@@ -656,11 +658,13 @@ void mtk_vdec_prepare_vcp_dvfs_data(struct mtk_vcodec_ctx *ctx, unsigned long *i
 		add_inst(ctx);
 
 	in[0] = MTK_INST_START;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	vsi_data->ctx_id = ctx->id;
 	vsi_data->op_rate = ctx->dec_params.operating_rate;
 	vsi_data->priority = ctx->dec_params.priority;
 	vsi_data->codec_fmt = ctx->q_data[MTK_Q_DATA_SRC].fmt->fourcc;
 	vsi_data->is_active = ctx->is_active;
+#endif
 
 	ctx->last_monitor_op = -1; // for monitor op rate
 	ctx->op_rate_adaptive = ctx->dec_params.operating_rate; // for monitor op rate
@@ -687,6 +691,7 @@ void mtk_vdec_unprepare_vcp_dvfs_data(struct mtk_vcodec_ctx *ctx, unsigned long 
 /* update dvfs_params of ctx to vcp in runtime */
 void mtk_vdec_dvfs_set_vsi_dvfs_params(struct mtk_vcodec_ctx *ctx)
 {
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	struct vdec_inst *inst;
 	struct vdec_vsi *vsi_data;
 
@@ -699,6 +704,7 @@ void mtk_vdec_dvfs_set_vsi_dvfs_params(struct mtk_vcodec_ctx *ctx)
 	vsi_data->is_active = ctx->is_active;
 	vsi_data->op_rate = ctx->dec_params.operating_rate;
 	vsi_data->op_rate_adaptive = ctx->op_rate_adaptive;
+#endif
 }
 
 void mtk_vdec_force_update_freq(struct mtk_vcodec_dev *dev)

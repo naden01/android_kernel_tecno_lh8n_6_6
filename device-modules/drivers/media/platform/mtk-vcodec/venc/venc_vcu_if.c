@@ -142,7 +142,9 @@ int vcu_enc_ipi_handler(void *data, unsigned int len, void *priv)
 	struct venc_vcu_ipi_msg_common *msg = data;
 	int msg_ctx_id;
 	struct venc_vcu_inst *vcu;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	struct venc_vsi *vsi = NULL;
+#endif
 	struct venc_inst *inst = NULL;
 	struct mtk_vcodec_ctx *ctx;
 	int ret = 0;
@@ -214,7 +216,9 @@ int vcu_enc_ipi_handler(void *data, unsigned int len, void *priv)
 		return -EINVAL;
 
 	ctx = vcu->ctx;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	vsi = (struct venc_vsi *)vcu->vsi;
+#endif
 	switch (msg->msg_id) {
 	case VCU_IPIMSG_ENC_INIT_DONE:
 		handle_enc_init_msg(vcu, data);

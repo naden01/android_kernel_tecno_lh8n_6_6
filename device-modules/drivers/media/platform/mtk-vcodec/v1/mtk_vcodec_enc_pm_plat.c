@@ -474,6 +474,7 @@ void mtk_venc_dvfs_reset_vsi_data(struct mtk_vcodec_dev *dev)
 
 void mtk_venc_dvfs_sync_vsi_data(struct mtk_vcodec_ctx *ctx)
 {
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	struct mtk_vcodec_dev *dev = ctx->dev;
 	struct venc_inst *inst = (struct venc_inst *) ctx->drv_handle;
 
@@ -483,6 +484,7 @@ void mtk_venc_dvfs_sync_vsi_data(struct mtk_vcodec_ctx *ctx)
 	dev->venc_dvfs_params.target_freq = inst->vsi->config.target_freq;
 	dev->venc_dvfs_params.target_bw_factor = inst->vsi->config.target_bw_factor;
 	mtk_vcodec_cpu_adaptive_ctrl(ctx, inst->vsi->config.cpu_hint);
+#endif
 }
 
 void mtk_venc_dvfs_begin_inst(struct mtk_vcodec_ctx *ctx)
