@@ -315,9 +315,9 @@ struct mt6360_chg_info {
 	bool attach;
 	bool pwr_rdy;
 	bool bc12_en;
+	bool rerun_apsd;
 /*N17 code for HQ-293343 by miaozhichao at 2023/5/1 start*/
 #ifdef CONFIG_MTK_SOFT_HVDCP_2
-	bool rerun_apsd;
 	bool hvdcp_disable;
 	struct delayed_work get_hvdcp_work;
 #endif
@@ -2029,17 +2029,20 @@ static int mt6360_enable_chg_type_det(struct charger_device *chg_dev, bool en)
 }
 
 /*N17 code for HQ-293343 by miaozhichao at 2023/4/24 start*/
-#ifdef CONFIG_MTK_SOFT_HVDCP_2
 static int mt6360_rerun_apsd(struct charger_device *chg_dev, bool en)
 {
 	struct mt6360_chg_info *mci = charger_get_data(chg_dev);
 	int ret;
+#ifdef CONFIG_MTK_SOFT_HVDCP_2
 	mci->hvdcp_disable = en;
 	dev_info(mci->dev, "%s: hvdcp_disable=%d, chg_type=%d.\n",
 			__func__, mci->hvdcp_disable, mci->psy_desc.type);
+#endif
 	if ((mci->psy_usb_type != POWER_SUPPLY_USB_TYPE_SDP) ||(mci->psy_desc.type !=POWER_SUPPLY_TYPE_USB_CDP) ) {
 		mci->rerun_apsd = true;
+#ifdef CONFIG_MTK_SOFT_HVDCP_2
 		mci->hvdcp_disable = en;
+#endif
 		dev_info(mci->dev, "%s: rerurn apsd start.\n", __func__);
 		ret = mt6360_enable_chg_type_det(chg_dev, mci->rerun_apsd);
 	} else {
@@ -2048,7 +2051,6 @@ static int mt6360_rerun_apsd(struct charger_device *chg_dev, bool en)
 	}
 	return ret;
 }
-#endif
 /*N17 code for HQ-293343 by miaozhichao at 2023/4/24 end*/
 
 static int mt6360_get_adc(struct charger_device *chg_dev, enum adc_channel chan,
