@@ -615,7 +615,7 @@ int vcu_dec_start(struct vdec_vcu_inst *vcu,
 	msg.ctx_id = vcu->ctx->id;
 	msg.vcu_inst_addr = vcu->inst_addr;
 
-	for (i = 0; i < len; i++)
+	for (i = 0; i < min_t(unsigned int, len, ARRAY_SIZE(msg.data)); i++)
 		msg.data[i] = data[i];
 
 	mutex_lock(vcu->ctx_ipi_lock);
@@ -706,7 +706,7 @@ int vcu_dec_set_param(struct vdec_vcu_inst *vcu, unsigned int id, void *param,
 	msg.id = id;
 	msg.ctx_id = vcu->ctx->id;
 	msg.vcu_inst_addr = vcu->inst_addr;
-	for (i = 0; i < size; i++) {
+	for (i = 0; i < min_t(unsigned int, size, ARRAY_SIZE(msg.data)); i++) {
 		msg.data[i] = (__u32)(*(param_ptr + i));
 		mtk_vcodec_debug(vcu, "msg.id = 0x%X, msg.data[%d]=%d",
 			msg.id, i, msg.data[i]);

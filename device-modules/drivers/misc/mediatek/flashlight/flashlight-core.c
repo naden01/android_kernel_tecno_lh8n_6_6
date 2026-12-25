@@ -1766,6 +1766,15 @@ static DEVICE_ATTR_RW(flashlight_sw_disable);
  *****************************************************************************/
 static struct class *flashlight_class;
 static struct device *flashlight_device;
+static struct class *torch_class;
+static struct device *torch_device;
+
+static ssize_t torch_level_show(struct device *dev,
+				struct device_attribute *attr, char *buf)
+{
+	return scnprintf(buf, PAGE_SIZE, "0\n");
+}
+static DEVICE_ATTR_RO(torch_level);
 static dev_t flashlight_devno;
 static struct cdev *flashlight_cdev;
 
@@ -1924,6 +1933,19 @@ static int flashlight_probe(struct platform_device *pdev)
 		goto err_create_torch_device_file;
 	}
 
+	torch_class = class_create("torch");
+	if (!IS_ERR(torch_class)) {
+		torch_device = device_create(torch_class, NULL, 0, NULL, "torch");
+		if (!IS_ERR(torch_device)) {
+			if (device_create_file(torch_device, &dev_attr_torch_level))
+				pr_info("Failed to create device file(torch_level)\n");
+		} else {
+			torch_device = NULL;
+		}
+	} else {
+		torch_class = NULL;
+	}
+
 	fl_parse_dt(&pdev->dev);
 
 	/* init flashlight */
@@ -1971,6 +1993,16 @@ static int flashlight_remove(struct platform_device *pdev)
 	f_cdev = (struct flashlight_cooling_device *)platform_get_drvdata(pdev);
 	thermal_cooling_device_unregister(f_cdev->cdev);
 #endif
+	/* remove torch compat sysfs */
+	if (torch_device) {
+		device_remove_file(torch_device, &dev_attr_torch_level);
+		device_destroy(torch_class, 0);
+		torch_device = NULL;
+	}
+	if (torch_class) {
+		class_destroy(torch_class);
+		torch_class = NULL;
+	}
 	/* remove device file */
 	device_remove_file(flashlight_device, &dev_attr_flashlight_torch);
 	device_remove_file(flashlight_device, &dev_attr_flashlight_sw_disable);
