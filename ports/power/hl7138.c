@@ -43,6 +43,7 @@
 #define HL7138_REG_CTRL2		0x14
 #define HL7138_REG_CTRL3		0x15
 #define HL7138_REG_TRACK_OV_UV		0x16
+#define HL7138_REG_I2C_TRANS		0x19
 #define HL7138_REG_DPDM_CFG0		0x20
 #define HL7138_REG_DPDM_CFG1		0x21
 #define HL7138_REG_ADC_CTRL0		0x40
@@ -951,6 +952,17 @@ static int hl7138_rfc_reset(struct charger_device *chg_dev)
 	return 0;
 }
 
+static int hl7138_i2c_trans(struct charger_device *chg_dev, bool en)
+{
+	struct hl7138_chip *chip = charger_dev_get_drvdata(chg_dev);
+	int ret;
+
+	mutex_lock(&chip->io_lock);
+	ret = hl7138_i2c_write8(chip, HL7138_REG_I2C_TRANS, en ? 0xfe : 0xfa);
+	mutex_unlock(&chip->io_lock);
+	return ret;
+}
+
 static int hl7138_kick_wdt(struct charger_device *chg_dev)
 {
 	struct hl7138_chip *chip = charger_dev_get_drvdata(chg_dev);
@@ -974,6 +986,7 @@ static const struct charger_ops hl7138_chg_ops = {
 	.init_chip = hl7138_init_chip,
 	.get_adc = hl7138_get_adc,
 	.get_adc_accuracy = hl7138_get_adc_accuracy,
+	.i2c_trans = hl7138_i2c_trans,
 };
 
 /* Sysfs debug interface */

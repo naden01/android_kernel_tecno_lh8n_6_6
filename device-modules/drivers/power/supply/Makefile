@@ -6,7 +6,8 @@ subdir-ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/misc/mediatek/power_throttl
 subdir-ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/misc/mediatek/include
 subdir-ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/power/supply/ufcs
 # gold: soft HVDCP in the MT6360 charger
-subdir-ccflags-y += -DCONFIG_MTK_SOFT_HVDCP_2
+# Disabled Xiaomi N17 soft-HVDCP2.0 so LH8n usb_switch + rfc_ta own D+/D-
+# subdir-ccflags-y += -DCONFIG_MTK_SOFT_HVDCP_2
 # gold: the display's notifier, for the screen state
 subdir-ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/gpu/drm/mediatek/mediatek_v2
 

@@ -3485,6 +3485,7 @@ static int vidioc_enum_fmt(struct mtk_vcodec_ctx *ctx, struct v4l2_fmtdesc *f,
 		f->pixelformat == V4L2_PIX_FMT_VP8 ||
 		f->pixelformat == V4L2_PIX_FMT_H264 ||
 		f->pixelformat == V4L2_PIX_FMT_HEVC ||
+		f->pixelformat == V4L2_PIX_FMT_H265 ||
 		f->pixelformat == V4L2_PIX_FMT_VP9 ||
 		f->pixelformat == V4L2_PIX_FMT_AV1)
 		f->flags |= V4L2_FMT_FLAG_DYN_RESOLUTION;

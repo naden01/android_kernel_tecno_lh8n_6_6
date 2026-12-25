@@ -980,6 +980,7 @@ static void mtk_vdec_dump_addr_reg(
 			0x20C, 0x20C/4, value);
 		switch (fourcc) {
 		case V4L2_PIX_FMT_HEVC:
+		case V4L2_PIX_FMT_H265:
 			start = 0;
 			end = 32;
 			break;

@@ -19,6 +19,9 @@
 #define V4L2_PIX_FMT_P010M   v4l2_fourcc('P', '0', '1', '0')
 
 #define V4L2_PIX_FMT_H264_SLICE v4l2_fourcc('S', '2', '6', '4') /* H264 parsed slices */
+#ifndef V4L2_PIX_FMT_H265
+#define V4L2_PIX_FMT_H265     v4l2_fourcc('H', '2', '6', '5') /* H265 (5.10 MTK VCU fourcc) */
+#endif
 #define V4L2_PIX_FMT_HEIF     v4l2_fourcc('H', 'E', 'I', 'F') /* HEIF */
 
 #define V4L2_PIX_FMT_VP8_FRAME v4l2_fourcc('V', 'P', '8', 'F') /* VP8 parsed frames */
