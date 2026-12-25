@@ -129,9 +129,9 @@ tcpci_late_sync.ko
 tran_otg.ko
 mtk_pd_charging.ko
 mtk_pep20.ko
-rfc_ta.ko
 tran_common_class.ko
 prop_ta_class.ko
+rfc_ta.ko
 pca_rfc_ta.ko
 usb_switch.ko
 hl7138.ko

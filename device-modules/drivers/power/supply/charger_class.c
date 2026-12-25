@@ -81,6 +81,15 @@ int xm_get_cp_device(struct charger_device *chg_dev)
 EXPORT_SYMBOL(xm_get_cp_device);
 /*N17 code for HQ-309331 by xm tianye9 at 2023/07/27 end*/
 
+int charger_dev_i2c_trans(struct charger_device *chg_dev, bool en)
+{
+	if (chg_dev != NULL && chg_dev->ops != NULL && chg_dev->ops->i2c_trans)
+		return chg_dev->ops->i2c_trans(chg_dev, en);
+
+	return -EOPNOTSUPP;
+}
+EXPORT_SYMBOL(charger_dev_i2c_trans);
+
 int charger_dev_plug_in(struct charger_device *chg_dev)
 {
 	if (chg_dev != NULL && chg_dev->ops != NULL && chg_dev->ops->plug_in)

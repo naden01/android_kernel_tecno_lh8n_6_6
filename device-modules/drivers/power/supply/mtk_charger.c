@@ -192,7 +192,7 @@ int charger_manager_get_thermal_level(void)
 EXPORT_SYMBOL(charger_manager_get_thermal_level);
 
 /*N17 code for HQ-305986 by xm tianye9 at 2023/07/05 start*/
-static void monitor_smart_chg(struct mtk_charger *info)
+static void __maybe_unused monitor_smart_chg(struct mtk_charger *info)
 {
 /*N17 code for HQ-306722 by xm tianye9 at 2023/07/08 start*/
 	struct mtk_battery_manager *bm = NULL;
@@ -2629,12 +2629,8 @@ static void mtk_chg_get_tchg(struct mtk_charger *info)
 /*N17 code for HQ-305986 by xm tianye9 at 2023/07/05 start*/
 static void xm_charge_work(struct work_struct *work)
 {
-	struct mtk_charger *chip = container_of(work, struct mtk_charger, xm_charge_work.work);
-
-	chr_err("N17:check xm_charge_work\n");
-	monitor_smart_chg(chip);
-
-	schedule_delayed_work(&chip->xm_charge_work, msecs_to_jiffies(1000));
+	/* Disabled on LH8n: Xiaomi N17 smart_charge monitor */
+	(void)work;
 }
 /*N17 code for HQ-305986 by xm tianye9 at 2023/07/05 end*/
 
@@ -3562,6 +3558,62 @@ static void mtk_charger_init_timer(struct mtk_charger *info)
 
 }
 
+static ssize_t tran_battery_cycle_show(struct device *dev,
+	struct device_attribute *attr, char *buf)
+{
+	struct mtk_charger *pinfo = dev->driver_data;
+	union power_supply_propval val = { .intval = 0 };
+
+	if (!pinfo->bat_psy)
+		pinfo->bat_psy = power_supply_get_by_name("battery");
+	if (pinfo->bat_psy)
+		power_supply_get_property(pinfo->bat_psy,
+			POWER_SUPPLY_PROP_CYCLE_COUNT, &val);
+	return sprintf(buf, "%d\n", val.intval);
+}
+
+static ssize_t tran_battery_cycle_store(struct device *dev,
+	struct device_attribute *attr, const char *buf, size_t size)
+{
+	struct mtk_charger *pinfo = dev->driver_data;
+	union power_supply_propval val;
+	int cycle = 0;
+
+	if (kstrtoint(buf, 0, &cycle) != 0 || cycle < 0)
+		return -EINVAL;
+	if (!pinfo->bat_psy)
+		pinfo->bat_psy = power_supply_get_by_name("battery");
+	if (pinfo->bat_psy) {
+		val.intval = cycle;
+		power_supply_set_property(pinfo->bat_psy,
+			POWER_SUPPLY_PROP_CYCLE_COUNT, &val);
+	}
+	return size;
+}
+static DEVICE_ATTR_RW(tran_battery_cycle);
+
+static ssize_t battery_health_percent_show(struct device *dev,
+	struct device_attribute *attr, char *buf)
+{
+	struct mtk_charger *pinfo = dev->driver_data;
+	union power_supply_propval full = { .intval = 0 };
+	union power_supply_propval design = { .intval = 5000000 };
+	int percent = 100;
+
+	if (!pinfo->bat_psy)
+		pinfo->bat_psy = power_supply_get_by_name("battery");
+	if (pinfo->bat_psy) {
+		power_supply_get_property(pinfo->bat_psy,
+			POWER_SUPPLY_PROP_CHARGE_FULL, &full);
+		power_supply_get_property(pinfo->bat_psy,
+			POWER_SUPPLY_PROP_CHARGE_FULL_DESIGN, &design);
+		if (design.intval > 0 && full.intval > 0)
+			percent = clamp_val((int)((s64)full.intval * 100 / design.intval), 0, 100);
+	}
+	return sprintf(buf, "%d\n", percent);
+}
+static DEVICE_ATTR_RO(battery_health_percent);
+
 static int mtk_charger_setup_files(struct platform_device *pdev)
 {
 	int ret = 0;
@@ -3673,6 +3725,14 @@ static int mtk_charger_setup_files(struct platform_device *pdev)
 		goto _out;
 
 	ret = device_create_file(&(pdev->dev), &dev_attr_enable_power_path);
+	if (ret)
+		goto _out;
+
+	ret = device_create_file(&(pdev->dev), &dev_attr_tran_battery_cycle);
+	if (ret)
+		goto _out;
+
+	ret = device_create_file(&(pdev->dev), &dev_attr_battery_health_percent);
 	if (ret)
 		goto _out;
 

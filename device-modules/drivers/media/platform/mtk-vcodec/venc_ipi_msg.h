@@ -241,14 +241,16 @@ struct venc_ap_ipi_msg_set_param {
 
 struct venc_ap_ipi_msg_enc {
 	VENC_MSG_AP_SEND_PREFIX;
+	__u32 input_addr[3];
 	__u32 input_size[3];
+	__u32 bs_addr;
 	__u32 bs_size;
 	__u32 data_offset[3];
 	__u8 fb_num_planes;
 	__u8 bs_mode;
-	__u32 sec_mem_handle;
 	__u16 reserved1;
 	__u32 reserved2;
+	__u32 sec_mem_handle;
 };
 
 struct venc_ap_ipi_msg_deinit {

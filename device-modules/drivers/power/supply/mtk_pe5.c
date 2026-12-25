@@ -247,7 +247,7 @@ static void usbpd_pm_disconnect(struct pe50_algo_info *info)
 	return;
 }
 
-static int if_low_fast_working(void)
+static int __maybe_unused if_low_fast_working(void)
 {
         struct power_supply *bat_psy, *chg_psy;
         struct mtk_battery_manager *bm;
@@ -293,7 +293,7 @@ static int if_low_fast_working(void)
 	return low_fast_working;
 }
 
-static void pdm_multi_mode_switch(struct pe50_algo_info *info)
+static void __maybe_unused pdm_multi_mode_switch(struct pe50_algo_info *info)
 {
 	struct pe50_algo_data *data = info->data;
 /*N17 code for HQ-310918 by xm tianye9 at 2023/08/07 start*/
@@ -1000,45 +1000,26 @@ static inline void pe50_select_fcc_jeita_cv(struct pe50_algo_info *info)
 
 static inline void pe50_select_vbat_cv(struct pe50_algo_info *info)
 {
-	int cv_limit = 0, delta_fv = 0;
 	struct pe50_algo_data *data = info->data;
 	struct pe50_algo_desc *desc = info->desc;
-	struct power_supply *chg_psy;
-	struct mtk_charger *chg_info;
-	u32 cv = 0;
-
-	/* N17 code for HQ-319688: the charger's float voltage drop by cycles */
-	chg_psy = power_supply_get_by_name("mtk-master-charger");
-	if (chg_psy == NULL) {
-		PE50_ERR("[%s] failed to get charger psy\n", __func__);
-	} else {
-		chg_info = (struct mtk_charger *)power_supply_get_drvdata(chg_psy);
-		if (chg_info == NULL)
-			PE50_ERR("[%s] failed to get mtk_charger drvdata\n", __func__);
-		else
-			delta_fv = chg_info->deltaFv / 1000;
-	}
+	u32 cv = data->vbat_cv;
+	u32 cv_no_ircmp = desc->vbat_cv;
 
 	mutex_lock(&data->ext_lock);
-	cv_limit = data->cv_limit;
-/*N17 code for HQ-291115 by miaozhichao at 2023/5/30 */
-	pe50_select_fcc_jeita_cv(info);
-	mutex_unlock(&data->ext_lock);
-	data->vbat_cv_no_ircmp = desc->vbat_cv;
-	if (cv_limit > 0)
-		data->vbat_cv_no_ircmp = min(data->vbat_cv_no_ircmp,
-					     (u32)cv_limit);
-/*N17 code for HQ-291115 by miaozhichao at 2023/5/30 */
-	data->vbat_cv_no_ircmp = min(data->vbat_cv_no_ircmp, data->cv_jeita);
-
+	if (data->cv_limit > 0)
+		cv_no_ircmp = min_t(u32, cv_no_ircmp, data->cv_limit);
+	if (cv_no_ircmp != data->vbat_cv_no_ircmp)
+		data->vbat_cv_no_ircmp = cv_no_ircmp;
 	cv = data->vbat_cv_no_ircmp + data->vbat_ircmp;
-	if (cv != data->vbat_cv)
-		data->cv_lower_bound = cv - PE50_CV_LOWER_BOUND_GAP;
-	data->vbat_cv = cv - delta_fv;
-	PE50_INFO("vbat_cv(org,limit,no_ircmp,low_bound,cv_jeita)=%d(%d,%d,%d,%d,%d), deltaFv = %d\n",
-		  data->vbat_cv, desc->vbat_cv, cv_limit,
-		  data->vbat_cv_no_ircmp, data->cv_lower_bound, data->cv_jeita,
-		  delta_fv);
+	if (cv == data->vbat_cv)
+		goto out;
+	data->vbat_cv = cv;
+	data->cv_lower_bound = data->vbat_cv - PE50_CV_LOWER_BOUND_GAP;
+out:
+	PE50_INFO("vbat_cv(org,limit,no_ircmp,low_bound)=%d(%d,%d,%d,%d)\n",
+		  data->vbat_cv, desc->vbat_cv, data->cv_limit,
+		  data->vbat_cv_no_ircmp, data->cv_lower_bound);
+	mutex_unlock(&data->ext_lock);
 }
 
 /*
@@ -1055,56 +1036,30 @@ static inline void pe50_select_vbat_cv(struct pe50_algo_info *info)
 static inline int pe50_get_ita_lmt(struct pe50_algo_info *info)
 {
 	struct pe50_algo_data *data = info->data;
-  /* N17 code for HQ-307331 by tongjiacheng at 20230726 start */
-	int ret, ibat, ibat_lmt, ibus_sel;
-  /* N17 code for HQ-307331 by tongjiacheng at 20230726 end */
-	static int ibat_step = 0;
+	struct pe50_algo_desc *desc = info->desc;
+	u32 ita = data->ita_lmt;
 
 	mutex_lock(&data->ext_lock);
-
-/*N17 code for HQ-308575 by xm tianye9 at 2023/07/24 start*/
-	PE50_DBG("N17:div_rate = %d,data->ita_jeita = %d, switch2_1_single_enable = %d, data->switch1_1_single_enable = %d\n",
-		 data->div_rate, data->ita_jeita, data->switch2_1_single_enable,
-		 data->switch1_1_single_enable);
-/*N17 code for HQ-308575 by xm tianye9 at 2023/07/24 end*/
-
-	ret = pe50_get_adc(info, PE50_ADCCHAN_IBAT, &ibat);
-	if (ret < 0)
-		PE50_INFO("get ibat fail(%d)\n", ret);
-/* N17 code for HQ-307331 by tongjiacheng at 20230726 start */
-	if (data->input_current_limit > 0) {
-		ibat_lmt = min(data->ita_jeita * 2,
-			(u32)data->input_current_limit * 2) - 50;
-		ibus_sel = min(data->ita_jeita, (u32)data->input_current_limit);
+	if (data->input_current_limit >= 0)
+		ita = min_t(u32, ita, data->input_current_limit);
+	if (data->ita_pwr_lmt > 0)
+		ita = min(ita, data->ita_pwr_lmt);
+	if (data->tried_dual_dvchg) {
+		ita = min(ita, data->ita_lmt - (2 * desc->tta_curlmt[data->tta_level]));
+		ita = min(ita, data->ita_lmt - (2 * desc->tbat_curlmt[data->tbat_level]));
+		ita = min(ita, data->ita_lmt - (2 * desc->tdvchg_curlmt[data->tdvchg_level]));
+	} else {
+		ita = min(ita, data->ita_lmt - desc->tta_curlmt[data->tta_level]);
+		ita = min(ita, data->ita_lmt - desc->tbat_curlmt[data->tbat_level]);
+		ita = min(ita, data->ita_lmt - desc->tdvchg_curlmt[data->tdvchg_level]);
 	}
-	else {
-		ibat_lmt = data->ita_jeita * 2;
-		ibus_sel = data->ita_jeita;
-	}
-/* N17 code for HQ-307331 by tongjiacheng at 20230726 end */
-	if (ibat < ibat_lmt)
-		ibat_step = 1;
-	else if (ibat > ibat_lmt)
-		ibat_step = -1;
-
-	data->ita += ibat_step * 50;
-
-	if (data->ita > 3100)
-		data->ita = 3100;
-
-/* N17 code for HQ-307331 by tongjiacheng at 20230726 start */
-	if (data->ita < ibus_sel)
-		data->ita = ibus_sel;
-/* N17 code for HQ-307331 by tongjiacheng at 20230726 end */
-
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 start*/
-	PE50_DBG
-	    ("N17:ita(org, jeita, throt, bat_lmt)=%d(%d,%d,%d,%d)\n",
-	     data->ita, data->ita_lmt, data->ita_jeita,
-	     data->input_current_limit, ibat_lmt);
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 end*/
+	PE50_INFO("ita(org,tta,tbat,tdvchg,prlmt,throt)=%d(%d,%d,%d,%d,%d,%d)\n",
+		  ita, data->ita_lmt, desc->tta_curlmt[data->tta_level],
+		  desc->tbat_curlmt[data->tbat_level],
+		  desc->tdvchg_curlmt[data->tdvchg_level], data->ita_pwr_lmt,
+		  data->input_current_limit);
 	mutex_unlock(&data->ext_lock);
-	return data->ita;
+	return ita;
 }
 
 int xm_get_ibat_lmt(struct pe50_algo_info *info)
@@ -1226,8 +1181,6 @@ static int pe50_set_dvchg_protection(struct pe50_algo_info *info)
 	/* VBUSOVP */
 	ita_lmt = pe50_get_ita_lmt(info);
 	vbusovp = pe50_get_dvchg_vbusovp(info, ita_lmt);
-	/*N17 code for HQ-319855 by yeyinzi at 2023/09/02 */
-	vbusovp = min(vbusovp, PE50_2_1_VCAP_MAX);
 	ret = pe50_hal_set_vbusovp(info->alg, DVCHG1, vbusovp);
 	if (ret < 0) {
 		PE50_ERR("set vbusovp fail(%d)\n", ret);
@@ -1501,18 +1454,10 @@ static int pe50_stop(struct pe50_algo_info *info,
 {
 	int ret = 0;
 	struct pe50_algo_data *data = info->data;
-/*N17 code for HQ-308568 by xm tianye9 at 2023/07/24 start*/
-	struct power_supply *batt_psy = NULL;
-	struct mtk_battery_manager *bm = NULL;
-/*N17 code for HQ-308568 by xm tianye9 at 2023/07/24 end*/
 	struct chg_alg_notify notify = {
 		.evt = EVT_ALGO_STOP,
 	};
 	bool do_reset = false;
-/*N17 code for HQ-329243 by yeyinzi at 2023/09/21 start*/
-	struct power_supply *chg_psy;
-	struct mtk_charger *chg_info;
-/*N17 code for HQ-329243 by yeyinzi at 2023/09/21 end*/
 
 	if (data->state == PE50_ALGO_STOP) {
 		/*
@@ -1528,52 +1473,9 @@ static int pe50_stop(struct pe50_algo_info *info,
 
 	PE50_INFO("reset ta(%d), hardreset ta(%d)\n", sinfo->reset_ta,
 		  sinfo->hardreset_ta);
-	/*N17 code for HQ-329243 by yeyinzi at 2023/09/21 start*/
-	chg_psy = power_supply_get_by_name("mtk-master-charger");
-	if (chg_psy == NULL) {
-		PE50_ERR("[%s] failed to get charger psy\n", __func__);
-	} else {
-		chg_info = (struct mtk_charger *)power_supply_get_drvdata(chg_psy);
-		if (chg_info == NULL) {
-			PE50_ERR("[%s] failed to get mtk_charger drvdata\n", __func__);
-		} else {
-			chg_info->during_switching = true;
-			PE50_INFO("[%s] Start switching to the main charger\n", __func__);
-		}
-	}
-	/*N17 code for HQ-329243 by yeyinzi at 2023/09/21 end*/
 	data->state = PE50_ALGO_STOP;
 	atomic_set(&data->stop_algo, 0);
 	alarm_cancel(&data->timer);
-
-/*N17 code for HQ-308568 by xm tianye9 at 2023/07/24 start*/
-	batt_psy = power_supply_get_by_name("battery");
-	if (batt_psy != NULL) {
-		bm = power_supply_get_drvdata(batt_psy);
-		if (bm != NULL) {
-			info->smart_charge = bm->gm1->smart_charge;
-			PE50_ERR("N17 get mtk_battery drvdata success in %s\n", __func__);
-		} else
-			PE50_ERR("N17 get mtk_battery drvdata failed in %s\n", __func__);
-	} else
-		PE50_ERR("N17 get mtk_battery psy failed %s\n", __func__);
-/*N17 code for HQ-308568 by xm tianye9 at 2023/07/24 end*/
-
-/*N17 code for HQ-308229 by xm tianye9 at 2023/07/20 start*/
-	if (info->smart_charge != NULL &&
-	    info->smart_charge[SMART_CHG_NAVIGATION].active_status) {
-		pe50_enable_swchg_charging(info, false);
-		PE50_ERR("N17:disable main charger, soc >= %d\n",
-			 info->smart_charge[SMART_CHG_NAVIGATION].func_val);
-	}
-/*N17 code for HQ-308229 by xm tianye9 at 2023/07/20 end*/
-
-/*N17 code for HQ-319272 by yeyinzi at 2023/08/19 start*/
-	if (data->switch2_1_single_enable) {
-		pe50_set_ta_cap_cv(info, 8000, 1000);
-		msleep(500);
-	}
-/*N17 code for HQ-319272 by yeyinzi at 2023/08/19 end*/
 
 	if (data->is_dvchg_en[PE50_DVCHG_SLAVE]) {
 		ret = pe50_enable_dvchg_charging(info, PE50_DVCHG_SLAVE, false);
@@ -1617,13 +1519,8 @@ static inline void pe50_init_algo_data(struct pe50_algo_info *info)
 	u32 *rcable_level = desc->rcable_level;
 	u32 *ita_level = desc->ita_level;
 
-	desc->vbat_cv = 4510;
 	data->ita_lmt = min(ita_level[PE50_RCABLE_NORMAL],
 			    (u32)auth_data->ita_max);
-/*N17 code for HQ-291115 by miaozhichao at 2023/5/30 start*/
-	data->ita_jeita = 3000;
-/*N17 code for HQ-291115 by miaozhichao at 2023/5/30 end*/
-	data->ita = 3000;
 	data->idvchg_ss_init = max_t(u32, desc->idvchg_ss_init,
 				     auth_data->icap_min);
 	data->idvchg_ss_init = min(data->idvchg_ss_init, data->ita_lmt);
@@ -1699,11 +1596,8 @@ static int pe50_earily_restart(struct pe50_algo_info *info)
 
 static void xm_monitor_flash_chg_statue_work(struct work_struct *work)
 {
-	struct pe50_algo_info *chip = container_of(work, struct pe50_algo_info, xm_monitor_flash_chg_statue_work.work);
-
-	PE50_ERR("N17:enter xm_monitor_flash_chg_statue_work\n");
-	pdm_multi_mode_switch(chip);
-	schedule_delayed_work(&chip->xm_monitor_flash_chg_statue_work, msecs_to_jiffies(1000));
+	/* Disabled on LH8n: Xiaomi N17 1:1/2:1 CP mode switch monitor */
+	(void)work;
 }
 
 /*
@@ -1738,21 +1632,7 @@ static inline int pe50_start(struct pe50_algo_info *info)
 		}
 	}
 
-/* N17 code for HQ-305663 by tongjiacheng at 20230710 start */
-	data->ita = 1000;
-/* N17 code for HQ-305663 by tongjiacheng at 20230710 end */
-/*N17 code for HQ-308575 by xm tianye9 at 2023/07/24 start*/
-	data->switch2_1_single_enable = true;
-	data->switch1_1_single_enable = false;
-	/*N17 code for HQ-319855 by yeyinzi at 2023/09/02 */
-	data->ta_auth_data.vcap_max = PE50_2_1_VCAP_MAX;
-/*N17 code for HQ-308575 by xm tianye9 at 2023/07/24 end*/
 	pe50_init_algo_data(info);
-
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 start*/
-	PE50_ERR("n17:pe50_start call xm_monitor_flash_chg_statue_work once\n");
-	schedule_delayed_work(&info->xm_monitor_flash_chg_statue_work, msecs_to_jiffies(1000));
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 end*/
 
 	alarm_start_relative(&data->timer, ktime);
 	return 0;
@@ -2101,10 +1981,7 @@ static int pe50_algo_init_with_ta_cv(struct pe50_algo_info *info)
 {
 	int ret, i, ibus, vbus, vbat, vout;
 	int ita_avg = 0, vta_avg = 0, ibus_avg = 0, vbus_avg = 0, vbat_avg = 0;
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 start*/
 	u32 vta;
-	int work_mode;
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 end*/
 	const int avg_times = 10;
 	struct pe50_algo_data *data = info->data;
 	struct pe50_algo_desc *desc = info->desc;
@@ -2180,44 +2057,8 @@ static int pe50_algo_init_with_ta_cv(struct pe50_algo_info *info)
 		goto err;
 	}
 
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 start*/
-	PE50_ERR("N17: switch2_1_single_enable =%d, switch1_1_single_enable =%d\n",
-	data->switch2_1_single_enable, data->switch1_1_single_enable);
-
-	if (data->switch2_1_single_enable){
-				/*set 2:1 mode*/
-				pe50_hal_set_work_mode_by_xm(info->alg, DVCHG1, 0);
-				pe50_hal_get_work_mode_by_xm(info->alg, DVCHG1, &work_mode);
-				data->cp_mode = 0;
-				data->div_rate = 2;
-				/*N17 code for HQ-319855 by yeyinzi at 2023/09/02 start*/
-				auth_data->vcap_max = PE50_2_1_VCAP_MAX;
-				/*N17 code for HQ-319855 by yeyinzi at 2023/09/02 end*/
-				PE50_ERR("N17:set init cp mode is 2:1, work_mode is %d\n", work_mode);
-	}else {
-				/*set 1:1 mode*/
-				pe50_hal_set_work_mode_by_xm(info->alg, DVCHG1, 1);
-				pe50_hal_get_work_mode_by_xm(info->alg, DVCHG1, &work_mode);
-				data->cp_mode = 1;
-				data->div_rate = 1;
-				/*N17 code for HQ-319855 by yeyinzi at 2023/09/02 start*/
-				auth_data->vcap_max = PE50_1_1_VCAP_MAX;
-				/*N17 code for HQ-319855 by yeyinzi at 2023/09/02 end*/
-				PE50_ERR("N17:set init cp mode is 1:1 work_mode is %d\n", work_mode);
-	}
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 end*/
-
 	/* Adjust VBUS to make sure DVCHG can be turned on */
-/*N17 code for HQ-308575 by xm tianye9 at 2023/07/24 start*/
-	if (data->switch2_1_single_enable)
-		vta = pe50_vout2vbus(info, vout);
-	else
-		vta = pe50_vout1vbus(vout);
-/*N17 code for HQ-308575 by xm tianye9 at 2023/07/24 end*/
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 start*/
-	PE50_ERR("N17:get vout = %d, idvchg_ss_init = %d\n", vout,
-		 data->idvchg_ss_init);
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 end*/
+	vta = pe50_vout2vbus(info, vout);
 	ret = pe50_set_ta_cap_cv(info, vta, data->idvchg_ss_init);
 	if (ret < 0) {
 		PE50_ERR("set ta cap fail(%d)\n", ret);
@@ -2877,9 +2718,6 @@ static int pe50_algo_ss_dvchg_with_ta_cv(struct pe50_algo_info *info)
 	struct pe50_algo_desc *desc = info->desc;
 	struct pe50_ta_auth_data *auth_data = &data->ta_auth_data;
 	u32 idvchg_lmt, vta, ita, ita_gap_per_vstep, vstep_cnt;
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 start*/
-	int work_mode;
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 end*/
 	struct pe50_stop_info sinfo = {
 		.reset_ta = true,
 		.hardreset_ta = false,
@@ -2900,52 +2738,6 @@ static int pe50_algo_ss_dvchg_with_ta_cv(struct pe50_algo_info *info)
 		goto out;
 	}
 
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 start*/
-	PE50_ERR("N17:switch2_1_single_enable =%d, switch1_1_single_enable =%d\n",
-		data->switch2_1_single_enable, data->switch1_1_single_enable);
-
-	if (data->switch2_1_single_enable && data->cp_mode != 0){
-/*N17 code for HQ-310223 by xm tianye9 at 2023/08/02 start*/
-		ret = pe50_enable_dvchg_charging(info, PE50_DVCHG_MASTER, false);
-		msleep(500);
-/*N17 code for HQ-310223 by xm tianye9 at 2023/08/02 end*/
-		pe50_hal_set_work_mode_by_xm(info->alg, DVCHG1, 0);
-		pe50_hal_get_work_mode_by_xm(info->alg, DVCHG1, &work_mode);
-		data->cp_mode = 0;
-/*N17 code for HQ-308575 by xm tianye9 at 2023/07/24 start*/
-		data->state = PE50_ALGO_INIT;
-		pe50_init_algo_data(info);
-		PE50_ERR("N17 set dvchg mode is 2:1, work_mode is %d\n", work_mode);
-		return 0;
-/*N17 code for HQ-308575 by xm tianye9 at 2023/07/24 end*/
-	}
-	else if (data->switch1_1_single_enable && data->cp_mode != 1){
-/*N17 code for HQ-310462 by xm tianye9 at 2023/08/04 start*/
-		ret = pe50_set_ta_cap_cv(info, 8000, 1000);
-/*N17 code for HQ-310462 by xm tianye9 at 2023/08/04 end*/
-/*N17 code for HQ-310223 by xm tianye9 at 2023/08/02 start*/
-		ret = pe50_enable_dvchg_charging(info, PE50_DVCHG_MASTER, false);
-		msleep(500);
-/*N17 code for HQ-310223 by xm tianye9 at 2023/08/02 end*/
-/*N17 code for HQ-310462 by xm tianye9 at 2023/08/04 start*/
-		ret = pe50_set_ta_cap_cv(info, 5000, 1000);
-/*N17 code for HQ-310462 by xm tianye9 at 2023/08/04 end*/
-		pe50_hal_set_work_mode_by_xm(info->alg, DVCHG1, 1);
-		pe50_hal_get_work_mode_by_xm(info->alg, DVCHG1, &work_mode);
-		data->cp_mode = 1;
-/*N17 code for HQ-308575 by xm tianye9 at 2023/07/24 start*/
-		data->state = PE50_ALGO_INIT;
-		pe50_init_algo_data(info);
-		PE50_ERR("N17:set dvchg mode is 1:1, work_mode is %d\n", work_mode);
-		return 0;
-/*N17 code for HQ-308575 by xm tianye9 at 2023/07/24 end*/
-	}
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 end*/
-
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 start*/
-	PE50_ERR("N17:data->idvchg_term = %d, desc->idvchg_term = %d\n",
-		 data->idvchg_term, desc->idvchg_term);
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 end*/
 	/* Turn on slave dvchg if ita_measure >= idvchg_ss_init */
 	if (data->is_dvchg_exist[PE50_DVCHG_SLAVE] && !data->tried_dual_dvchg &&
 	    data->ita_measure >= desc->idvchg_ss_init &&
@@ -3286,16 +3078,10 @@ static int pe50_algo_cc_cv_with_ta_cc(struct pe50_algo_info *info)
 
 static int pe50_algo_cc_cv_with_ta_cv(struct pe50_algo_info *info)
 {
-	int ret, ibat, vbat, vsys = 0, ibat_limit;
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 start*/
-	int work_mode;
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 end*/
-
+	int ret, vbat, vsys = 0;
 	struct pe50_algo_data *data = info->data;
 	struct pe50_ta_auth_data *auth_data = &data->ta_auth_data;
-/*N17 code for HQ-319272 by yeyinzi at 2023/08/26 start*/
-	u32 idvchg_lmt, vdvchg_max, vta = data->vta_setting, ita = data->ita_setting;
-/*N17 code for HQ-319272 by yeyinzi at 2023/08/26 end*/
+	u32 idvchg_lmt, vta = data->vta_setting, ita = data->ita_setting;
 	u32 ita_gap_per_vstep = data->ita_gap_per_vstep > 0 ?
 	    data->ita_gap_per_vstep : auth_data->ita_gap_per_vstep;
 	u32 vta_measure, ita_measure, suspect_ta_cc = false;
@@ -3305,12 +3091,6 @@ static int pe50_algo_cc_cv_with_ta_cv(struct pe50_algo_info *info)
 	};
 
 	PE50_DBG("++\n");
-
-	ret = pe50_get_adc(info, PE50_ADCCHAN_IBAT, &ibat);
-	if (ret < 0) {
-		PE50_ERR("get ibat fail\n");
-		goto out;
-	}
 
 	ret = pe50_get_adc(info, PE50_ADCCHAN_VBAT, &vbat);
 	if (ret < 0) {
@@ -3324,53 +3104,6 @@ static int pe50_algo_cc_cv_with_ta_cv(struct pe50_algo_info *info)
 		goto out;
 	}
 
-	if (data->input_current_limit > 0)
-		ibat_limit = min(data->ita_jeita * 2, (u32)data->input_current_limit * 2);
-	else
-		ibat_limit = data->ita_jeita * 2;
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 start*/
-	PE50_ERR("N17:switch2_1_single_enable =%d, switch1_1_single_enable =%d, ibat_limit = %d\n",
-		 data->switch2_1_single_enable, data->switch1_1_single_enable,
-		 ibat_limit);
-
-	if (data->switch2_1_single_enable && data->cp_mode != 0){
-/*N17 code for HQ-310223 by xm tianye9 at 2023/08/02 start*/
-		ret = pe50_enable_dvchg_charging(info, PE50_DVCHG_MASTER, false);
-		msleep(500);
-/*N17 code for HQ-310223 by xm tianye9 at 2023/08/02 end*/
-		pe50_hal_set_work_mode_by_xm(info->alg, DVCHG1, 0);
-		pe50_hal_get_work_mode_by_xm(info->alg, DVCHG1, &work_mode);
-/*N17 code for HQ-308575 by xm tianye9 at 2023/07/24 start*/
-		data->cp_mode = 0;
-		data->state = PE50_ALGO_INIT;
-		pe50_init_algo_data(info);
-		PE50_ERR("N17:set cc_cv cp mode is 2:1, work_mode is %d\n", work_mode);
-		return 0;
-/*N17 code for HQ-308575 by xm tianye9 at 2023/07/24 end*/
-	}
-	else if (data->switch1_1_single_enable && data->cp_mode != 1){
-/*N17 code for HQ-310462 by xm tianye9 at 2023/08/04 start*/
-		ret = pe50_set_ta_cap_cv(info, 8000, 1000);
-/*N17 code for HQ-310462 by xm tianye9 at 2023/08/04 end*/
-/*N17 code for HQ-310223 by xm tianye9 at 2023/08/02 start*/
-		ret = pe50_enable_dvchg_charging(info, PE50_DVCHG_MASTER, false);
-		msleep(500);
-/*N17 code for HQ-310223 by xm tianye9 at 2023/08/02 end*/
-/*N17 code for HQ-310462 by xm tianye9 at 2023/08/04 start*/
-		ret = pe50_set_ta_cap_cv(info, 5000, 1000);
-/*N17 code for HQ-310462 by xm tianye9 at 2023/08/04 end*/
-		pe50_hal_set_work_mode_by_xm(info->alg, DVCHG1, 1);
-		pe50_hal_get_work_mode_by_xm(info->alg, DVCHG1, &work_mode);
-		data->cp_mode = 1;
-/*N17 code for HQ-308575 by xm tianye9 at 2023/07/24 start*/
-		data->state = PE50_ALGO_INIT;
-		pe50_init_algo_data(info);
-		PE50_ERR("N17:set cc_cv cp mode is 1:1, work_mode is %d\n", work_mode);
-		return 0;
-/*N17 code for HQ-308575 by xm tianye9 at 2023/07/24 end*/
-	}
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 end*/
-
 	ret = pe50_get_ta_cap_by_supportive(info, &data->vta_measure,
 					    &data->ita_measure);
 	if (ret < 0) {
@@ -3378,13 +3111,9 @@ static int pe50_algo_cc_cv_with_ta_cv(struct pe50_algo_info *info)
 		sinfo.hardreset_ta = auth_data->support_meas_cap;
 		goto out;
 	}
-/*N17 code for HQ-309369 by xm tianye9 at 2023/07/27 start*/
-	if (data->ita_measure <= (data->switch1_1_single_enable ?
-				  1200 : data->idvchg_term)) {
-/*N17 code for HQ-309369 by xm tianye9 at 2023/07/27 end*/
+
+	if (data->ita_measure <= data->idvchg_term) {
 		if (!data->is_dvchg_en[PE50_DVCHG_SLAVE]) {
-			/* N17 code for HQ-311096 by p-gucheng at 2023/08/09 */
-			data->cp_charge_finish = true;
 			PE50_INFO("finish PE5.0 charging\n");
 			goto out;
 		}
@@ -3404,62 +3133,40 @@ static int pe50_algo_cc_cv_with_ta_cv(struct pe50_algo_info *info)
 	}
 
 	idvchg_lmt = pe50_get_idvchg_lmt(info);
-/*N17 code for HQ-319272 by yeyinzi at 2023/08/26 start*/
-	vdvchg_max = data->switch1_1_single_enable ?
-		     PE50_1_1_VCAP_MAX : PE50_2_1_VCAP_MAX;
-/*N17 code for HQ-319272 by yeyinzi at 2023/08/26 end*/
-	/*N17 code for HQ-319272 by yeyinzi at 2023/08/26 */
-	PE50_INFO("vdvchg_max = %d, vbat = %d, vbat_cv = %d\n", vdvchg_max,
-		  vbat, data->vbat_cv);
-/*N17 code for HQ-309369 by xm tianye9 at 2023/07/27 start*/
-	if (idvchg_lmt < (data->switch1_1_single_enable ?
-			  1200 : data->idvchg_term)) {
-		PE50_ERR("N17:idvchg_lmt(%d) < idvchg_term(%d)\n", idvchg_lmt,
-			 data->switch1_1_single_enable ? 1200 : data->idvchg_term);
+	if (idvchg_lmt < data->idvchg_term) {
+		PE50_INFO("idvchg_lmt(%d) < idvchg_term(%d)\n", idvchg_lmt,
+			  data->idvchg_term);
 		goto out;
 	}
-/*N17 code for HQ-309369 by xm tianye9 at 2023/07/27 end*/
-
 
 	if (vbat >= data->vbat_cv) {
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 start*/
-		PE50_ERR("N17--vbat >= vbat_cv, %d > %d\n", vbat,
-			  data->vbat_cv);
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 end*/
+		PE50_INFO("--vbat >= vbat_cv, %d > %d\n", vbat, data->vbat_cv);
 		vta -= auth_data->vta_step;
 		ita -= ita_gap_per_vstep;
 		data->is_vbat_over_cv = true;
-	} else if (ibat > ibat_limit || vsys >= PE50_VSYS_UPPER_BOUND ||
+	} else if (data->ita_measure > idvchg_lmt ||
+		   vsys >= PE50_VSYS_UPPER_BOUND ||
 		   idvchg_lmt < ita_gap_per_vstep) {
 		vta -= auth_data->vta_step;
 		ita -= ita_gap_per_vstep;
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 */
-		PE50_ERR("N17--vta, ita(meas,lmt)=(%d,%d)\n", data->ita_measure,
-			 idvchg_lmt);
+		PE50_INFO("--vta, ita(meas,lmt)=(%d,%d)\n", data->ita_measure,
+			  idvchg_lmt);
 	} else if (!data->is_vbat_over_cv && vbat <= data->cv_lower_bound &&
-		   ibat < (ibat_limit - ita_gap_per_vstep * 2) &&
-		   !data->suspect_ta_cc &&
+		   data->ita_measure <= (idvchg_lmt - ita_gap_per_vstep) &&
+		   vta < auth_data->vcap_max && !data->suspect_ta_cc &&
 		   vsys < (PE50_VSYS_UPPER_BOUND - PE50_VSYS_UPPER_BOUND_GAP)) {
 		vta += auth_data->vta_step;
-/*N17 code for HQ-319272 by yeyinzi at 2023/08/26 start*/
-		vta = min(vta, (u32) vdvchg_max);
-/*N17 code for HQ-319272 by yeyinzi at 2023/08/26 end*/
+		vta = min_t(u32, vta, auth_data->vcap_max);
 		ita += ita_gap_per_vstep;
 		ita = min(ita, idvchg_lmt);
 		if (ita == data->ita_setting)
 			suspect_ta_cc = true;
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 start*/
-		PE50_ERR("N17 ++vta, ita(meas,lmt)=(%d,%d)\n",
+		PE50_INFO("++vta, ita(meas,lmt)=(%d,%d)\n",
 			  data->ita_measure, idvchg_lmt);
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 end*/
 	} else if (data->is_vbat_over_cv)
 		data->is_vbat_over_cv = false;
 
 	ret = pe50_set_ta_cap_cv(info, vta, ita);
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 start*/
-	PE50_ERR("N17:ita = %d, vta = %d\n", ita, vta);
-/*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 end*/
-
 	if (ret < 0) {
 		PE50_ERR("set_ta_cap fail(%d)\n", ret);
 		sinfo.hardreset_ta = true;
@@ -4344,7 +4051,7 @@ static int xm_cp_statemachine_restart(struct chg_alg_device *alg, bool run_once)
 	return 0;
 }
 
-static int monitor_smart_chg_for_cp(struct pe50_algo_info *info)
+static int __maybe_unused monitor_smart_chg_for_cp(struct pe50_algo_info *info)
 {
 	struct power_supply *psy;
 	struct pe50_stop_info sinfo = {
@@ -4404,9 +4111,6 @@ static int pe50_algo_threadfn(void *param)
 			pe50_calculate_vbat_ircmp(info);
 			pe50_select_vbat_cv(info);
 			pe50_dump_charging_info(info);
-/*N17 code for HQ-305986 by xm tianye9 at 2023/07/05 start*/
-			monitor_smart_chg_for_cp(info);
-/*N17 code for HQ-305986 by xm tianye9 at 2023/07/05 end*/
 			if (pe50_algo_safety_check(info))
 				pe50_set_dvchg_protection(info);
 		}

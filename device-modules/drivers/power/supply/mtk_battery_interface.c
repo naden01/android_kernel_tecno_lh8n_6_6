@@ -776,25 +776,6 @@ void battery_update(struct mtk_battery_manager *bm)
 	bat_data = &bm->bs_data;
 	bat_psy = bat_data->psy;
 
-	/*
-	 * Full on a verified Xiaomi PD adapter, once the charge pump is done:
-	 * HQHW-4275, HQ-319801, HQHW-4469, HQ-319214
-	 */
-	if (bat_data->bat_batt_temp > 35 && bat_data->bat_batt_temp <= 48 &&
-	    info->ta_capability == APDO_TA &&
-	    info->adapter_dev[PD]->verifed == true &&
-	    chg_alg_cp_charge_finished(info->alg[2])) {
-		if (curr_now * 100 <= 1100000 && vbat_now >= 4510) {
-			bat_data->bat_status = POWER_SUPPLY_STATUS_FULL;
-			bat_data->bat_full = true;
-			info->is_full_flag = true;
-			/*N17 code for HQHW-4469 by miaozhichao at 2023/7/04 */
-			val.intval = bat_data->bat_full;
-			power_supply_set_property(psy,
-				POWER_SUPPLY_PROP_ENERGY_FULL, &val);
-		}
-	}
-
 	/* If VBAT drops below 4.41 V, it is no longer full */
 	if (vbat_now <= 4410 && bat_data->bat_full == true) {
 		bat_data->bat_full = false;
@@ -802,11 +783,6 @@ void battery_update(struct mtk_battery_manager *bm)
 		power_supply_set_property(psy,
 			POWER_SUPPLY_PROP_ENERGY_FULL, &val);
 	}
-
-	pr_err("[%s]temp:%d pd_type:%d pd_verifed:%d bat_status:%d ibat:%d vbat:%d bat_full:%d\n",
-		__func__, bat_data->bat_batt_temp, info->ta_capability,
-		info->adapter_dev[PD]->verifed, bat_data->bat_status,
-		curr_now * 100, vbat_now, bat_data->bat_full);
 
 	/*N17 code for HQHW-4192 by miaozhichao at 2023/6/28 */
 	if (bat_data->bat_status != POWER_SUPPLY_STATUS_CHARGING &&

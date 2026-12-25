@@ -1121,7 +1121,6 @@ static int bs_psy_get_property(struct power_supply *psy,
 	struct mtk_battery_manager *bm;
 	struct battery_data *bs_data;
 	struct power_supply *chg_psy;
-	struct power_supply *verify_psy;
 	struct mtk_charger *info;
 	int tbat;
 
@@ -1169,21 +1168,10 @@ static int bs_psy_get_property(struct power_supply *psy,
 		val->intval = bs_data->bat_technology;
 		break;
 	case POWER_SUPPLY_PROP_CYCLE_COUNT:
-		/* the cycle count kept in the battery's authentication chip */
-		verify_psy = power_supply_get_by_name("batt_verify");
-		if (verify_psy == NULL) {
-			val->intval = 0;
-			pr_debug("[%s]batt verify psy is not rdy\n", __func__);
-			return 0;
-		}
-		if (bm->gm1->fake_bat_cycle > 0) {
+		if (bm->gm1->fake_bat_cycle > 0)
 			val->intval = bm->gm1->fake_bat_cycle;
-			break;
-		}
-		ret = power_supply_get_property(verify_psy,
-			POWER_SUPPLY_PROP_CYCLE_COUNT, val);
-		if (ret < 0)
-			val->intval = 0;
+		else
+			val->intval = bm->gm1->bat_cycle;
 		break;
 	case POWER_SUPPLY_PROP_CAPACITY: //sum(uisoc)
 		/* 1 = META_BOOT, 4 = FACTORY_BOOT 5=ADVMETA_BOOT */
@@ -1196,15 +1184,8 @@ static int bs_psy_get_property(struct power_supply *psy,
 
 		if (bm->gm1->fixed_uisoc != 0xffff)
 			val->intval = bm->gm1->fixed_uisoc;
-		/* N17 code for HQ-290778 by tongjiacheng at 20230530 start */
-		else {
-			/*N17 code for HQHW-5058 by yeyinzi at 2023/8/28 start*/
+		else
 			val->intval = bs_data->final_capacity;
-			/*N17 code for HQHW-5058 by yeyinzi at 2023/8/28 end*/
-			if (val->intval <= 1)
-				val->intval = 1;
-		}
-		/* N17 code for HQ-290778 by tongjiacheng at 20230530 end */
 		break;
 	case POWER_SUPPLY_PROP_CURRENT_NOW:
 
@@ -1231,9 +1212,10 @@ static int bs_psy_get_property(struct power_supply *psy,
 		ret = 0;
 		break;
 	case POWER_SUPPLY_PROP_CHARGE_FULL:
-		/*N17 code for HQ-326374 by p-xiepengfu at 2023/09/19 start*/
-		val->intval = bm->gm1->algo_qmax * 100;
-		/*N17 code for HQ-326374 by p-xiepengfu at 2023/09/19 end*/
+		if (bm->gm1 && bm->gm1->algo_qmax > 0)
+			val->intval = bm->gm1->algo_qmax * 100;
+		else
+			val->intval = 5000000;
 		break;
 	case POWER_SUPPLY_PROP_CHARGE_COUNTER:
 		if (bm->gm1 != NULL)
@@ -1242,6 +1224,8 @@ static int bs_psy_get_property(struct power_supply *psy,
 		if (bm->gm2 != NULL)
 			if (!bm->gm2->bat_plug_out)
 				qmax += bm->gm2->algo_qmax;
+		if (qmax <= 0)
+			qmax = 50000;
 
 		/* qmax is in 0.1 mAh: the remaining charge in uAh, as the property is */
 		val->intval = bs_data->bat_capacity * qmax;

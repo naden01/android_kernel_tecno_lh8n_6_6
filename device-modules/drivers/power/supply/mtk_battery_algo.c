@@ -860,10 +860,18 @@ void fgr_update_quse(struct mtk_battery *gm, int caller)
 	}
 
 	if (caller == 1) {
+		if (gm->algo.active) {
+			if (gm->aging_factor <= 0 && algo->aging_factor > 0)
+				gm->aging_factor = algo->aging_factor;
+			if (algo->quse_tb1 > 0)
+				gm->algo_qmax = algo->quse_tb1;
+		}
 		bm_debug(gm, "[%s]aging_sel %d qmax_t_0ma_tb1 %d quse_tb1 [%d] aging[%d]\n",
 			__func__,
 			pdata->aging_sel, algo->qmax_t_0ma_tb1,
 			algo->quse_tb1, algo->aging_factor);
+	} else if (gm->algo.active && gm->algo_qmax <= 0 && algo->quse_tb0 > 0) {
+		gm->algo_qmax = algo->quse_tb0;
 	}
 }
 
@@ -1805,6 +1813,12 @@ void battery_algo_init(struct mtk_battery *gm)
 		fgr_dump_table(gm, ptable->temperature_tb1);
 		fgr_dod_init(gm);
 		fgr_set_int1(gm);
+		if (gm->aging_factor <= 0)
+			gm->aging_factor = algo->aging_factor;
+		if (gm->algo_qmax <= 0 && algo->quse_tb1 > 0)
+			gm->algo_qmax = algo->quse_tb1;
+		if (gm->bat_cycle_thr <= 0)
+			gm->bat_cycle_thr = 40000;
 		battery_set_property(gm, BAT_PROP_INIT_DONE, 1);
 		gauge_set_property(gm, GAUGE_PROP_IS_NVRAM_FAIL_MODE, 1);
 	}

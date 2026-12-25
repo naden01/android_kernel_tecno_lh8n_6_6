@@ -244,6 +244,7 @@ struct charger_ops {
 /*N17 code for HQ-309331 by xm tianye9 at 2023/07/27 start*/
 	int(*get_cp_device)(void);
 /*N17 code for HQ-309331 by xm tianye9 at 2023/07/27 end*/
+	int (*i2c_trans)(struct charger_device *chg_dev, bool en);
 };
 
 static inline void *charger_dev_get_drvdata(
@@ -470,4 +471,5 @@ extern int xm_set_cp_work_mode(struct charger_device *chg_dev, int work_mode);
 /*N17 code for HQ-309331 by xm tianye9 at 2023/07/27 start*/
 extern int xm_get_cp_device(struct charger_device *chg_dev);
 /*N17 code for HQ-309331 by xm tianye9 at 2023/07/27 end*/
+extern int charger_dev_i2c_trans(struct charger_device *chg_dev, bool en);
 #endif /*LINUX_POWER_CHARGER_CLASS_H*/

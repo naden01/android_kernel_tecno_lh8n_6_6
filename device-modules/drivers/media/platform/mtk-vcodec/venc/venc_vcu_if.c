@@ -717,6 +717,9 @@ int vcu_enc_encode(struct venc_vcu_inst *vcu, unsigned int bs_mode,
 #if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 			vsi->venc.input_addr[i] =
 				frm_buf->fb_addr[i].dma_addr;
+#else
+			out.input_addr[i] =
+				frm_buf->fb_addr[i].dma_addr;
 #endif
 			vsi->venc.fb_dma[i] =
 				frm_buf->fb_addr[i].dma_addr;
@@ -767,6 +770,8 @@ int vcu_enc_encode(struct venc_vcu_inst *vcu, unsigned int bs_mode,
 	if (bs_buf) {
 #if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		vsi->venc.bs_addr = bs_buf->dma_addr;
+#else
+		out.bs_addr = bs_buf->dma_addr;
 #endif
 		vsi->venc.bs_dma = bs_buf->dma_addr;
 		out.bs_size = bs_buf->size;
