@@ -1768,13 +1768,93 @@ static struct class *flashlight_class;
 static struct device *flashlight_device;
 static struct class *torch_class;
 static struct device *torch_device;
+static struct class *sub_torch_class;
+static struct device *sub_torch_device;
+static int torch_cur_level;
+static int sub_torch_cur_level;
+
+static ssize_t fl_torch_level_set(int type, int *cur_level,
+				  const char *buf, size_t count)
+{
+	struct flashlight_dev *fdev = NULL, *tmp;
+	struct flashlight_dev_arg fl_arg;
+	int level = 0, max_duty = 0;
+
+	if (kstrtoint(buf, 10, &level) != 0)
+		return -EINVAL;
+
+	mutex_lock(&fl_mutex);
+	list_for_each_entry(tmp, &flashlight_list, node) {
+		if (tmp->dev_id.type == type &&
+		    tmp->dev_id.ct == 0 &&
+		    tmp->dev_id.part == 0 &&
+		    tmp->ops) {
+			fdev = tmp;
+			break;
+		}
+	}
+	if (!fdev) {
+		mutex_unlock(&fl_mutex);
+		return -ENODEV;
+	}
+
+	memset(&fl_arg, 0, sizeof(fl_arg));
+	fl_arg.channel = fdev->dev_id.channel;
+
+	if (level <= 0) {
+		if (*cur_level > 0) {
+			fl_enable(fdev, 0);
+			fdev->ops->flashlight_set_driver(0);
+			fdev->ops->flashlight_release();
+		}
+		*cur_level = 0;
+	} else {
+		if (fdev->ops->flashlight_ioctl(FLASH_IOC_GET_MAX_TORCH_DUTY,
+						(unsigned long)&fl_arg) == 0 &&
+		    fl_arg.arg >= 0)
+			max_duty = fl_arg.arg;
+
+		if (*cur_level == 0) {
+			fdev->ops->flashlight_open();
+			fdev->ops->flashlight_set_driver(1);
+		}
+		fl_arg.arg = clamp(level - 1, 0, max_duty);
+		fdev->ops->flashlight_ioctl(FLASH_IOC_SET_DUTY,
+					    (unsigned long)&fl_arg);
+		fl_enable(fdev, 1);
+		*cur_level = fl_arg.arg + 1;
+	}
+	mutex_unlock(&fl_mutex);
+	return count;
+}
 
 static ssize_t torch_level_show(struct device *dev,
 				struct device_attribute *attr, char *buf)
 {
-	return scnprintf(buf, PAGE_SIZE, "0\n");
+	return scnprintf(buf, PAGE_SIZE, "%d\n", torch_cur_level);
 }
-static DEVICE_ATTR_RO(torch_level);
+
+static ssize_t torch_level_store(struct device *dev,
+				 struct device_attribute *attr,
+				 const char *buf, size_t count)
+{
+	return fl_torch_level_set(0, &torch_cur_level, buf, count);
+}
+static DEVICE_ATTR_RW(torch_level);
+
+static ssize_t sub_torch_level_show(struct device *dev,
+				    struct device_attribute *attr, char *buf)
+{
+	return scnprintf(buf, PAGE_SIZE, "%d\n", sub_torch_cur_level);
+}
+
+static ssize_t sub_torch_level_store(struct device *dev,
+				     struct device_attribute *attr,
+				     const char *buf, size_t count)
+{
+	return fl_torch_level_set(1, &sub_torch_cur_level, buf, count);
+}
+static DEVICE_ATTR_RW(sub_torch_level);
 static dev_t flashlight_devno;
 static struct cdev *flashlight_cdev;
 
@@ -1946,6 +2026,19 @@ static int flashlight_probe(struct platform_device *pdev)
 		torch_class = NULL;
 	}
 
+	sub_torch_class = class_create("sub_torch");
+	if (!IS_ERR(sub_torch_class)) {
+		sub_torch_device = device_create(sub_torch_class, NULL, 0, NULL, "sub_torch");
+		if (!IS_ERR(sub_torch_device)) {
+			if (device_create_file(sub_torch_device, &dev_attr_sub_torch_level))
+				pr_info("Failed to create device file(sub_torch_level)\n");
+		} else {
+			sub_torch_device = NULL;
+		}
+	} else {
+		sub_torch_class = NULL;
+	}
+
 	fl_parse_dt(&pdev->dev);
 
 	/* init flashlight */
@@ -1994,6 +2087,15 @@ static int flashlight_remove(struct platform_device *pdev)
 	thermal_cooling_device_unregister(f_cdev->cdev);
 #endif
 	/* remove torch compat sysfs */
+	if (sub_torch_device) {
+		device_remove_file(sub_torch_device, &dev_attr_sub_torch_level);
+		device_destroy(sub_torch_class, 0);
+		sub_torch_device = NULL;
+	}
+	if (sub_torch_class) {
+		class_destroy(sub_torch_class);
+		sub_torch_class = NULL;
+	}
 	if (torch_device) {
 		device_remove_file(torch_device, &dev_attr_torch_level);
 		device_destroy(torch_class, 0);

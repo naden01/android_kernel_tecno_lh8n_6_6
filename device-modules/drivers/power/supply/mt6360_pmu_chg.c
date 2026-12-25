@@ -3611,13 +3611,11 @@ static int mt6360_pmu_chg_probe(struct platform_device *pdev)
 	if (pdev->dev.of_node) {
 		int gpio = of_get_named_gpio(pdev->dev.of_node, "hvdcp20_dp_gpio", 0);
 		if (gpio_is_valid(gpio) &&
-		    devm_gpio_request_one(&pdev->dev, gpio, GPIOF_OUT_INIT_LOW,
-					  "hvdcp20_dp_gpio") == 0)
+		    devm_gpio_request(&pdev->dev, gpio, "hvdcp20_dp_gpio") == 0)
 			mci->hvdcp20_dp_gpio = gpio;
 		gpio = of_get_named_gpio(pdev->dev.of_node, "tc30_dm_gpio", 0);
 		if (gpio_is_valid(gpio) &&
-		    devm_gpio_request_one(&pdev->dev, gpio, GPIOF_OUT_INIT_LOW,
-					  "tc30_dm_gpio") == 0)
+		    devm_gpio_request(&pdev->dev, gpio, "tc30_dm_gpio") == 0)
 			mci->tc30_dm_gpio = gpio;
 	}
 	g_mci = mci;

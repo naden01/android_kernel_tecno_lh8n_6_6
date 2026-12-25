@@ -27,6 +27,7 @@ struct mt6360_ddata {
 	struct i2c_client *i2c[MT6360_SLAVE_MAX];
 	struct device *dev;
 	struct regmap *regmap;
+	struct regmap_irq_chip irq_chip;
 	struct regmap_irq_chip_data *irq_data;
 	unsigned int chip_rev;
 	u8 crc8_tbl[CRC8_TABLE_SIZE];
@@ -45,6 +46,8 @@ struct mt6360_ddata {
 #define MT6360_REG_LDOEND		0x21C
 #define MT6360_REG_PMUSTART		0x300
 #define MT6360_PMU_DEV_INFO		0x300
+#define MT6360_PMU_IRQ_SET		0x30D
+#define MT6360_IRQ_RETRIG		BIT(2)
 #define MT6360_PMU_CHG_IRQ1		0x3D0
 #define MT6360_PMU_CHG_MASK1		0x3F0
 #define MT6360_REG_PMUEND		0x3FF
@@ -267,6 +270,14 @@ static const struct regmap_irq mt6360_irqs[] =  {
 	REGMAP_IRQ_REG_LINE(MT6360_LDO7_PGB_EVT, 8),
 };
 
+static int mt6360_handle_post_irq(void *irq_drv_data)
+{
+	struct mt6360_ddata *ddata = irq_drv_data;
+
+	return regmap_update_bits(ddata->regmap, MT6360_PMU_IRQ_SET,
+				  MT6360_IRQ_RETRIG, MT6360_IRQ_RETRIG);
+}
+
 static const struct regmap_irq_chip mt6360_irq_chip = {
 	.name = "mt6360_irqs",
 	.irqs = mt6360_irqs,
@@ -277,6 +288,7 @@ static const struct regmap_irq_chip mt6360_irq_chip = {
 	.ack_base = MT6360_PMU_CHG_IRQ1,
 	.init_ack_masked = true,
 	.use_ack = true,
+	.handle_post_irq = mt6360_handle_post_irq,
 };
 
 static const struct resource mt6360_adc_resources[] = {
@@ -572,8 +584,10 @@ static int mt6360_probe(struct i2c_client *client)
 	if (ret)
 		return ret;
 
+	ddata->irq_chip = mt6360_irq_chip;
+	ddata->irq_chip.irq_drv_data = ddata;
 	ret = devm_regmap_add_irq_chip(&client->dev, ddata->regmap, client->irq,
-				       0, 0, &mt6360_irq_chip,
+				       IRQF_ONESHOT, 0, &ddata->irq_chip,
 				       &ddata->irq_data);
 	if (ret) {
 		dev_dbg(&client->dev, "Failed to add Regmap IRQ Chip\n");

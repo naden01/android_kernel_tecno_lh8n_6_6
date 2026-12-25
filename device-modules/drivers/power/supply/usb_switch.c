@@ -232,6 +232,12 @@ static void rfc_detected_work(struct work_struct *work)
 		return;
 	}
 
+	if (type == POWER_SUPPLY_TYPE_UNKNOWN &&
+	    usb_type == POWER_SUPPLY_USB_TYPE_UNKNOWN) {
+		mutex_unlock(&info->lock);
+		return;
+	}
+
 	if (type == POWER_SUPPLY_TYPE_USB_DCP ||
 	    usb_type == POWER_SUPPLY_USB_TYPE_DCP) {
 		if (!info->chg_in) {
