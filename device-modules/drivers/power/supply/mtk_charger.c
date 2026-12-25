@@ -614,6 +614,39 @@ static void mtk_charger_parse_dt(struct mtk_charger *info,
 		info->data.jeita_temp_below_t0_cc = JEITA_TEMP_BELOW_T0_CC;
 	}
 /*N17 code for HQ-291115 by miaozhichao at 2023/5/30 end*/
+
+	/* sw jeita temperature thresholds (from lh8n.dts) */
+	info->data.temp_t4_thres = 50;
+	info->data.temp_t4_thres_minus_x_degree = 47;
+	info->data.temp_t3_thres = 45;
+	info->data.temp_t3_thres_minus_x_degree = 39;
+	info->data.temp_t2_thres = 10;
+	info->data.temp_t2_thres_plus_x_degree = 16;
+	info->data.temp_t1_thres = 0;
+	info->data.temp_t1_thres_plus_x_degree = 6;
+	info->data.temp_t0_thres = 0;
+	info->data.temp_t0_thres_plus_x_degree = 0;
+
+	if (of_property_read_u32(np, "temp_t4_thres", &val) >= 0)
+		info->data.temp_t4_thres = val;
+	if (of_property_read_u32(np, "temp_t4_thres_minus_x_degree", &val) >= 0)
+		info->data.temp_t4_thres_minus_x_degree = val;
+	if (of_property_read_u32(np, "temp_t3_thres", &val) >= 0)
+		info->data.temp_t3_thres = val;
+	if (of_property_read_u32(np, "temp_t3_thres_minus_x_degree", &val) >= 0)
+		info->data.temp_t3_thres_minus_x_degree = val;
+	if (of_property_read_u32(np, "temp_t2_thres", &val) >= 0)
+		info->data.temp_t2_thres = val;
+	if (of_property_read_u32(np, "temp_t2_thres_plus_x_degree", &val) >= 0)
+		info->data.temp_t2_thres_plus_x_degree = val;
+	if (of_property_read_u32(np, "temp_t1_thres", &val) >= 0)
+		info->data.temp_t1_thres = val;
+	if (of_property_read_u32(np, "temp_t1_thres_plus_x_degree", &val) >= 0)
+		info->data.temp_t1_thres_plus_x_degree = val;
+	if (of_property_read_u32(np, "temp_t0_thres", &val) >= 0)
+		info->data.temp_t0_thres = val;
+	if (of_property_read_u32(np, "temp_t0_thres_plus_x_degree", &val) >= 0)
+		info->data.temp_t0_thres_plus_x_degree = val;
 	/* battery temperature protection */
 	info->thermal.sm = BAT_TEMP_NORMAL;
 	info->thermal.enable_min_charge_temp =
