@@ -229,7 +229,11 @@ int vcu_enc_ipi_handler(void *data, unsigned int len, void *priv)
 		break;
 	case VCU_IPIMSG_ENC_POWER_ON:
 		/*use status to store core ID*/
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		ctx->sysram_enable = vsi->config.sysram_enable;
+#else
+		ctx->sysram_enable = 0;
+#endif
 		VCU_FPTR(vcu_get_gce_lock)(vcu->dev, VCU_VENC);
 		while (lock != 0) {
 			lock = venc_lock(ctx, 0, true);
@@ -247,7 +251,11 @@ int vcu_enc_ipi_handler(void *data, unsigned int len, void *priv)
 	case VCU_IPIMSG_ENC_POWER_OFF:
 		/*use status to store core ID*/
 		VCU_FPTR(vcu_get_gce_lock)(vcu->dev, VCU_VENC);
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		ctx->sysram_enable = vsi->config.sysram_enable;
+#else
+		ctx->sysram_enable = 0;
+#endif
 		venc_encode_unprepare(ctx, msg->status, &flags);
 		venc_unlock(ctx, 0);
 		VCU_FPTR(vcu_put_gce_lock)(vcu->dev, VCU_VENC);
@@ -702,8 +710,10 @@ int vcu_enc_encode(struct venc_vcu_inst *vcu, unsigned int bs_mode,
 	if (frm_buf) {
 		out.fb_num_planes = frm_buf->num_planes;
 		for (i = 0; i < frm_buf->num_planes; i++) {
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 			vsi->venc.input_addr[i] =
 				frm_buf->fb_addr[i].dma_addr;
+#endif
 			vsi->venc.fb_dma[i] =
 				frm_buf->fb_addr[i].dma_addr;
 			out.input_size[i] =
@@ -728,6 +738,7 @@ int vcu_enc_encode(struct venc_vcu_inst *vcu, unsigned int bs_mode,
 			vsi->qpmap_size = 0;
 		}
 
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		if (frm_buf->dyparams_dma) {
 			vsi->dynamicparams_addr = frm_buf->dyparams_dma_addr;
 			vsi->dynamicparams_size = sizeof(struct inputqueue_dynamic_info);
@@ -736,6 +747,7 @@ int vcu_enc_encode(struct venc_vcu_inst *vcu, unsigned int bs_mode,
 			vsi->dynamicparams_addr = 0;
 			vsi->dynamicparams_size = 0;
 		}
+#endif
 
 		mtk_vcodec_debug(vcu, " num_planes = %d input (dmabuf:%lx), size %d %llx",
 			frm_buf->num_planes,
@@ -749,7 +761,9 @@ int vcu_enc_encode(struct venc_vcu_inst *vcu, unsigned int bs_mode,
 	}
 
 	if (bs_buf) {
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		vsi->venc.bs_addr = bs_buf->dma_addr;
+#endif
 		vsi->venc.bs_dma = bs_buf->dma_addr;
 		out.bs_size = bs_buf->size;
 

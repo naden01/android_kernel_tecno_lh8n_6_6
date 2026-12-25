@@ -76,18 +76,22 @@ static void get_dpb_size(struct vdec_inst *inst, unsigned int *dpb_sz)
 		return;
 
 	*dpb_sz = inst->vsi->dec.dpb_sz;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	if (inst->vsi->low_pw_mode)
 		*dpb_sz += mtk_vdec_lpw_limit;
+#endif
 	mtk_vcodec_debug(inst, "sz=%d", *dpb_sz);
 }
 
 static void check_error_code(struct vdec_inst *inst, unsigned int hw_id)
 {
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	if (inst->vsi->dec.error_code[hw_id] == 0)
 		return;
 
 	mtk_vcodec_debug(inst, "hw_id %d get error_code %d", hw_id, inst->vsi->dec.error_code[hw_id]);
 	mtk_vdec_queue_error_code_event(inst->ctx, inst->vsi->dec.error_code[hw_id]);
+#endif
 }
 
 static int vdec_init(struct mtk_vcodec_ctx *ctx, unsigned long *h_vdec)
@@ -131,10 +135,15 @@ static int vdec_init(struct mtk_vcodec_ctx *ctx, unsigned long *h_vdec)
 
 	inst->vsi = (struct vdec_vsi *)inst->vcu.vsi;
 	ctx->input_driven = inst->vsi->input_driven;
-	ctx->output_async = inst->vsi->output_async;
 	ctx->ipi_blocked = &inst->vsi->ipi_blocked;
 	*(ctx->ipi_blocked) = 0;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+	ctx->output_async = inst->vsi->output_async;
 	ctx->low_pw_mode = inst->vsi->low_pw_mode;
+#else
+	ctx->output_async = false;
+	ctx->low_pw_mode = false;
+#endif
 
 	mtk_vcodec_debug(inst, "Decoder Instance >> %p", inst);
 
@@ -171,7 +180,9 @@ static int vdec_flush(unsigned long h_vdec, struct vdec_fb *fb,
 
 	mtk_vcodec_debug(inst, "+ flush with type %d", type);
 
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	inst->vsi->flush_type = type;
+#endif
 	if (fb == NULL)
 		ret = vcu_dec_reset(vcu, VDEC_FLUSH); // flush (0)
 	else if (fb->status == 0)
@@ -180,8 +191,10 @@ static int vdec_flush(unsigned long h_vdec, struct vdec_fb *fb,
 		ret = vcu_dec_reset(vcu, VDEC_DRAIN_EOS); // drain & return EOS frame (2)
 
 	inst->ctx->input_driven = inst->vsi->input_driven;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	inst->ctx->output_async = inst->vsi->output_async;
 	inst->ctx->low_pw_mode  = inst->vsi->low_pw_mode > 0;
+#endif
 
 	mtk_vcodec_debug(inst, "+ flush ret %d", ret);
 	return ret;
@@ -246,6 +259,7 @@ static int vdec_decode(unsigned long h_vdec, struct mtk_vcodec_mem *bs,
 			mtk_vcodec_debug(inst, "no general buf dmabuf");
 		}
 
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		if (fb->dma_meta_buf != 0) {
 			inst->vsi->meta_buf_fd = fb->meta_buf_fd;
 			inst->vsi->meta_buf_size = fb->dma_meta_buf->size;
@@ -260,11 +274,17 @@ static int vdec_decode(unsigned long h_vdec, struct mtk_vcodec_mem *bs,
 			inst->vsi->meta_buf_size = 0;
 			mtk_vcodec_debug(inst, "no meta buf dmabuf");
 		}
+#endif
 	}
 
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+	inst->vsi->dec.queued_frame_buf_count = inst->ctx->dec_params.queued_frame_buf_count;
+	inst->vsi->dec.timestamp = inst->ctx->timestamp;
+#else
 	inst->vsi->dec_params.queued_frame_buf_count = inst->ctx->dec_params.queued_frame_buf_count;
 	inst->vsi->dec.timestamp = inst->ctx->timestamp;
 	memcpy(&inst->vsi->hdr10plus_buf, bs->hdr10plus_buf, sizeof(struct hdr10plus_info));
+#endif
 
 	mtk_vcodec_debug(inst, "+ FB y_fd=%llx c_fd=%llx BS fd=%llx format=%c%c%c%c",
 		inst->vsi->dec.fb_fd[0], inst->vsi->dec.fb_fd[1],
@@ -289,8 +309,10 @@ static int vdec_decode(unsigned long h_vdec, struct mtk_vcodec_mem *bs,
 
 	if (inst->ctx->dev->vdec_hw_ipm == VCODEC_IPM_V2)
 		check_error_code(inst, MTK_VDEC_LAT);
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	if (!inst->vsi->output_async)
 		check_error_code(inst, MTK_VDEC_CORE);
+#endif
 
 	if ((*src_chg & VDEC_NEED_SEQ_HEADER) != 0U)
 		mtk_vcodec_err(inst, "- need first seq header -");
@@ -309,7 +331,9 @@ static int vdec_decode(unsigned long h_vdec, struct mtk_vcodec_mem *bs,
 		goto err_free_fb_out;
 
 	inst->ctx->input_driven = inst->vsi->input_driven;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	inst->ctx->output_async = inst->vsi->output_async;
+#endif
 	inst->num_nalu++;
 	return ret;
 
@@ -398,6 +422,21 @@ get_fb:
 	if (fb == NULL)
 		return;
 	fb->timestamp = list->fb_list[list->read_idx].timestamp;
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+	fb->field = V4L2_FIELD_NONE;
+	fb->frame_type = 0;
+	if (disp_list) {
+		fb->status |= FB_ST_DISPLAY;
+		if (list->fb_list[list->read_idx].reserved & VDEC_FB_NO_GENERATED)
+			fb->status |= FB_ST_NO_GENERATED;
+		if (list->fb_list[list->read_idx].reserved & VDEC_FB_CROP_CHANGED)
+			fb->status |= FB_ST_CROP_CHANGED;
+	} else {
+		fb->status |= FB_ST_FREE;
+		if (list->fb_list[list->read_idx].reserved & VDEC_FB_EOS)
+			fb->status |= FB_ST_EOS;
+	}
+#else
 	fb->field = list->fb_list[list->read_idx].field;
 	fb->frame_type = list->fb_list[list->read_idx].frame_type;
 
@@ -412,6 +451,7 @@ get_fb:
 		if (list->fb_list[list->read_idx].flags & VDEC_FB_EOS)
 			fb->status |= FB_ST_EOS;
 	}
+#endif
 
 	*out_fb = fb;
 	mtk_vcodec_debug(inst, "[FB] get %s fb st=%x id=%d ts=%llu %lld %lx gbuf fd %d dma %p",
@@ -514,7 +554,11 @@ static void get_interlacing_fieldseq(struct vdec_inst *inst, unsigned int *botto
 {
 	inst->vcu.ctx = inst->ctx;
 	if (inst->vsi != NULL)
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+		*bottomFirst = 0;
+#else
 		*bottomFirst = inst->vsi->interlacing_fieldseq;
+#endif
 }
 
 static void get_input_driven(struct vdec_inst *inst, unsigned int *input_driven)
@@ -528,35 +572,55 @@ static void get_output_async(struct vdec_inst *inst, bool *output_async)
 {
 	inst->vcu.ctx = inst->ctx;
 	if (inst->vsi != NULL)
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+		*output_async = false;
+#else
 		*output_async = inst->vsi->output_async;
+#endif
 }
 
 static void get_low_pw_mode(struct vdec_inst *inst, unsigned int *low_pw_mode)
 {
 	inst->vcu.ctx = inst->ctx;
 	if (inst->vsi != NULL)
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+		*low_pw_mode = 0;
+#else
 		*low_pw_mode = inst->vsi->low_pw_mode;
+#endif
 }
 
 static void get_frame_interval(struct vdec_inst *inst, struct v4l2_fract *time_per_frame)
 {
 	inst->vcu.ctx = inst->ctx;
 	if (inst->vsi != NULL)
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+		memset(time_per_frame, 0, sizeof(struct v4l2_fract));
+#else
 		memcpy(time_per_frame, &inst->vsi->time_per_frame, sizeof(struct v4l2_fract));
+#endif
 }
 
 static void get_res_info(struct vdec_inst *inst,
 			 struct vdec_resource_info *res_info)
 {
 	if (inst->vsi != NULL)
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+		memset(res_info, 0, sizeof(struct vdec_resource_info));
+#else
 		memcpy(res_info, &inst->vsi->res_info, sizeof(struct vdec_resource_info));
+#endif
 }
 
 static void get_bandwidth_info(struct vdec_inst *inst,
 			struct vdec_bandwidth_info *bandwidth_info)
 {
 	if (inst->vsi != NULL)
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+		memset(bandwidth_info, 0, sizeof(struct vdec_bandwidth_info));
+#else
 		memcpy(bandwidth_info, &inst->vsi->bandwidth_info, sizeof(struct vdec_bandwidth_info));
+#endif
 }
 
 static void get_max_buf_sizes(struct vdec_inst *inst,
@@ -571,7 +635,11 @@ static void get_trick_mode(struct vdec_inst *inst,
 {
 	inst->vcu.ctx = inst->ctx;
 	if (inst->vsi != NULL)
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+		*trick_mode = 0;
+#else
 		*trick_mode = inst->vsi->trick_mode;
+#endif
 }
 
 static int vdec_get_param(unsigned long h_vdec,
@@ -708,34 +776,46 @@ static int vdec_set_param(unsigned long h_vdec,
 	case SET_PARAM_SET_FIXED_MAX_OUTPUT_BUFFER:
 		if (inst->vsi == NULL)
 			return -EINVAL;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		inst->vsi->dec_params.fixed_max_frame_size_width = (__u32)(*param_ptr);
 		inst->vsi->dec_params.fixed_max_frame_size_height = (__u32)(*(param_ptr + 1));
 		inst->vsi->dec_params.fixed_max_frame_buffer_mode = (__u32)(*(param_ptr + 2));
 		inst->vsi->dec_params.dec_param_change |= MTK_DEC_PARAM_FIXED_MAX_FRAME_SIZE;
+#endif
 		break;
 	case SET_PARAM_DECODE_MODE:
 		if (inst->vsi == NULL)
 			return -EINVAL;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		inst->vsi->dec_params.decode_mode = (__u32)(*param_ptr);
 		inst->vsi->dec_params.dec_param_change |= MTK_DEC_PARAM_DECODE_MODE;
+#endif
 		break;
 	case SET_PARAM_WAIT_KEY_FRAME:
 		if (inst->vsi == NULL)
 			return -EINVAL;
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+		inst->vsi->dec.wait_key_frame = (__u32)(*param_ptr);
+#else
 		inst->vsi->dec_params.wait_key_frame = (__u32)(*param_ptr);
 		inst->vsi->dec_params.dec_param_change |= MTK_DEC_PARAM_WAIT_KEY_FRAME;
+#endif
 		break;
 	case SET_PARAM_DECODE_ERROR_HANDLE_MODE:
 		if (inst->vsi == NULL)
 			return -EINVAL;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		inst->vsi->dec_params.decode_error_handle_mode = (__u32)(*param_ptr);
 		inst->vsi->dec_params.dec_param_change |= MTK_DEC_PARAM_DECODE_ERROR_HANDLE_MODE;
+#endif
 		break;
 	case SET_PARAM_OPERATING_RATE:
 		if (inst->vsi == NULL)
 			return -EINVAL;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		inst->vsi->dec_params.operating_rate = (__u32)(*param_ptr);
 		inst->vsi->dec_params.dec_param_change |= MTK_DEC_PARAM_OPERATING_RATE;
+#endif
 		break;
 	case SET_PARAM_DEC_PARAMS:
 	case SET_PARAM_PUT_FB:
@@ -779,6 +859,7 @@ static int vdec_set_param(unsigned long h_vdec,
 		memcpy(&inst->vsi->crop, (struct v4l2_rect *)in, sizeof(struct v4l2_rect));
 		break;
 	case SET_PARAM_HDR10_INFO: {
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		struct v4l2_vdec_hdr10_info *hdr10_info = in;
 
 		if (inst->vsi == NULL)
@@ -786,12 +867,15 @@ static int vdec_set_param(unsigned long h_vdec,
 
 		memcpy(&inst->vsi->hdr10_info, hdr10_info, sizeof(struct v4l2_vdec_hdr10_info));
 		inst->vsi->hdr10_info_valid = true;
+#endif
 		break;
 	}
 	case SET_PARAM_TRICK_MODE:
 		if (inst->vsi == NULL)
 			return -EINVAL;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		inst->vsi->trick_mode = *(unsigned int *)in;
+#endif
 		break;
 	case SET_PARAM_VDEC_VCU_VPUD_LOG:
 		ret = VCU_FPTR(vcu_set_log)((char *) in);
@@ -799,7 +883,9 @@ static int vdec_set_param(unsigned long h_vdec,
 	case SET_PARAM_VDEC_IN_GROUP:
 		if (inst->vsi == NULL)
 			return -EINVAL;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		inst->vsi->in_group = (bool)in;
+#endif
 		break;
 	case SET_PARAM_ACQUIRE_RESOURCE: {
 		struct v4l2_vdec_resource_parameter *res_param = in;

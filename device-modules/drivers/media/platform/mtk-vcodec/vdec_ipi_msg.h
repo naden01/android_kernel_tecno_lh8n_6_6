@@ -9,8 +9,13 @@
 #include "vcodec_ipi_msg.h"
 
 #define MTK_MAX_DEC_CODECS_SUPPORT       (128)
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+#define DEC_MAX_FB_NUM              (64)
+#define DEC_MAX_BS_NUM              (64)
+#else
 #define DEC_MAX_FB_NUM              VIDEO_MAX_FRAME
 #define DEC_MAX_BS_NUM              VIDEO_MAX_FRAME
+#endif
 
 /**
  * enum vdec_src_chg_type - decoder src change type
@@ -542,6 +547,9 @@ struct vdec_ipi_fb {
 	__u64 y_fb_dma;
 	__u64 c_fb_dma;
 	__u64 dma_general_addr;
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+	__u64 timestamp;
+#endif
 	__s32 general_size;
 	__u32 reserved;
 };
@@ -586,7 +594,11 @@ struct ring_bs_list {
  * @count     : buffer count in list
  */
 struct ring_fb_list {
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+	struct vdec_ipi_fb fb_list[DEC_MAX_FB_NUM];
+#else
 	struct vdec_fb_entry fb_list[DEC_MAX_FB_NUM];
+#endif
 	__u32 read_idx;
 	__u32 write_idx;
 	__u32 count;
@@ -615,6 +627,31 @@ struct vdec_vp_mode_buf_info {
  * @video_formats        : codec supported format info
  * @vdec_framesizes    : codec supported resolution info
  */
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+struct vdec_vsi {
+	struct ring_bs_list list_free_bs;
+	struct ring_fb_list list_free;
+	struct ring_fb_list list_disp;
+	struct vdec_dec_info dec;
+	struct vdec_pic_info pic;
+	struct mtk_color_desc color_desc;
+	struct v4l2_rect crop;
+	struct mtk_video_fmt video_formats[MTK_MAX_DEC_CODECS_SUPPORT];
+	struct mtk_codec_framesizes vdec_framesizes[MTK_MAX_DEC_CODECS_SUPPORT];
+	__u32 aspect_ratio;
+	__u32 fix_buffers;
+	__u32 fix_buffers_svp;
+	__u32 interlacing;
+	__u32 codec_type;
+	__s8 crc_path[256];
+	__s8 golden_path[256];
+	__u8 input_driven;
+	__u8 ipi_blocked;
+	__s32 general_buf_fd;
+	__u64 general_buf_dma;
+	__u32 general_buf_size;
+};
+#else
 struct vdec_vsi {
 	struct ring_bs_list list_free_bs;
 	struct ring_fb_list list_free;
@@ -660,6 +697,7 @@ struct vdec_vsi {
 	struct vdec_resource_info res_info;
 	struct vdec_bandwidth_info bandwidth_info;
 };
+#endif
 
 struct vdec_common_vsi {
 	struct mtk_tf_info tf_info;

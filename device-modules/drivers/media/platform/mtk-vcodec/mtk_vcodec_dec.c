@@ -3555,7 +3555,11 @@ static int vidioc_vdec_g_fmt(struct file *file, void *priv,
 		}
 		q_data->coded_width = ctx->picinfo.buf_w;
 		q_data->coded_height = ctx->picinfo.buf_h;
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+		q_data->field = V4L2_FIELD_NONE;
+#else
 		q_data->field = ctx->picinfo.field;
+#endif
 		fourcc = ctx->picinfo.fourcc;
 		q_data->fmt = mtk_find_fmt_by_pixel(fourcc);
 

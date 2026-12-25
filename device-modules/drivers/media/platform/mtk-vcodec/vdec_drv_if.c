@@ -162,6 +162,7 @@ int vdec_if_decode(struct mtk_vcodec_ctx *ctx, struct mtk_vcodec_mem *bs,
 		return -EIO;
 	}
 	inst = (struct vdec_inst *)ctx->drv_handle;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	if (ctx->dec_params.dec_param_change & MTK_DEC_PARAM_DECODE_MODE) {
 	/* sw lib needs decode mode to choose sw lib, so need set decode mode before init sw lib */
 		if (inst->vsi != NULL) {
@@ -171,6 +172,9 @@ int vdec_if_decode(struct mtk_vcodec_ctx *ctx, struct mtk_vcodec_mem *bs,
 			mtk_v4l2_err("vsi is NULL, can't set decode mode!!");
 		}
 	}
+#else
+	(void)inst;
+#endif
 	ret = ctx->dec_if->decode(ctx->drv_handle, bs, fb, src_chg);
 
 	vcodec_trace_end();

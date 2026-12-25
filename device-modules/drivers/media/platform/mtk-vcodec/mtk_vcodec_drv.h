@@ -714,7 +714,11 @@ struct mtk_vcodec_ctx {
 	struct vb2_buffer *pend_src_buf;
 	wait_queue_head_t fm_wq;
 	wait_queue_head_t bs_wq;
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+	__u8 *ipi_blocked;
+#else
 	unsigned int *ipi_blocked;
+#endif
 	enum vdec_input_driven_mode input_driven;
 	bool output_async;
 

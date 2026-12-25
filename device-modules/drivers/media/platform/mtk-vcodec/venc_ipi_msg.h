@@ -13,8 +13,13 @@
 #include "vcodec_ipi_msg.h"
 
 #define MTK_MAX_ENC_CODECS_SUPPORT       (64)
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+#define VENC_MAX_FB_NUM              (64)
+#define VENC_MAX_BS_NUM              (64)
+#else
 #define VENC_MAX_FB_NUM              VIDEO_MAX_FRAME
 #define VENC_MAX_BS_NUM              VIDEO_MAX_FRAME
+#endif
 #define VENC_CONFIG_LENGTH               (512)
 
 /**
@@ -585,6 +590,49 @@ struct venc_ap_ipi_pwr_ctrl {
  * @level: as specified in standard
  * @wfd: WFD mode 1:on, 0:off
  */
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+struct venc_vcu_config {
+	__u32 input_fourcc;
+	__u32 bitrate;
+	__u32 pic_w;
+	__u32 pic_h;
+	__u32 buf_w;
+	__u32 buf_h;
+	__u32 gop_size;
+	__u32 intra_period;
+	__u32 framerate;
+	__u32 profile;
+	__u32 level;
+	__u32 wfd;
+	__u32 operationrate;
+	__u32 scenario;
+	__u32 prependheader;
+	__u32 bitratemode;
+	__u32 roi_rc_qp;
+	__u32 roion;
+	__u32 heif_grid_size;
+	struct mtk_color_desc color_desc;
+	__u32 resolutionChange;
+	__u32 max_w;
+	__u32 max_h;
+	__u32 num_b_frame;
+	__u32 slbc_ready;
+	__u32 i_qp;
+	__u32 p_qp;
+	__u32 b_qp;
+	__u32 svp_mode;
+	__u32 svp_is_hal_secure_handle;
+	__u32 tsvc;
+	__u32 max_qp;
+	__u32 min_qp;
+	__u32 i_p_qp_delta;
+	__u32 qp_control_mode;
+	__u32 frame_level_qp;
+	__u32 highquality;
+	__u32 dummynal;
+	__u32 slbc_addr;
+};
+#else
 struct venc_vcu_config {
 	__u32 input_fourcc;
 	__u32 bitrate;
@@ -662,6 +710,7 @@ struct venc_vcu_config {
 	struct mtk_venc_frame_qp_range frame_qp_range;
 	struct mtk_venc_nal_length nal_length;
 };
+#endif
 
 /**
  * enum venc_bs_mode - for bs_mode argument in venc_bs_mode
@@ -697,10 +746,14 @@ struct venc_info {
 	__u32 fb_num_planes;
 	__u32 index;
 	__u64 timestamp;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	__u64 input_addr[3];
 	__u64 bs_addr;
 	__u32 qpmap;
 	__u32 reserved;
+#else
+	__u32 qpmap;
+#endif
 };
 
 /**
@@ -720,7 +773,9 @@ struct ring_input_list {
 	__s32 write_idx;
 	__s32 count;
 	__s32 reserved;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	__s32 is_last_slice[VENC_MAX_FB_NUM];
+#endif
 	__u32 flags[VENC_MAX_FB_NUM];
 };
 
@@ -738,6 +793,20 @@ struct ring_input_list {
  * the buffer. After that, bypass the 'dma_addr' to the 'iova' field here for
  * register setting in VCU side.
  */
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+struct venc_vsi {
+	struct venc_vcu_config config;
+	__u32  sizeimage[VIDEO_MAX_PLANES];
+	struct ring_input_list list_free;
+	struct venc_info       venc;
+	__u32 sync_mode;
+	__u64 meta_addr;
+	__u32 meta_size;
+	__u32 meta_offset;
+	__u64 qpmap_addr;
+	__u32 qpmap_size;
+};
+#else
 struct venc_vsi {
 	struct venc_vcu_config config;
 	__u32  sizeimage[VIDEO_MAX_PLANES];
@@ -757,6 +826,7 @@ struct venc_vsi {
 	__u32 general_buf_size;
 	__u32 reserved;
 };
+#endif
 
 struct venc_common_vsi {
 	__u8 config_data[VENC_CONFIG_LENGTH];

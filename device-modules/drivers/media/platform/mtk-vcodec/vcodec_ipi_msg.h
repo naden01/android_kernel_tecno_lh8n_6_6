@@ -212,7 +212,9 @@ struct mtk_color_desc {
 	__u32	max_pic_light_level;
 	__u32	hdr_type;
 	__u32	full_range;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	__u32	reserved;
+#endif
 };
 
 struct v4l2_vdec_hdr10_info {
@@ -424,7 +426,9 @@ struct vdec_pic_info {
 	__u32 bitdepth;
 	__u32 layout_mode;
 	__u32 fourcc;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	__u32 field;
+#endif
 };
 
 /**
@@ -445,16 +449,25 @@ struct vdec_dec_info {
 	__u32 vdec_changed_info;
 	__u64 bs_dma;
 	__u64 bs_fd;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	__u64 bs_non_acp_dma; // for acp debug
+#endif
 	__u64 fb_dma[VIDEO_MAX_PLANES];
 	__u64 fb_fd[VIDEO_MAX_PLANES];
 	__u64 vdec_bs_va;
 	__u64 vdec_fb_va;
 	__u32 fb_num_planes;
 	__u32 index;
+#if IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) && !IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
+	__u32 wait_key_frame;
+	__u32 error_map;
+	__u64 timestamp;
+	__u32 queued_frame_buf_count;
+#else
 	__u32 error_map;
 	__u32 error_code[MTK_VDEC_HW_NUM];
 	__u64 timestamp;
+#endif
 };
 
 #define HDR10_PLUS_MAX_SIZE              (128)

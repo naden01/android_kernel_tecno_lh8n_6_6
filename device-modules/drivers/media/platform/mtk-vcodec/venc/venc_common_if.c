@@ -355,7 +355,11 @@ static void venc_get_free_buffers(struct venc_inst *inst,
 	pResult->bs_va = (unsigned long)inst->ctx->bs_list[bs_index];
 	fb_index = list->venc_fb_va_list[list->read_idx];
 	pResult->frm_va = (unsigned long)inst->ctx->fb_list[fb_index];
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	pResult->is_last_slc = list->is_last_slice[list->read_idx];
+#else
+	pResult->is_last_slc = 0;
+#endif
 	pResult->flags = list->flags[list->read_idx];
 
 	mtk_vcodec_debug(inst, "read_idx=%d bsva %lx %lld frva %lx %lld bssize %d iskey %d is_last_slc=%d flags 0x%x",
@@ -493,6 +497,7 @@ static int venc_set_param(unsigned long handle,
 		inst->vsi->config.qp_control_mode = enc_prm->qp_control_mode;
 		inst->vsi->config.frame_level_qp = enc_prm->framelvl_qp;
 		inst->vsi->config.dummynal = enc_prm->dummynal;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		inst->vsi->config.lowlatencywfd = enc_prm->lowlatencywfd;
 		inst->vsi->config.slice_count = enc_prm->slice_count;
 		inst->vsi->config.hier_ref_layer = enc_prm->hier_ref_layer;
@@ -536,6 +541,7 @@ static int venc_set_param(unsigned long handle,
 				enc_prm->nal_length,
 				sizeof(struct mtk_venc_nal_length));
 		}
+#endif
 
 		if (enc_prm->color_desc) {
 			memcpy(&inst->vsi->config.color_desc,
@@ -543,6 +549,7 @@ static int venc_set_param(unsigned long handle,
 				sizeof(struct mtk_color_desc));
 		}
 
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		if (enc_prm->multi_ref) {
 			memcpy(&inst->vsi->config.multi_ref,
 				enc_prm->multi_ref,
@@ -560,6 +567,7 @@ static int venc_set_param(unsigned long handle,
 
 		inst->vsi->config.mlvec_mode =
 			enc_prm->mlvec_mode;
+#endif
 
 		fmt = inst->ctx->q_data[MTK_Q_DATA_DST].fmt->fourcc;
 		mtk_vcodec_debug(inst, "fmt:%u", fmt);
@@ -614,23 +622,29 @@ static int venc_set_param(unsigned long handle,
 	case VENC_SET_PARAM_VISUAL_QUALITY:
 		if (inst->vsi == NULL)
 			return -EINVAL;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		memcpy(&inst->vsi->config.visual_quality, enc_prm->visual_quality,
 			sizeof(struct mtk_venc_visual_quality));
 		ret = vcu_enc_set_param(&inst->vcu_inst, type, enc_prm);
+#endif
 		break;
 	case VENC_SET_PARAM_INIT_QP:
 		if (inst->vsi == NULL)
 			return -EINVAL;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		memcpy(&inst->vsi->config.init_qp, enc_prm->init_qp,
 			sizeof(struct mtk_venc_init_qp));
 		ret = vcu_enc_set_param(&inst->vcu_inst, type, enc_prm);
+#endif
 		break;
 	case VENC_SET_PARAM_FRAME_QP_RANGE:
 		if (inst->vsi == NULL)
 			return -EINVAL;
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 		memcpy(&inst->vsi->config.frame_qp_range, enc_prm->frame_qp_range,
 			sizeof(struct mtk_venc_frame_qp_range));
 		ret = vcu_enc_set_param(&inst->vcu_inst, type, enc_prm);
+#endif
 		break;
 	default:
 		if (inst->vsi == NULL)

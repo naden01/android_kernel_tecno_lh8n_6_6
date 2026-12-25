@@ -81,11 +81,13 @@ static void handle_query_cap_ack_msg(struct vdec_vcu_inst *vcu,
 
 static void check_error_code(struct vdec_inst *inst, unsigned int hw_id)
 {
+#if !IS_ENABLED(CONFIG_VIDEO_MEDIATEK_VCU) || IS_ENABLED(CONFIG_MTK_TINYSYS_VCP_SUPPORT)
 	if (inst->vsi->dec.error_code[hw_id] == 0)
 		return;
 
 	mtk_vcodec_debug(inst, "hw_id %d get error_code %d", hw_id, inst->vsi->dec.error_code[hw_id]);
 	mtk_vdec_queue_error_code_event(inst->ctx, inst->vsi->dec.error_code[hw_id]);
+#endif
 }
 
 static int check_codec_id(struct vdec_vcu_ipi_ack *msg, unsigned int fmt, unsigned int svp)
