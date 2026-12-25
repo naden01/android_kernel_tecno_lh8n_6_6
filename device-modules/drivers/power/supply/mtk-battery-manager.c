@@ -1385,7 +1385,7 @@ static int bs_psy_set_property(struct power_supply *psy,
 /* N17 code for HQ-292280 by tongjiacheng at 20230610 end */
 /* N17 code for fake_cycle_count by liluting at 20230726 start */
 	case POWER_SUPPLY_PROP_CYCLE_COUNT:
-		bm->gm1->fake_bat_cycle = val->intval;
+		bm->gm1->fake_bat_cycle = 0;
 		bm->gm1->bat_cycle = val->intval;
 		break;
 /* N17 code for fake_cycle_count by liluting at 20230726 end */

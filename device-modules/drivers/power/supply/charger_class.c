@@ -90,6 +90,78 @@ int charger_dev_i2c_trans(struct charger_device *chg_dev, bool en)
 }
 EXPORT_SYMBOL(charger_dev_i2c_trans);
 
+int charger_dev_set_dp_dm(struct charger_device *chg_dev, int dp_val, int dm_val, bool flag)
+{
+	if (chg_dev != NULL && chg_dev->ops != NULL && chg_dev->ops->set_dp_dm)
+		return chg_dev->ops->set_dp_dm(chg_dev, dp_val, dm_val, flag);
+
+	return -EOPNOTSUPP;
+}
+EXPORT_SYMBOL(charger_dev_set_dp_dm);
+
+int charger_dev_get_dp_dm(struct charger_device *chg_dev, bool dp)
+{
+	if (chg_dev != NULL && chg_dev->ops != NULL && chg_dev->ops->get_dp_dm)
+		return chg_dev->ops->get_dp_dm(chg_dev, dp);
+
+	return -EOPNOTSUPP;
+}
+EXPORT_SYMBOL(charger_dev_get_dp_dm);
+
+int charger_dev_rfc_reset(struct charger_device *chg_dev)
+{
+	if (chg_dev != NULL && chg_dev->ops != NULL && chg_dev->ops->rfc_reset)
+		return chg_dev->ops->rfc_reset(chg_dev);
+
+	return -EOPNOTSUPP;
+}
+EXPORT_SYMBOL(charger_dev_rfc_reset);
+
+int charger_dev_set_tc30_gpio_enable(struct charger_device *chg_dev, bool en)
+{
+	if (chg_dev != NULL && chg_dev->ops != NULL && chg_dev->ops->set_tc30_gpio_enable)
+		return chg_dev->ops->set_tc30_gpio_enable(chg_dev, en);
+
+	return -EOPNOTSUPP;
+}
+EXPORT_SYMBOL(charger_dev_set_tc30_gpio_enable);
+
+int charger_dev_set_dp_0_6_v(struct charger_device *chg_dev)
+{
+	if (chg_dev != NULL && chg_dev->ops != NULL && chg_dev->ops->set_dp_0_6_v)
+		return chg_dev->ops->set_dp_0_6_v(chg_dev);
+
+	return -EOPNOTSUPP;
+}
+EXPORT_SYMBOL(charger_dev_set_dp_0_6_v);
+
+int charger_dev_set_dm_0_6_v(struct charger_device *chg_dev)
+{
+	if (chg_dev != NULL && chg_dev->ops != NULL && chg_dev->ops->set_dm_0_6_v)
+		return chg_dev->ops->set_dm_0_6_v(chg_dev);
+
+	return -EOPNOTSUPP;
+}
+EXPORT_SYMBOL(charger_dev_set_dm_0_6_v);
+
+int charger_dev_set_dp_3_0_v(struct charger_device *chg_dev, bool en)
+{
+	if (chg_dev != NULL && chg_dev->ops != NULL && chg_dev->ops->set_dp_3_0_v)
+		return chg_dev->ops->set_dp_3_0_v(chg_dev, en);
+
+	return -EOPNOTSUPP;
+}
+EXPORT_SYMBOL(charger_dev_set_dp_3_0_v);
+
+int charger_dev_set_dm_dp_dm_recover(struct charger_device *chg_dev)
+{
+	if (chg_dev != NULL && chg_dev->ops != NULL && chg_dev->ops->set_dm_dp_dm_recover)
+		return chg_dev->ops->set_dm_dp_dm_recover(chg_dev);
+
+	return -EOPNOTSUPP;
+}
+EXPORT_SYMBOL(charger_dev_set_dm_dp_dm_recover);
+
 int charger_dev_plug_in(struct charger_device *chg_dev)
 {
 	if (chg_dev != NULL && chg_dev->ops != NULL && chg_dev->ops->plug_in)

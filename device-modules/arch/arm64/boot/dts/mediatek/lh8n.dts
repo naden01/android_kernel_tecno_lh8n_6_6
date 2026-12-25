@@ -6784,7 +6784,7 @@
 		min_charger_voltage_1 = <0x432380>;
 		min_charger_voltage_2 = <0x401640>;
 		max_dmivr_charger_current = <0x1b7740>;
-		enable_fast_charging_indicator;
+		/* enable_fast_charging_indicator disabled so PE5/TC30/PD/HVDCP20/PE2 run without MTK indicator daemon */
 		phandle = <0x1e1>;
 	};
 

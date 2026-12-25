@@ -939,28 +939,121 @@ static int hl7138_get_adc_accuracy(struct charger_device *chg_dev,
 	return 0;
 }
 
+static bool hl7138_usb_switch_built_in_ic_half(void)
+{
+	static int cached = -1;
+
+	if (cached < 0) {
+		struct device_node *np =
+			of_find_compatible_node(NULL, NULL, "tran,usb_switch");
+		cached = (np && of_property_read_bool(np, "switch_built_in_ic_half")) ? 1 : 0;
+		of_node_put(np);
+	}
+	return cached > 0;
+}
+
 static int hl7138_rfc_reset(struct charger_device *chg_dev)
 {
 	struct hl7138_chip *chip = charger_dev_get_drvdata(chg_dev);
 	u8 val = 0;
 
-	hl7138_i2c_read8(chip, HL7138_REG_DPDM_CFG0, &val);
-	dev_info(chip->dev, "%s DPDM_CFG 0 = %d\n", __func__, val);
-	hl7138_i2c_write8(chip, HL7138_REG_DPDM_CFG0, 0x00);
-	hl7138_i2c_read8(chip, HL7138_REG_DPDM_CFG1, &val);
-	dev_info(chip->dev, "%s DPDM_CFG 1 = %d\n", __func__, val);
+	hl7138_i2c_write8(chip, 0x19, 0xfa);
+	hl7138_i2c_write8(chip, 0x19, 0x00);
+	hl7138_i2c_write8(chip, 0x1a, 0x00);
+	hl7138_i2c_write8(chip, 0x40, 0x00);
+	hl7138_i2c_read8(chip, 0x15, &val);
+	dev_info(chip->dev, "%s DPDM_CFG 0 = 0x%02x\n", __func__, val);
+	hl7138_update_bits(chip, 0x15, 0x04, 0x00);
+	hl7138_i2c_read8(chip, 0x15, &val);
+	dev_info(chip->dev, "%s DPDM_CFG 1 = 0x%02x\n", __func__, val);
 	return 0;
+}
+
+static int hl7138_set_dp_dm(struct charger_device *chg_dev,
+			    int dp_val, int dm_val, bool flag)
+{
+	struct hl7138_chip *chip = charger_dev_get_drvdata(chg_dev);
+	bool half = hl7138_usb_switch_built_in_ic_half();
+
+	if (dp_val == 0 && dm_val == 0) {
+		hl7138_rfc_reset(chg_dev);
+		dev_info(chip->dev, "%s %d/%d\n", __func__, dp_val, dm_val);
+		return 0;
+	}
+
+	if (flag) {
+		hl7138_update_bits(chip, 0x19, 0x01, 0x00);
+		hl7138_update_bits(chip, 0x1a, 0xc0, 0xc0);
+		hl7138_update_bits(chip, 0x16, 0x38, 0x38);
+		hl7138_update_bits(chip, 0x16, 0x07, 0x07);
+		hl7138_update_bits(chip, 0x19, 0x80, 0x80);
+		hl7138_update_bits(chip, 0x1a, 0x20, 0x20);
+	}
+
+	if (half) {
+		hl7138_i2c_write8(chip, 0x1a, 0x20);
+		dev_info(chip->dev, "%s 7138 write reg[0x1a] for 0x20\n", __func__);
+	} else {
+		switch (dp_val) {
+		case 0:
+			hl7138_update_bits(chip, 0x19, 0x60, 0x00);
+			break;
+		case 1:
+			hl7138_update_bits(chip, 0x19, 0x60, 0x20);
+			break;
+		case 2:
+			hl7138_update_bits(chip, 0x19, 0x60, 0x40);
+			break;
+		case 3:
+			hl7138_update_bits(chip, 0x19, 0x02, 0x02);
+			hl7138_update_bits(chip, 0x19, 0x60, 0x60);
+			break;
+		default:
+			break;
+		}
+	}
+
+	switch (dm_val) {
+	case 0:
+		hl7138_update_bits(chip, 0x19, 0x18, 0x00);
+		break;
+	case 1:
+		hl7138_update_bits(chip, 0x19, 0x18, 0x08);
+		break;
+	case 2:
+		hl7138_update_bits(chip, 0x19, 0x18, 0x10);
+		break;
+	case 3:
+		hl7138_update_bits(chip, 0x19, 0x18, 0x18);
+		break;
+	default:
+		break;
+	}
+
+	dev_info(chip->dev, "%s %d/%d\n", __func__, dp_val, dm_val);
+	return 0;
+}
+
+static int hl7138_get_dp_dm(struct charger_device *chg_dev, bool dp)
+{
+	struct hl7138_chip *chip = charger_dev_get_drvdata(chg_dev);
+	u8 val = 0;
+	u8 mask = dp ? BIT(1) : BIT(0);
+	int ret;
+
+	ret = hl7138_i2c_read8(chip, 0x1a, &val);
+	if (ret < 0)
+		return ret;
+	dev_info(chip->dev, "%s %s:%d\n", __func__, dp ? "dp" : "dm",
+		 !!(val & mask));
+	return !!(val & mask);
 }
 
 static int hl7138_i2c_trans(struct charger_device *chg_dev, bool en)
 {
 	struct hl7138_chip *chip = charger_dev_get_drvdata(chg_dev);
-	int ret;
 
-	mutex_lock(&chip->io_lock);
-	ret = hl7138_i2c_write8(chip, HL7138_REG_I2C_TRANS, en ? 0xfe : 0xfa);
-	mutex_unlock(&chip->io_lock);
-	return ret;
+	return hl7138_i2c_write8(chip, HL7138_REG_I2C_TRANS, en ? 0xfe : 0xfa);
 }
 
 static int hl7138_kick_wdt(struct charger_device *chg_dev)
@@ -987,6 +1080,9 @@ static const struct charger_ops hl7138_chg_ops = {
 	.get_adc = hl7138_get_adc,
 	.get_adc_accuracy = hl7138_get_adc_accuracy,
 	.i2c_trans = hl7138_i2c_trans,
+	.rfc_reset = hl7138_rfc_reset,
+	.set_dp_dm = hl7138_set_dp_dm,
+	.get_dp_dm = hl7138_get_dp_dm,
 };
 
 /* Sysfs debug interface */

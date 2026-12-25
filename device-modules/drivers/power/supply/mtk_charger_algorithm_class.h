@@ -24,6 +24,8 @@
 #define PE5_ID   (1 << 4)
 #define HVBP_ID  (1 << 5)
 #define PE5P_ID  (1 << 6)
+#define TC30_ID    (1 << 7)
+#define HVDCP20_ID (1 << 8)
 
 struct chg_alg_properties {
 	const char *alias_name;
@@ -133,6 +135,8 @@ enum chg_alg_props {
 	ALG_MAX_VBUS,
 	ALG_LOG_LEVEL,
 	ALG_REF_VBAT,
+	ALG_RFC_TA_DET_DONE,
+	ALG_IS_RFC_TA,
 };
 
 struct chg_alg_ops {

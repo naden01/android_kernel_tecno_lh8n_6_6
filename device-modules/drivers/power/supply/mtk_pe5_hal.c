@@ -192,6 +192,8 @@ int pe50_hal_authenticate_ta(struct chg_alg_device *alg,
 	};
 
 	for (i = 0; i < hal->support_ta_cnt; i++) {
+		if (!hal->adapters[i] && hal->support_ta && hal->support_ta[i])
+			hal->adapters[i] = get_adapter_by_name(hal->support_ta[i]);
 		if (!hal->adapters[i])
 			continue;
 		ret = adapter_dev_authentication(hal->adapters[i], &_data);
@@ -581,9 +583,7 @@ out:
 int pe50_hal_is_adapter_ready(struct chg_alg_device *alg)
 {
 	struct pe50_hal *hal;
-	struct power_supply *chg_psy = NULL;
-	struct mtk_charger *info = NULL;
-
+	int i, type;
 
 	if (alg == NULL) {
 		pr_notice("%s: alg is null\n", __func__);
@@ -591,23 +591,32 @@ int pe50_hal_is_adapter_ready(struct chg_alg_device *alg)
 	}
 
 	hal = chg_alg_dev_get_drv_hal_data(alg);
+	if (!hal)
+		return ALG_TA_NOT_SUPPORT;
 
-	chg_psy = power_supply_get_by_name("mtk-master-charger");
-	if (chg_psy == NULL || IS_ERR(chg_psy))
-		pr_notice("%s Couldn't get chg_psy\n", __func__);
-	else {
-		info = (struct mtk_charger *)power_supply_get_drvdata(chg_psy);
-		if (info->select_adapter) {
-			pr_notice("%s ta_cap:%d\n", __func__, info->ta_capability);
-			hal->adapter = info->select_adapter;
-			if (info->ta_capability == APDO_TA ||
-				info->ta_capability == ONLY_APDO_TA)
-				return ALG_READY;
-			else
-				return ALG_TA_NOT_SUPPORT;
+	for (i = 0; i < hal->support_ta_cnt; i++) {
+		if (!hal->adapters[i] && hal->support_ta && hal->support_ta[i])
+			hal->adapters[i] = get_adapter_by_name(hal->support_ta[i]);
+		if (!hal->adapters[i])
+			continue;
+		type = adapter_dev_get_property(hal->adapters[i], PD_TYPE);
+		if (type == -EOPNOTSUPP)
+			continue;
+		switch (type) {
+		case MTK_PD_CONNECT_PE_READY_SNK:
+		case MTK_PD_CONNECT_PE_READY_SNK_PD30:
+		case MTK_PD_CONNECT_TYPEC_ONLY_SNK:
+			return ALG_TA_NOT_SUPPORT;
+		case MTK_PD_CONNECT_NONE:
+		case MTK_PD_CONNECT_HARD_RESET:
+		case MTK_PD_CONNECT_SOFT_RESET:
+		case MTK_PD_CONNECT_PE_READY_SNK_APDO:
+			return ALG_TA_CHECKING;
+		default:
+			break;
 		}
 	}
-	return ALG_TA_CHECKING;
+	return ALG_TA_NOT_SUPPORT;
 }
 
 int pe50_hal_set_ichg(struct chg_alg_device *alg, enum chg_idx chgidx, u32 mA)

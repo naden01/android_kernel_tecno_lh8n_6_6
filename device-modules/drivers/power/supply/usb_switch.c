@@ -10,6 +10,8 @@
 #include <linux/workqueue.h>
 #include <linux/pinctrl/consumer.h>
 #include <linux/power_supply.h>
+#include "adapter_class.h"
+#include "charger_class.h"
 #include "prop_ta_class.h"
 #include "mtk_charger_algorithm_class.h"
 
@@ -18,8 +20,9 @@ struct usb_switch_info {
 	struct power_supply *psy;
 	struct power_supply_desc psy_desc;
 	struct notifier_block psy_nb;
-	struct work_struct rfc_work;
+	struct delayed_work rfc_work;
 	struct mutex lock;
+	struct mutex pinctl_lock;
 	struct pinctrl *pinctrl;
 	struct pinctrl_state *st_init1;
 	struct pinctrl_state *st_high1;
@@ -29,16 +32,18 @@ struct usb_switch_info {
 	struct pinctrl_state *st_low2;
 	bool switch_built_in_ic;
 	bool switch_built_in_ic_half;
-	bool rfc_switch_status;
-	bool last_dcp_online;
+	bool chg_in;
+	bool rfc_dcp_ta;
+	int rfc_online;
 };
 
-static void tran_usb_switch_ctl(struct usb_switch_info *info, bool to_rfc)
+static void usb_switch_pinctrl_select(struct usb_switch_info *info, bool high)
 {
 	if (!info->pinctrl)
 		return;
 
-	if (to_rfc) {
+	mutex_lock(&info->pinctl_lock);
+	if (high) {
 		if (!IS_ERR_OR_NULL(info->st_high1))
 			pinctrl_select_state(info->pinctrl, info->st_high1);
 		if (!IS_ERR_OR_NULL(info->st_high2))
@@ -49,64 +54,177 @@ static void tran_usb_switch_ctl(struct usb_switch_info *info, bool to_rfc)
 		if (!IS_ERR_OR_NULL(info->st_low2))
 			pinctrl_select_state(info->pinctrl, info->st_low2);
 	}
+	mutex_unlock(&info->pinctl_lock);
 }
 
-static bool usb_switch_is_dcp_attached(void)
+static void usb_switch_read_chg_state(bool *online_out, int *type_out, int *usb_type_out)
 {
 	struct power_supply *chg_psy;
 	union power_supply_propval online = { .intval = 0 };
-	union power_supply_propval usb_type = { .intval = 0 };
 	union power_supply_propval type = { .intval = 0 };
+	union power_supply_propval usb_type = { .intval = 0 };
 
-	chg_psy = power_supply_get_by_name("mtk-master-charger");
+	*online_out = false;
+	*type_out = POWER_SUPPLY_TYPE_UNKNOWN;
+	*usb_type_out = POWER_SUPPLY_USB_TYPE_UNKNOWN;
+
+	chg_psy = power_supply_get_by_name("primary_chg");
 	if (!chg_psy)
-		chg_psy = power_supply_get_by_name("primary_chg");
+		chg_psy = power_supply_get_by_name("charger");
 	if (!chg_psy)
-		return false;
+		return;
 
 	power_supply_get_property(chg_psy, POWER_SUPPLY_PROP_ONLINE, &online);
 	power_supply_get_property(chg_psy, POWER_SUPPLY_PROP_TYPE, &type);
 	power_supply_get_property(chg_psy, POWER_SUPPLY_PROP_USB_TYPE, &usb_type);
 	power_supply_put(chg_psy);
 
-	if (!online.intval)
+	*online_out = !!online.intval;
+	*type_out = type.intval;
+	*usb_type_out = usb_type.intval;
+}
+
+static bool usb_switch_is_dcp_attached(void)
+{
+	bool online = false;
+	int type = 0, usb_type = 0;
+
+	usb_switch_read_chg_state(&online, &type, &usb_type);
+	if (!online)
+		return false;
+	return (type == POWER_SUPPLY_TYPE_USB_DCP ||
+		usb_type == POWER_SUPPLY_USB_TYPE_DCP);
+}
+
+static bool usb_switch_is_pd_active(void)
+{
+	struct adapter_device *pd;
+	int pd_type;
+
+	pd = get_adapter_by_name("pd_adapter");
+	if (!pd)
 		return false;
 
-	return (type.intval == POWER_SUPPLY_TYPE_USB_DCP ||
-		type.intval == POWER_SUPPLY_TYPE_USB_ACA ||
-		usb_type.intval == POWER_SUPPLY_USB_TYPE_DCP);
+	pd_type = adapter_dev_get_property(pd, PD_TYPE);
+	return (pd_type == MTK_PD_CONNECT_PE_READY_SNK ||
+		pd_type == MTK_PD_CONNECT_PE_READY_SNK_PD30 ||
+		pd_type == MTK_PD_CONNECT_PE_READY_SNK_APDO);
 }
 
 static bool dv2_is_rfc_adapter(struct usb_switch_info *info)
 {
 	struct prop_ta_classdev *rfc;
+	struct charger_device *dvchg;
 	u32 min_v = 0;
-	int ret;
+	int s1, s2, s3, s4, ret;
 
 	rfc = prop_ta_device_get_by_name("rfc_ta");
 	if (!rfc)
 		return false;
 
+	if (info->switch_built_in_ic) {
+		dvchg = get_charger_by_name("primary_dvchg");
+		if (!dvchg)
+			return false;
+
+		charger_dev_set_dp_dm(dvchg, 1, 3, false);
+		usleep_range(5000, 5500);
+		s1 = charger_dev_get_dp_dm(dvchg, false);
+		s2 = charger_dev_get_dp_dm(dvchg, true);
+
+		charger_dev_set_dp_dm(dvchg, 3, 3, false);
+		msleep(15);
+		s3 = charger_dev_get_dp_dm(dvchg, false);
+		s4 = charger_dev_get_dp_dm(dvchg, true);
+
+		dev_info(info->dev, "rfc detect state(%d,%d,%d,%d)\n",
+			 s1, s2, s3, s4);
+
+		if (!usb_switch_is_dcp_attached())
+			return false;
+		if (!(s1 > 0 && s2 == 0 && s3 > 0 && s4 > 0))
+			return false;
+
+		msleep(100);
+	}
+
 	ret = prop_ta_device_get_min_voltage(rfc, &min_v);
-	if (ret < 0 || min_v == 0)
+	if (ret < 0 || min_v == 0) {
+		dev_info(info->dev, "rfc get_min_voltage fail(%d, %u)\n", ret, min_v);
 		return false;
+	}
 
 	dev_info(info->dev, "RFC adapter detected (min_v=%u mV)\n", min_v);
 	return true;
 }
 
+static void tran_usb_switch_ctl(struct usb_switch_info *info, bool to_rfc)
+{
+	struct charger_device *dvchg = NULL;
+	bool is_rfc = false;
+	int retry;
+
+	if (info->switch_built_in_ic)
+		dvchg = get_charger_by_name("primary_dvchg");
+
+	if (!to_rfc) {
+		if (dvchg)
+			charger_dev_set_dp_dm(dvchg, 0, 0, true);
+		if (!info->switch_built_in_ic || info->switch_built_in_ic_half)
+			usb_switch_pinctrl_select(info, false);
+		info->rfc_dcp_ta = false;
+		return;
+	}
+
+	if (!info->switch_built_in_ic || info->switch_built_in_ic_half)
+		usb_switch_pinctrl_select(info, true);
+	if (dvchg)
+		charger_dev_set_dp_dm(dvchg, 3, 3, true);
+
+	msleep(20);
+
+	for (retry = 1; retry <= 2; retry++) {
+		is_rfc = dv2_is_rfc_adapter(info);
+		dev_info(info->dev, "retry_times = %d, is_rfc_adapter = %d\n",
+			 retry, is_rfc);
+		if (is_rfc || !usb_switch_is_dcp_attached())
+			break;
+	}
+
+	if (is_rfc) {
+		info->rfc_dcp_ta = true;
+	} else {
+		info->rfc_dcp_ta = false;
+		if (dvchg)
+			charger_dev_set_dp_dm(dvchg, 0, 0, true);
+		if (!info->switch_built_in_ic || info->switch_built_in_ic_half)
+			usb_switch_pinctrl_select(info, false);
+	}
+}
+
 static void rfc_detected_work(struct work_struct *work)
 {
 	struct usb_switch_info *info =
-		container_of(work, struct usb_switch_info, rfc_work);
-	bool dcp = usb_switch_is_dcp_attached();
+		container_of(work, struct usb_switch_info, rfc_work.work);
+	struct chg_alg_device *pe5;
+	bool online = false;
+	int type = 0, usb_type = 0;
+
+	usb_switch_read_chg_state(&online, &type, &usb_type);
+	pe5 = get_chg_alg_by_name("pe5");
 
 	mutex_lock(&info->lock);
-	if (!dcp) {
-		if (info->rfc_switch_status || info->last_dcp_online) {
-			info->rfc_switch_status = false;
-			info->last_dcp_online = false;
+
+	if (!online) {
+		if (info->chg_in || info->rfc_dcp_ta || info->rfc_online) {
+			info->chg_in = false;
+			info->rfc_online = 0;
 			tran_usb_switch_ctl(info, false);
+			if (pe5) {
+				chg_alg_set_prop(pe5, ALG_RFC_TA_DET_DONE, 0);
+				chg_alg_set_prop(pe5, ALG_IS_RFC_TA, 0);
+				chg_alg_plugout_reset(pe5);
+			}
 			if (info->psy)
 				power_supply_changed(info->psy);
 		}
@@ -114,23 +232,33 @@ static void rfc_detected_work(struct work_struct *work)
 		return;
 	}
 
-	if (info->rfc_switch_status) {
-		mutex_unlock(&info->lock);
-		return;
-	}
-
-	info->last_dcp_online = true;
-	tran_usb_switch_ctl(info, true);
-	msleep(50);
-
-	if (dv2_is_rfc_adapter(info)) {
-		info->rfc_switch_status = true;
-		if (info->psy)
-			power_supply_changed(info->psy);
+	if (type == POWER_SUPPLY_TYPE_USB_DCP ||
+	    usb_type == POWER_SUPPLY_USB_TYPE_DCP) {
+		if (!info->chg_in) {
+			info->chg_in = true;
+			if (usb_switch_is_pd_active()) {
+				dev_info(info->dev, "pd on, exit rfc detect\n");
+				info->rfc_dcp_ta = false;
+			} else {
+				tran_usb_switch_ctl(info, true);
+			}
+			info->rfc_online = info->rfc_dcp_ta ? 1 : 0;
+			if (pe5) {
+				chg_alg_set_prop(pe5, ALG_IS_RFC_TA,
+						 info->rfc_dcp_ta ? 1 : 0);
+				chg_alg_set_prop(pe5, ALG_RFC_TA_DET_DONE, 1);
+			}
+			if (info->psy)
+				power_supply_changed(info->psy);
+		}
 	} else {
-		info->rfc_switch_status = false;
-		tran_usb_switch_ctl(info, false);
+		info->chg_in = true;
+		if (pe5) {
+			chg_alg_set_prop(pe5, ALG_IS_RFC_TA, 0);
+			chg_alg_set_prop(pe5, ALG_RFC_TA_DET_DONE, 1);
+		}
 	}
+
 	mutex_unlock(&info->lock);
 }
 
@@ -144,10 +272,10 @@ static int usb_switch_psy_notifier_cb(struct notifier_block *nb,
 	if (event != PSY_EVENT_PROP_CHANGED || !psy || !psy->desc || !psy->desc->name)
 		return NOTIFY_OK;
 
-	if (strcmp(psy->desc->name, "mtk-master-charger") == 0 ||
-	    strcmp(psy->desc->name, "primary_chg") == 0 ||
-	    strcmp(psy->desc->name, "charger") == 0)
-		schedule_work(&info->rfc_work);
+	if (strcmp(psy->desc->name, "primary_chg") == 0 ||
+	    strcmp(psy->desc->name, "charger") == 0 ||
+	    strcmp(psy->desc->name, "mtk-master-charger") == 0)
+		schedule_delayed_work(&info->rfc_work, 0);
 
 	return NOTIFY_OK;
 }
@@ -164,7 +292,7 @@ static int usb_switch_get_property(struct power_supply *psy,
 
 	switch (psp) {
 	case POWER_SUPPLY_PROP_ONLINE:
-		val->intval = info->rfc_switch_status ? 1 : 0;
+		val->intval = info->rfc_online;
 		return 0;
 	default:
 		return -EINVAL;
@@ -179,10 +307,7 @@ static int usb_switch_set_property(struct power_supply *psy,
 
 	switch (psp) {
 	case POWER_SUPPLY_PROP_ONLINE:
-		mutex_lock(&info->lock);
-		info->rfc_switch_status = !!val->intval;
-		tran_usb_switch_ctl(info, info->rfc_switch_status);
-		mutex_unlock(&info->lock);
+		info->rfc_online = val->intval;
 		return 0;
 	default:
 		return -EINVAL;
@@ -208,7 +333,8 @@ static int usb_switch_probe(struct platform_device *pdev)
 
 	info->dev = &pdev->dev;
 	mutex_init(&info->lock);
-	INIT_WORK(&info->rfc_work, rfc_detected_work);
+	mutex_init(&info->pinctl_lock);
+	INIT_DELAYED_WORK(&info->rfc_work, rfc_detected_work);
 	platform_set_drvdata(pdev, info);
 
 	if (np) {
@@ -231,7 +357,7 @@ static int usb_switch_probe(struct platform_device *pdev)
 			pinctrl_select_state(info->pinctrl, info->st_init1);
 		if (!IS_ERR_OR_NULL(info->st_init2))
 			pinctrl_select_state(info->pinctrl, info->st_init2);
-		tran_usb_switch_ctl(info, false);
+		usb_switch_pinctrl_select(info, false);
 	} else {
 		info->pinctrl = NULL;
 	}
@@ -257,7 +383,9 @@ static int usb_switch_probe(struct platform_device *pdev)
 	if (ret < 0)
 		dev_warn(info->dev, "power_supply_reg_notifier fail(%d)\n", ret);
 
-	dev_info(info->dev, "usb_switch probed successfully\n");
+	schedule_delayed_work(&info->rfc_work, msecs_to_jiffies(1000));
+	dev_info(info->dev, "usb_switch probed successfully (built_in=%d half=%d)\n",
+		 info->switch_built_in_ic, info->switch_built_in_ic_half);
 	return 0;
 }
 
@@ -267,14 +395,14 @@ static int usb_switch_remove(struct platform_device *pdev)
 
 	if (info) {
 		power_supply_unreg_notifier(&info->psy_nb);
-		cancel_work_sync(&info->rfc_work);
+		cancel_delayed_work_sync(&info->rfc_work);
+		tran_usb_switch_ctl(info, false);
 	}
 	return 0;
 }
 
 static const struct of_device_id usb_switch_of_match[] = {
 	{ .compatible = "tran,usb_switch" },
-	{ .compatible = "transsion,usb_switch" },
 	{ }
 };
 MODULE_DEVICE_TABLE(of, usb_switch_of_match);
@@ -290,5 +418,5 @@ static struct platform_driver usb_switch_driver = {
 
 module_platform_driver(usb_switch_driver);
 
-MODULE_DESCRIPTION("Transsion USB Switch Driver");
+MODULE_DESCRIPTION("Transsion USB D+/D- Switch Driver");
 MODULE_LICENSE("GPL");

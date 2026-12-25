@@ -245,6 +245,14 @@ struct charger_ops {
 	int(*get_cp_device)(void);
 /*N17 code for HQ-309331 by xm tianye9 at 2023/07/27 end*/
 	int (*i2c_trans)(struct charger_device *chg_dev, bool en);
+	int (*set_dp_dm)(struct charger_device *chg_dev, int dp_val, int dm_val, bool flag);
+	int (*get_dp_dm)(struct charger_device *chg_dev, bool dp);
+	int (*rfc_reset)(struct charger_device *chg_dev);
+	int (*set_tc30_gpio_enable)(struct charger_device *chg_dev, bool en);
+	int (*set_dp_0_6_v)(struct charger_device *chg_dev);
+	int (*set_dm_0_6_v)(struct charger_device *chg_dev);
+	int (*set_dp_3_0_v)(struct charger_device *chg_dev, bool en);
+	int (*set_dm_dp_dm_recover)(struct charger_device *chg_dev);
 };
 
 static inline void *charger_dev_get_drvdata(
@@ -472,4 +480,12 @@ extern int xm_set_cp_work_mode(struct charger_device *chg_dev, int work_mode);
 extern int xm_get_cp_device(struct charger_device *chg_dev);
 /*N17 code for HQ-309331 by xm tianye9 at 2023/07/27 end*/
 extern int charger_dev_i2c_trans(struct charger_device *chg_dev, bool en);
+extern int charger_dev_set_dp_dm(struct charger_device *chg_dev, int dp_val, int dm_val, bool flag);
+extern int charger_dev_get_dp_dm(struct charger_device *chg_dev, bool dp);
+extern int charger_dev_rfc_reset(struct charger_device *chg_dev);
+extern int charger_dev_set_tc30_gpio_enable(struct charger_device *chg_dev, bool en);
+extern int charger_dev_set_dp_0_6_v(struct charger_device *chg_dev);
+extern int charger_dev_set_dm_0_6_v(struct charger_device *chg_dev);
+extern int charger_dev_set_dp_3_0_v(struct charger_device *chg_dev, bool en);
+extern int charger_dev_set_dm_dp_dm_recover(struct charger_device *chg_dev);
 #endif /*LINUX_POWER_CHARGER_CLASS_H*/

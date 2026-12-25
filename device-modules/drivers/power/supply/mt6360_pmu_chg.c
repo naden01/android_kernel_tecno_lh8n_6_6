@@ -13,6 +13,7 @@
 #include <linux/kthread.h>
 #include <linux/linear_range.h>
 #include <linux/module.h>
+#include <linux/of_gpio.h>
 #include <linux/platform_device.h>
 #include <linux/phy/phy.h>
 #include <linux/pm.h>
@@ -333,6 +334,8 @@ struct mt6360_chg_info {
 	struct notifier_block pd_nb;
 
 	struct work_struct chgdet_work;
+	int hvdcp20_dp_gpio;
+	int tc30_dm_gpio;
 	/* power supply */
 	struct power_supply_desc psy_desc;
 
@@ -2408,6 +2411,62 @@ static int mt6360_get_online(struct charger_device *chg_dev)
 }
 /* N17 code for HQHW-4906 by p-gucheng at 20230812  end */
 
+static int mt6360_tc30_gpio_enable(struct charger_device *chg_dev, bool en)
+{
+	struct mt6360_chg_info *mci = charger_get_data(chg_dev);
+	int ret = 0;
+
+	if (gpio_is_valid(mci->hvdcp20_dp_gpio))
+		ret |= gpio_direction_output(mci->hvdcp20_dp_gpio, en ? 1 : 0);
+	if (gpio_is_valid(mci->tc30_dm_gpio))
+		ret |= gpio_direction_output(mci->tc30_dm_gpio, en ? 1 : 0);
+	dev_info(mci->dev, "%s: en=%d ret=%d\n", __func__, en, ret);
+	return ret ? -EFAULT : 0;
+}
+
+static int mt6360_hvdcp20_set_dp_0_6_v(struct charger_device *chg_dev)
+{
+	struct mt6360_chg_info *mci = charger_get_data(chg_dev);
+	int i, ret;
+
+	ret = regmap_write(mci->regmap, MT6360_PMU_QC_STATUS1, 0x10);
+	if (ret < 0)
+		return ret;
+	for (i = 0; i < 5; i++) {
+		msleep(100);
+		if (!mci->pwr_rdy)
+			return -EINVAL;
+	}
+	ret = regmap_write(mci->regmap, MT6360_PMU_QC_STATUS1, 0x15);
+	if (ret < 0)
+		return ret;
+	for (i = 0; i < 18; i++) {
+		msleep(100);
+		if (!mci->pwr_rdy)
+			return -EINVAL;
+	}
+	return 0;
+}
+
+static int mt6360_hvdcp20_set_dm_0_6_v(struct charger_device *chg_dev)
+{
+	return 0;
+}
+
+static int mt6360_hvdcp20_set_dp_3_0_v(struct charger_device *chg_dev, bool en)
+{
+	struct mt6360_chg_info *mci = charger_get_data(chg_dev);
+
+	return regmap_write(mci->regmap, MT6360_PMU_QC_STATUS1, 0x18);
+}
+
+static int mt6360_hvdcp20_set_dp_dm_recover(struct charger_device *chg_dev)
+{
+	struct mt6360_chg_info *mci = charger_get_data(chg_dev);
+
+	return regmap_write(mci->regmap, MT6360_PMU_QC_STATUS1, 0x00);
+}
+
 static const struct charger_ops mt6360_chg_ops = {
 	/* N17 code for HQHW-4906 by p-gucheng at 20230812  start */
 	/* cable online */
@@ -2487,6 +2546,12 @@ static const struct charger_ops mt6360_chg_ops = {
 	.enable_force_typec_otp = mt6360_enable_force_typec_otp,
 	.get_ctd_dischg_status = mt6360_get_ctd_dischg_status,
 	.enable_hidden_mode = mt6360_enable_hidden_mode,
+	/* Transsion TC3.0 / HVDCP2.0 */
+	.set_tc30_gpio_enable = mt6360_tc30_gpio_enable,
+	.set_dp_0_6_v = mt6360_hvdcp20_set_dp_0_6_v,
+	.set_dm_0_6_v = mt6360_hvdcp20_set_dm_0_6_v,
+	.set_dp_3_0_v = mt6360_hvdcp20_set_dp_3_0_v,
+	.set_dm_dp_dm_recover = mt6360_hvdcp20_set_dp_dm_recover,
 };
 
 static const struct charger_properties mt6360_chg_props = {
@@ -3541,6 +3606,20 @@ static int mt6360_pmu_chg_probe(struct platform_device *pdev)
 	mci->ichg = 2000000;
 	mci->ichg_dis_chg = 2000000;
 	mci->attach = false;
+	mci->hvdcp20_dp_gpio = -EINVAL;
+	mci->tc30_dm_gpio = -EINVAL;
+	if (pdev->dev.of_node) {
+		int gpio = of_get_named_gpio(pdev->dev.of_node, "hvdcp20_dp_gpio", 0);
+		if (gpio_is_valid(gpio) &&
+		    devm_gpio_request_one(&pdev->dev, gpio, GPIOF_OUT_INIT_LOW,
+					  "hvdcp20_dp_gpio") == 0)
+			mci->hvdcp20_dp_gpio = gpio;
+		gpio = of_get_named_gpio(pdev->dev.of_node, "tc30_dm_gpio", 0);
+		if (gpio_is_valid(gpio) &&
+		    devm_gpio_request_one(&pdev->dev, gpio, GPIOF_OUT_INIT_LOW,
+					  "tc30_dm_gpio") == 0)
+			mci->tc30_dm_gpio = gpio;
+	}
 	g_mci = mci;
 	init_completion(&mci->aicc_done);
 	init_completion(&mci->pumpx_done);

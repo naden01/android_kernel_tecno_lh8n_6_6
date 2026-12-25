@@ -4270,6 +4270,10 @@ static int pe50_is_algo_ready(struct chg_alg_device *alg)
 	}
 
 	if (!pe50_is_ta_rdy(info)) {
+		if (!data->rfc_ta_det_done) {
+			ret = ALG_TA_CHECKING;
+			goto out;
+		}
 		ret = pe50_hal_is_adapter_ready(alg);
 		goto out;
 	}
@@ -4466,6 +4470,12 @@ static int pe50_set_prop(struct chg_alg_device *alg,
 		break;
 	case ALG_REF_VBAT:
 		data->ref_vbat = value;
+		break;
+	case ALG_RFC_TA_DET_DONE:
+		data->rfc_ta_det_done = !!value;
+		break;
+	case ALG_IS_RFC_TA:
+		data->rfc_dcp_ta = !!value;
 		break;
 	default:
 		break;

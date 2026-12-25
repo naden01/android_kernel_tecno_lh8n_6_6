@@ -2840,6 +2840,19 @@ static bool charger_init_algo(struct mtk_charger *info)
 	}
 	idx++;
 
+	alg = get_chg_alg_by_name("tc30");
+	info->alg[idx] = alg;
+	if (alg == NULL)
+		chr_err("get tc30 fail\n");
+	else {
+		chr_err("get tc30 success\n");
+		alg->config = info->config;
+		alg->alg_id = TC30_ID;
+		chg_alg_init_algo(alg);
+		register_chg_alg_notifier(alg, &info->chg_alg_nb);
+	}
+	idx++;
+
 	alg = get_chg_alg_by_name("pe45");
 	if (alg == NULL) {
 		chr_err("cannot get pe45\n");
@@ -2873,6 +2886,19 @@ static bool charger_init_algo(struct mtk_charger *info)
 		chr_err("get pd success\n");
 		alg->config = info->config;
 		alg->alg_id = PDC_ID;
+		chg_alg_init_algo(alg);
+		register_chg_alg_notifier(alg, &info->chg_alg_nb);
+	}
+	idx++;
+
+	alg = get_chg_alg_by_name("hvdcp20");
+	info->alg[idx] = alg;
+	if (alg == NULL)
+		chr_err("get hvdcp20 fail\n");
+	else {
+		chr_err("get hvdcp20 success\n");
+		alg->config = info->config;
+		alg->alg_id = HVDCP20_ID;
 		chg_alg_init_algo(alg);
 		register_chg_alg_notifier(alg, &info->chg_alg_nb);
 	}
