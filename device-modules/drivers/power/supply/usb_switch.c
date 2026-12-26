@@ -40,22 +40,27 @@ struct usb_switch_info {
 
 static void usb_switch_pinctrl_select(struct usb_switch_info *info, bool high)
 {
+	int r1 = 0, r2 = 0;
+
 	if (!info->pinctrl)
 		return;
 
 	mutex_lock(&info->pinctl_lock);
 	if (high) {
 		if (!IS_ERR_OR_NULL(info->st_high1))
-			pinctrl_select_state(info->pinctrl, info->st_high1);
+			r1 = pinctrl_select_state(info->pinctrl, info->st_high1);
 		if (!IS_ERR_OR_NULL(info->st_high2))
-			pinctrl_select_state(info->pinctrl, info->st_high2);
+			r2 = pinctrl_select_state(info->pinctrl, info->st_high2);
 	} else {
 		if (!IS_ERR_OR_NULL(info->st_low1))
-			pinctrl_select_state(info->pinctrl, info->st_low1);
+			r1 = pinctrl_select_state(info->pinctrl, info->st_low1);
 		if (!IS_ERR_OR_NULL(info->st_low2))
-			pinctrl_select_state(info->pinctrl, info->st_low2);
+			r2 = pinctrl_select_state(info->pinctrl, info->st_low2);
 	}
 	mutex_unlock(&info->pinctl_lock);
+	if (r1 || r2)
+		dev_err(info->dev, "pinctrl_select(%d) fail r1=%d r2=%d\n",
+			high, r1, r2);
 }
 
 static void usb_switch_read_chg_state(bool *online_out, int *type_out, int *usb_type_out)
@@ -180,7 +185,7 @@ static void tran_usb_switch_ctl(struct usb_switch_info *info, bool to_rfc)
 	if (!info->switch_built_in_ic || info->switch_built_in_ic_half)
 		usb_switch_pinctrl_select(info, true);
 
-	for (retry = 0; retry < 3; retry++) {
+	for (retry = 0; retry < 6; retry++) {
 		if (dvchg)
 			charger_dev_set_dp_dm(dvchg, 3, 3, true);
 		msleep(20);
@@ -189,6 +194,7 @@ static void tran_usb_switch_ctl(struct usb_switch_info *info, bool to_rfc)
 			 retry, is_rfc);
 		if (is_rfc || !usb_switch_is_dcp_attached())
 			break;
+		msleep(250);
 	}
 
 	if (is_rfc) {

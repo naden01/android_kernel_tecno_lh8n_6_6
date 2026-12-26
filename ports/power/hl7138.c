@@ -258,7 +258,10 @@ static int __hl7138_i2c_write8_locked(struct hl7138_chip *chip, u8 reg, u8 val)
 		pm_relax(chip->dev);
 		if (ret >= 0)
 			return 0;
-		usleep_range(10, 15);
+		if (reg == HL7138_REG_I2C_TRANS && val == 0xfa)
+			mdelay(3);
+		else
+			usleep_range(10, 15);
 	}
 	dev_err(chip->dev, "%s I2CW[0x%02X] = 0x%02X fail\n",
 		"__hl7138_i2c_write8", reg, val);
