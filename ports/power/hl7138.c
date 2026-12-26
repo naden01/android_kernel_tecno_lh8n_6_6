@@ -993,24 +993,24 @@ static int hl7138_set_dp_dm(struct charger_device *chg_dev,
 	if (half) {
 		hl7138_i2c_write8(chip, 0x1a, 0x20);
 		dev_info(chip->dev, "%s 7138 write reg[0x1a] for 0x20\n", __func__);
-	} else {
-		switch (dp_val) {
-		case 0:
-			hl7138_update_bits(chip, 0x19, 0x60, 0x00);
-			break;
-		case 1:
-			hl7138_update_bits(chip, 0x19, 0x60, 0x20);
-			break;
-		case 2:
-			hl7138_update_bits(chip, 0x19, 0x60, 0x40);
-			break;
-		case 3:
-			hl7138_update_bits(chip, 0x19, 0x02, 0x02);
-			hl7138_update_bits(chip, 0x19, 0x60, 0x60);
-			break;
-		default:
-			break;
-		}
+	}
+
+	switch (dp_val) {
+	case 0:
+		hl7138_update_bits(chip, 0x19, 0x60, 0x00);
+		break;
+	case 1:
+		hl7138_update_bits(chip, 0x19, 0x60, 0x20);
+		break;
+	case 2:
+		hl7138_update_bits(chip, 0x19, 0x60, 0x40);
+		break;
+	case 3:
+		hl7138_update_bits(chip, 0x19, 0x02, 0x02);
+		hl7138_update_bits(chip, 0x19, 0x60, 0x60);
+		break;
+	default:
+		break;
 	}
 
 	switch (dm_val) {

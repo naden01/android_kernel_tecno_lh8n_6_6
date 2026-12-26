@@ -71,7 +71,11 @@ static bool rfc_ta_can_communicate(struct rfc_info *ri)
 	if (!ri->tran_dev)
 		ri->tran_dev = tran_get_by_name("adapter_control");
 
-	chg_psy = power_supply_get_by_name("charger");
+	chg_psy = power_supply_get_by_name("primary_chg");
+	if (!chg_psy)
+		chg_psy = power_supply_get_by_name("mtk-master-charger");
+	if (!chg_psy)
+		chg_psy = power_supply_get_by_name("charger");
 	if (!chg_psy)
 		return false;
 
