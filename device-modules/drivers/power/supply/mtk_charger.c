@@ -1092,7 +1092,7 @@ static DEVICE_ATTR_RO(ta_type);
 static ssize_t Pump_Express_show(struct device *dev,
 				 struct device_attribute *attr, char *buf)
 {
-	int ret = 0, i = 0;
+	int i = 0;
 	bool is_ta_detected = false;
 	struct mtk_charger *pinfo = dev->driver_data;
 	struct chg_alg_device *alg = NULL;
@@ -1106,8 +1106,7 @@ static ssize_t Pump_Express_show(struct device *dev,
 		alg = pinfo->alg[i];
 		if (alg == NULL)
 			continue;
-		ret = chg_alg_is_algo_ready(alg);
-		if (ret == ALG_RUNNING) {
+		if (chg_alg_is_algo_running(alg)) {
 			is_ta_detected = true;
 			break;
 		}
@@ -1121,7 +1120,7 @@ static DEVICE_ATTR_RO(Pump_Express);
 static ssize_t Charging_mode_show(struct device *dev,
 				 struct device_attribute *attr, char *buf)
 {
-	int ret = 0, i = 0;
+	int i = 0;
 	char *alg_name = "normal";
 	bool is_ta_detected = false;
 	struct mtk_charger *pinfo = dev->driver_data;
@@ -1136,8 +1135,7 @@ static ssize_t Charging_mode_show(struct device *dev,
 		alg = pinfo->alg[i];
 		if (alg == NULL)
 			continue;
-		ret = chg_alg_is_algo_ready(alg);
-		if (ret == ALG_RUNNING) {
+		if (chg_alg_is_algo_running(alg)) {
 			is_ta_detected = true;
 			break;
 		}

@@ -15,6 +15,7 @@
 #include "prop_ta_class.h"
 #include "tran_common_class.h"
 #include "mtk_charger_algorithm_class.h"
+#include "mtk_charger.h"
 
 struct usb_switch_info {
 	struct device *dev;
@@ -208,6 +209,20 @@ static void tran_usb_switch_ctl(struct usb_switch_info *info, bool to_rfc)
 	}
 }
 
+static void usb_switch_wake_up_charger(void)
+{
+	struct power_supply *chg_psy;
+	struct mtk_charger *chg;
+
+	chg_psy = power_supply_get_by_name("mtk-master-charger");
+	if (!chg_psy)
+		return;
+	chg = power_supply_get_drvdata(chg_psy);
+	if (chg)
+		_wake_up_charger(chg);
+	power_supply_put(chg_psy);
+}
+
 static void rfc_detected_work(struct work_struct *work)
 {
 	struct usb_switch_info *info =
@@ -226,13 +241,14 @@ static void rfc_detected_work(struct work_struct *work)
 			info->chg_in = false;
 			info->rfc_online = 0;
 			tran_usb_switch_ctl(info, false);
-			if (pe5) {
-				chg_alg_set_prop(pe5, ALG_RFC_TA_DET_DONE, 0);
-				chg_alg_set_prop(pe5, ALG_IS_RFC_TA, 0);
+			if (pe5)
 				chg_alg_plugout_reset(pe5);
-			}
 			if (info->psy)
 				power_supply_changed(info->psy);
+		}
+		if (pe5) {
+			chg_alg_set_prop(pe5, ALG_RFC_TA_DET_DONE, 0);
+			chg_alg_set_prop(pe5, ALG_IS_RFC_TA, 0);
 		}
 		mutex_unlock(&info->lock);
 		return;
@@ -248,6 +264,10 @@ static void rfc_detected_work(struct work_struct *work)
 	    usb_type == POWER_SUPPLY_USB_TYPE_DCP) {
 		if (!info->chg_in) {
 			info->chg_in = true;
+			if (pe5) {
+				chg_alg_set_prop(pe5, ALG_RFC_TA_DET_DONE, 0);
+				chg_alg_set_prop(pe5, ALG_IS_RFC_TA, 0);
+			}
 			if (usb_switch_is_pd_active()) {
 				dev_info(info->dev, "pd on, exit rfc detect\n");
 				info->rfc_dcp_ta = false;
@@ -269,6 +289,7 @@ static void rfc_detected_work(struct work_struct *work)
 			}
 			if (info->psy)
 				power_supply_changed(info->psy);
+			usb_switch_wake_up_charger();
 		}
 	} else {
 		if (pe5) {
