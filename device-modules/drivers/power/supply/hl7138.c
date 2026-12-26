@@ -207,7 +207,7 @@ static const char *const hl7138_adc_name[HL7138_ADC_MAX] = {
 };
 
 static const char *const hl7138_type_name[] = {
-	"standalone", "slave", "master", "unknown",
+	"standalone", "standalone", "slave", "master",
 };
 
 /* I2C helpers with retry + wakeup guard */
@@ -1218,7 +1218,7 @@ static int hl7138_check_devinfo(struct hl7138_chip *chip)
 		return -ENODEV;
 
 	type_reg = i2c_smbus_read_byte_data(chip->client, HL7138_REG_STATUS_B);
-	chip->type = (type_reg >= 0) ? (type_reg & 0x03) : 3;
+	chip->type = (type_reg >= 0) ? ((type_reg >> 1) & 0x03) : 0;
 	dev_info(chip->dev, "%s rev(0x%02X), type(%s)\n", __func__,
 		 chip->rev, hl7138_type_name[chip->type & 0x03]);
 	return 0;
@@ -1311,12 +1311,15 @@ static int hl7138_i2c_probe(struct i2c_client *client)
 		return ret;
 	}
 
-	ret = hl7138_init_irq(chip);
-	if (ret < 0)
-		dev_err(chip->dev, "%s init irq fail(%d)\n", __func__, ret);
+	if (chip->type != 2) {
+		ret = hl7138_init_irq(chip);
+		if (ret < 0)
+			dev_err(chip->dev, "%s init irq fail(%d)\n", __func__, ret);
+	}
 
 	device_create_file(chip->dev, &dev_attr_show_reg);
-	device_init_wakeup(chip->dev, true);
+	if (chip->type != 2)
+		device_init_wakeup(chip->dev, true);
 
 	if (chip->chip_id == HL7139_DEVID)
 		hl7138_rfc_reset(chip->chg_dev);

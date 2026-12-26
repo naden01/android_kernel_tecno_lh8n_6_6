@@ -13,6 +13,7 @@
 #include "adapter_class.h"
 #include "charger_class.h"
 #include "prop_ta_class.h"
+#include "tran_common_class.h"
 #include "mtk_charger_algorithm_class.h"
 
 struct usb_switch_info {
@@ -145,7 +146,7 @@ static bool dv2_is_rfc_adapter(struct usb_switch_info *info)
 		if (!(s1 > 0 && s2 == 0 && s3 > 0 && s4 > 0))
 			return false;
 
-		usleep_range(1000, 1500);
+		msleep(100);
 	}
 
 	ret = prop_ta_device_get_min_voltage(rfc, &min_v);
@@ -178,12 +179,11 @@ static void tran_usb_switch_ctl(struct usb_switch_info *info, bool to_rfc)
 
 	if (!info->switch_built_in_ic || info->switch_built_in_ic_half)
 		usb_switch_pinctrl_select(info, true);
-	if (dvchg)
-		charger_dev_set_dp_dm(dvchg, 3, 3, true);
 
-	msleep(20);
-
-	for (retry = 1; retry <= 2; retry++) {
+	for (retry = 0; retry < 3; retry++) {
+		if (dvchg)
+			charger_dev_set_dp_dm(dvchg, 3, 3, true);
+		msleep(20);
 		is_rfc = dv2_is_rfc_adapter(info);
 		dev_info(info->dev, "retry_times = %d, is_rfc_adapter = %d\n",
 			 retry, is_rfc);
@@ -249,6 +249,13 @@ static void rfc_detected_work(struct work_struct *work)
 				tran_usb_switch_ctl(info, true);
 			}
 			info->rfc_online = info->rfc_dcp_ta ? 1 : 0;
+			{
+				struct tran_device *tdev = tran_get_by_name("adapter_control");
+				union com_propval tval = { .intval = info->rfc_online };
+
+				if (tdev)
+					tran_dev_set_prop(tdev, 0x15, &tval);
+			}
 			if (pe5) {
 				chg_alg_set_prop(pe5, ALG_IS_RFC_TA,
 						 info->rfc_dcp_ta ? 1 : 0);
@@ -258,7 +265,6 @@ static void rfc_detected_work(struct work_struct *work)
 				power_supply_changed(info->psy);
 		}
 	} else {
-		info->chg_in = true;
 		if (pe5) {
 			chg_alg_set_prop(pe5, ALG_IS_RFC_TA, 0);
 			chg_alg_set_prop(pe5, ALG_RFC_TA_DET_DONE, 1);
