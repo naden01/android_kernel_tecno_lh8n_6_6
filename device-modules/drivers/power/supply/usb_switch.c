@@ -145,7 +145,7 @@ static bool dv2_is_rfc_adapter(struct usb_switch_info *info)
 		if (!(s1 > 0 && s2 == 0 && s3 > 0 && s4 > 0))
 			return false;
 
-		msleep(100);
+		usleep_range(1000, 1500);
 	}
 
 	ret = prop_ta_device_get_min_voltage(rfc, &min_v);

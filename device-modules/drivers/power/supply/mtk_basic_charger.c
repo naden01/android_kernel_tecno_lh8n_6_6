@@ -615,6 +615,18 @@ static int do_algorithm(struct mtk_charger *info)
 
 	chr_err("%s is_basic:%d\n", __func__, is_basic);
 	if (is_basic != true) {
+		if (!info->alg[2]) {
+			alg = get_chg_alg_by_name("pe5");
+			if (alg) {
+				chr_err("get pe5 success (late)\n");
+				info->alg[2] = alg;
+				alg->config = info->config;
+				alg->alg_id = PE5_ID;
+				chg_alg_init_algo(alg);
+				register_chg_alg_notifier(alg, &info->chg_alg_nb);
+			}
+		}
+
 		is_basic = true;
 		for (i = 0; i < MAX_ALG_NO; i++) {
 			alg = info->alg[i];
