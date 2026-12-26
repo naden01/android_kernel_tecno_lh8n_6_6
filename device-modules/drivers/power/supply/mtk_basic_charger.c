@@ -618,12 +618,18 @@ static int do_algorithm(struct mtk_charger *info)
 		if (!info->alg[2]) {
 			alg = get_chg_alg_by_name("pe5");
 			if (alg) {
+				struct chg_alg_notify notify = {
+					.evt = EVT_PLUG_IN,
+					.value = 0,
+				};
+
 				chr_err("get pe5 success (late)\n");
 				info->alg[2] = alg;
 				alg->config = info->config;
 				alg->alg_id = PE5_ID;
 				chg_alg_init_algo(alg);
 				register_chg_alg_notifier(alg, &info->chg_alg_nb);
+				chg_alg_notifier_call(alg, &notify);
 			}
 		}
 

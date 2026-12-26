@@ -153,6 +153,9 @@ static int rfc_ta_read_device(struct rfc_info *ri, u8 cmd, u32 len, void *data)
 	usleep_range(800, 800);
 	mutex_unlock(&ri->suspend_lock);
 	pm_relax(ri->dev);
+	if (ret < 0)
+		dev_err(ri->dev, "%s cmd=0x%02x len=%u fail(%d)\n",
+			__func__, cmd, len, ret);
 	return ret < 0 ? ret : 0;
 }
 
@@ -198,6 +201,9 @@ static int rfc_ta_write_device(struct rfc_info *ri, u8 cmd, u32 len,
 	usleep_range(800, 800);
 	mutex_unlock(&ri->suspend_lock);
 	pm_relax(ri->dev);
+	if (ret < 0)
+		dev_err(ri->dev, "%s cmd=0x%02x len=%u fail(%d)\n",
+			__func__, cmd, len, ret);
 	return ret < 0 ? ret : 0;
 }
 
@@ -209,15 +215,20 @@ static int rfc_write_verify(struct rfc_info *ri, u8 cmd, u32 len,
 
 	for (i = 0; i < RFC_VERIFY_RETRIES; i++) {
 		ret = rfc_ta_write_device(ri, cmd, len, data);
-		if (ret < 0)
-			return ret;
+		if (ret < 0) {
+			udelay(20);
+			continue;
+		}
 		udelay(20);
 		ret = rfc_ta_read_device(ri, cmd, len, rb);
-		if (ret < 0)
-			return ret;
+		if (ret < 0) {
+			udelay(20);
+			continue;
+		}
 		if (memcmp(rb, data, len) == 0)
 			return 0;
 		ret = -EINVAL;
+		udelay(20);
 	}
 	return ret;
 }
@@ -556,11 +567,19 @@ static int rfc_prop_ta_set_voltage_current(struct prop_ta_classdev *cdev,
 {
 	struct rfc_info *ri = container_of(cdev, struct rfc_info, ta_cdev);
 	__le32 raw = cpu_to_le32(((ma & 0xffffU) << 16) | (mv & 0xffffU));
+	u8 mode = 0;
 	int ret;
 
+	dev_info(ri->dev, "%s %u %u\n", __func__, mv, ma);
 	mutex_lock(&ri->io_lock);
 	ret = rfc_write_verify(ri, RFC_CMD_SET_VI, 4, &raw);
 	mutex_unlock(&ri->io_lock);
+	if (ret == 0) {
+		mutex_lock(&ri->io_lock);
+		rfc_ta_read_device(ri, RFC_CMD_MODE, 1, &mode);
+		mutex_unlock(&ri->io_lock);
+		dev_info(ri->dev, "mode = 0x%02x\n", mode);
+	}
 	return ret;
 }
 
@@ -570,6 +589,7 @@ static int rfc_prop_ta_set_wdt(struct prop_ta_classdev *cdev, u32 ms)
 	__le16 raw = cpu_to_le16((u16)ms);
 	int ret;
 
+	dev_info(ri->dev, "%s %u\n", __func__, ms);
 	mutex_lock(&ri->io_lock);
 	ret = rfc_write_verify(ri, RFC_CMD_WDT, 2, &raw);
 	mutex_unlock(&ri->io_lock);
