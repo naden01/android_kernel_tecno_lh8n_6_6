@@ -35,6 +35,7 @@
 #define HL7138_REG_VBAT_REG		0x08
 #define HL7138_REG_IBAT_REG		0x0a
 #define HL7138_REG_VBUS_OVP		0x0b
+#define HL7138_REG_VIN_OVP		0x0c
 #define HL7138_REG_IIN_OCP		0x0e
 #define HL7138_REG_IIN_REG		0x10
 #define HL7138_REG_VBAT_IBAT_REG	0x11
@@ -97,6 +98,7 @@ struct hl7138_desc {
 	u32 vbatovp;
 	u32 ibatocp;
 	u32 vbusovp;
+	u32 vinovp;
 	u32 ibusocp;
 	u32 wdt;
 	u32 gpp_conf;
@@ -156,7 +158,8 @@ static const struct hl7138_desc hl7138_desc_defval = {
 	.chg_name = "divider_charger",
 	.vbatovp = 4350000,
 	.ibatocp = 8100000,
-	.vbusovp = 8900000,
+	.vbusovp = 12000000,
+	.vinovp = 11500000,
 	.ibusocp = 4250000,
 	.wdt = 500000,
 	.gpp_conf = 1,
@@ -328,6 +331,15 @@ static u8 hl7138_vbusovp_toreg(u32 uV)
 	return (uV - 3000000) / 1000000;
 }
 
+static u8 hl7138_vinovp_toreg(u32 uV)
+{
+	if (uV <= 10200000)
+		return 0;
+	if (uV >= 11700000)
+		return 15;
+	return (uV - 10200000) / 100000;
+}
+
 static u8 hl7138_ibusocp_toreg(u32 uA)
 {
 	if (uA <= 1000000)
@@ -405,6 +417,7 @@ static const struct hl7138_dtprop_u32 hl7138_dtprops_u32[] = {
 	{ "vbatovp",  offsetof(struct hl7138_desc, vbatovp),  0x08, 0, 0x3f, hl7138_vbatovp_toreg },
 	{ "ibatocp",  offsetof(struct hl7138_desc, ibatocp),  0x0a, 0, 0x3f, hl7138_ibatocp_toreg },
 	{ "vbusovp",  offsetof(struct hl7138_desc, vbusovp),  0x0b, 0, 0x0f, hl7138_vbusovp_toreg },
+	{ "vinovp",   offsetof(struct hl7138_desc, vinovp),   0x0c, 0, 0x0f, hl7138_vinovp_toreg },
 	{ "ibusocp",  offsetof(struct hl7138_desc, ibusocp),  0x0e, 0, 0x3f, hl7138_ibusocp_toreg },
 	{ "wdt",      offsetof(struct hl7138_desc, wdt),      0x14, 0, 0x07, hl7138_wdt_toreg },
 	{ "gpp_conf", offsetof(struct hl7138_desc, gpp_conf), 0x15, 0, 0x03, NULL },
@@ -689,6 +702,22 @@ static int __hl7138_init_chip(struct hl7138_chip *chip)
 	struct hl7138_desc *desc = chip->desc;
 	int i, ret;
 
+	ret = hl7138_update_bits(chip, HL7138_REG_I2C_TRANS, 0x01, 0x00);
+	if (ret < 0)
+		return ret;
+	ret = hl7138_update_bits(chip, 0x1a, 0xc0, 0xc0);
+	if (ret < 0)
+		return ret;
+	ret = hl7138_update_bits(chip, 0x16, 0x38, 0x38);
+	if (ret < 0)
+		return ret;
+	ret = hl7138_update_bits(chip, 0x16, 0x07, 0x07);
+	if (ret < 0)
+		return ret;
+	ret = hl7138_update_bits(chip, 0x12, 0x78, 0x00);
+	if (ret < 0)
+		return ret;
+
 	for (i = 0; i < ARRAY_SIZE(hl7138_dtprops_bool); i++) {
 		const struct hl7138_dtprop_bool *p = &hl7138_dtprops_bool[i];
 		bool val = *(bool *)((u8 *)desc + p->offset);
@@ -802,9 +831,9 @@ static int hl7138_set_ibusocp(struct charger_device *chg_dev, u32 uA)
 static int hl7138_set_vbusovp(struct charger_device *chg_dev, u32 uV)
 {
 	struct hl7138_chip *chip = charger_dev_get_drvdata(chg_dev);
-	u8 regv = hl7138_vbusovp_toreg(uV);
+	u8 regv = hl7138_vinovp_toreg(uV);
 
-	return hl7138_update_bits(chip, HL7138_REG_VBUS_OVP, 0x0f, regv);
+	return hl7138_update_bits(chip, HL7138_REG_VIN_OVP, 0x0f, regv);
 }
 
 static int hl7138_set_ibatocp(struct charger_device *chg_dev, u32 uA)
