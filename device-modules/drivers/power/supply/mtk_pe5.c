@@ -12,6 +12,7 @@
 #include <linux/of.h>
 #include <linux/platform_device.h>
 #include <linux/slab.h>
+#include <linux/thermal.h>
 #include <linux/wait.h>
 #include "mtk_charger_algorithm_class.h"
 #include "mtk_pe5.h"
@@ -136,6 +137,10 @@ static const struct pe50_algo_desc algo_desc_defval = {
 	.tswchg_level_def = {0, 0, 0, 5, 25, 55, 60, 65, 70},
 	.tswchg_curlmt = {-1, -1, -1, 200, 0, 200, 300, 400, -1},
 	.tswchg_recovery_area = 3,
+	.tpcb_level_def = {0, 0, 0, 0, 25, 41, 43, 44, 90},
+	.tpcb_curlmt = {0, 0, 0, 0, 0, 1300, 1900, 2400, -1},
+	.tpcb_recovery_area = 2,
+	.lcd_on_ita = 1800,
 	.ifod_threshold = 200,
 	.rsw_min = 20,
 	.ircmp_rbat = 40,
@@ -1033,31 +1038,59 @@ out:
  * 5. Battery's temperature
  * 6. Divider charger's temperature
  */
+static inline u32 pe50_sub_curlmt(u32 base, int curlmt, bool dual)
+{
+	u32 delta;
+
+	if (curlmt <= 0)
+		return base;
+	delta = dual ? (u32)curlmt * 2 : (u32)curlmt;
+	return (base > delta) ? (base - delta) : 0;
+}
+
 static inline int pe50_get_ita_lmt(struct pe50_algo_info *info)
 {
 	struct pe50_algo_data *data = info->data;
 	struct pe50_algo_desc *desc = info->desc;
 	u32 ita = data->ita_lmt;
+	bool dual = data->tried_dual_dvchg;
+	int vbat = 0;
 
 	mutex_lock(&data->ext_lock);
 	if (data->input_current_limit >= 0)
 		ita = min_t(u32, ita, data->input_current_limit);
 	if (data->ita_pwr_lmt > 0)
 		ita = min(ita, data->ita_pwr_lmt);
-	if (data->tried_dual_dvchg) {
-		ita = min(ita, data->ita_lmt - (2 * desc->tta_curlmt[data->tta_level]));
-		ita = min(ita, data->ita_lmt - (2 * desc->tbat_curlmt[data->tbat_level]));
-		ita = min(ita, data->ita_lmt - (2 * desc->tdvchg_curlmt[data->tdvchg_level]));
-	} else {
-		ita = min(ita, data->ita_lmt - desc->tta_curlmt[data->tta_level]);
-		ita = min(ita, data->ita_lmt - desc->tbat_curlmt[data->tbat_level]);
-		ita = min(ita, data->ita_lmt - desc->tdvchg_curlmt[data->tdvchg_level]);
+	ita = min(ita, pe50_sub_curlmt(data->ita_lmt,
+				       desc->tta_curlmt[data->tta_level], dual));
+	ita = min(ita, pe50_sub_curlmt(data->ita_lmt,
+				       desc->tbat_curlmt[data->tbat_level], dual));
+	ita = min(ita, pe50_sub_curlmt(data->ita_lmt,
+				       desc->tdvchg_curlmt[data->tdvchg_level], dual));
+	ita = min(ita, pe50_sub_curlmt(data->ita_lmt,
+				       desc->tpcb_curlmt[data->tpcb_level], dual));
+	if (desc->dv2_ffc_vbat[0] > 0 && desc->dv2_ffc_ibat[0] > 0 &&
+	    pe50_get_adc(info, PE50_ADCCHAN_VBAT, &vbat) == 0 && vbat > 0) {
+		while (data->ffc_stage < 4 &&
+		       desc->dv2_ffc_vbat[data->ffc_stage] > 0 &&
+		       vbat >= (int)desc->dv2_ffc_vbat[data->ffc_stage])
+			data->ffc_stage++;
+		while (data->ffc_stage > 0 &&
+		       vbat < (int)desc->dv2_ffc_vbat[data->ffc_stage - 1] - 50)
+			data->ffc_stage--;
+		if (desc->dv2_ffc_ibat[data->ffc_stage] > 0)
+			ita = min(ita, desc->dv2_ffc_ibat[data->ffc_stage]);
 	}
-	PE50_INFO("ita(org,tta,tbat,tdvchg,prlmt,throt)=%d(%d,%d,%d,%d,%d,%d)\n",
-		  ita, data->ita_lmt, desc->tta_curlmt[data->tta_level],
-		  desc->tbat_curlmt[data->tbat_level],
-		  desc->tdvchg_curlmt[data->tdvchg_level], data->ita_pwr_lmt,
-		  data->input_current_limit);
+	if (data->lcd_on && data->state == PE50_ALGO_CC_CV &&
+	    desc->lcd_on_ita > 0)
+		ita = min(ita, desc->lcd_on_ita);
+	PE50_DBG("ita(org,tta,tbat,tdvchg,tpcb,ffc,lcd,prlmt,throt)=%d(%d,%d,%d,%d,%d,%u,%d,%d,%d)\n",
+		 ita, data->ita_lmt, desc->tta_curlmt[data->tta_level],
+		 desc->tbat_curlmt[data->tbat_level],
+		 desc->tdvchg_curlmt[data->tdvchg_level],
+		 desc->tpcb_curlmt[data->tpcb_level],
+		 data->ffc_stage, data->lcd_on,
+		 data->ita_pwr_lmt, data->input_current_limit);
 	mutex_unlock(&data->ext_lock);
 	return ita;
 }
@@ -3483,61 +3516,67 @@ static bool pe50_check_thermal_level(struct pe50_algo_info *info,
 	 * does, not 6.6's loop until the level settles
 	 */
 	switch (*tdata->temp_level) {
-	case PE50_THERMAL_COLD:	//5
+	case PE50_THERMAL_COLD:
 		if (tdata->temp >=
-		    (tdata->temp_level_def[PE50_THERMAL_COLD] + 0))
-			*tdata->temp_level = PE50_THERMAL_VERY_COOL;	//>=5
+		    (tdata->temp_level_def[PE50_THERMAL_COLD] +
+		     (int)tdata->recovery_area))
+			*tdata->temp_level = PE50_THERMAL_VERY_COOL;
 		break;
-	case PE50_THERMAL_VERY_COOL:	//10
+	case PE50_THERMAL_VERY_COOL:
 		if (tdata->temp >=
-		    (tdata->temp_level_def[PE50_THERMAL_VERY_COOL] + 0))
-			*tdata->temp_level = PE50_THERMAL_COOL;	// >=10
+		    (tdata->temp_level_def[PE50_THERMAL_VERY_COOL] +
+		     (int)tdata->recovery_area))
+			*tdata->temp_level = PE50_THERMAL_COOL;
 		else if (tdata->temp <=
 			 tdata->temp_level_def[PE50_THERMAL_COLD] &&
 			 tdata->curlmt[PE50_THERMAL_COLD] > 0)
-			*tdata->temp_level = PE50_THERMAL_COLD;	// <= 5
+			*tdata->temp_level = PE50_THERMAL_COLD;
 		break;
-	case PE50_THERMAL_COOL:	//15
+	case PE50_THERMAL_COOL:
 		if (tdata->temp >=
-		    (tdata->temp_level_def[PE50_THERMAL_COOL] + 0))
-			*tdata->temp_level = PE50_THERMAL_NORMAL;	// >= 15
+		    (tdata->temp_level_def[PE50_THERMAL_COOL] +
+		     (int)tdata->recovery_area))
+			*tdata->temp_level = PE50_THERMAL_NORMAL;
 		else if (tdata->temp <=
 			 tdata->temp_level_def[PE50_THERMAL_VERY_COOL] &&
 			 tdata->curlmt[PE50_THERMAL_VERY_COOL] > 0)
-			*tdata->temp_level = PE50_THERMAL_VERY_COOL;	// <= 10
+			*tdata->temp_level = PE50_THERMAL_VERY_COOL;
 		break;
-	case PE50_THERMAL_NORMAL:	//25
+	case PE50_THERMAL_NORMAL:
 		if (tdata->temp >=
 		    tdata->temp_level_def[PE50_THERMAL_WARM] &&
 		    tdata->curlmt[PE50_THERMAL_WARM] > 0)
-			*tdata->temp_level = PE50_THERMAL_WARM;	// >=35
+			*tdata->temp_level = PE50_THERMAL_WARM;
 		else if (tdata->temp <=
 			 tdata->temp_level_def[PE50_THERMAL_COOL] &&
 			 tdata->curlmt[PE50_THERMAL_COOL] > 0)
-			*tdata->temp_level = PE50_THERMAL_COOL;	// <= 15
+			*tdata->temp_level = PE50_THERMAL_COOL;
 		break;
-	case PE50_THERMAL_WARM:	//35
+	case PE50_THERMAL_WARM:
 		if (tdata->temp <=
-		    (tdata->temp_level_def[PE50_THERMAL_WARM] - 0))
-			*tdata->temp_level = PE50_THERMAL_NORMAL;	// <= 35
+		    (tdata->temp_level_def[PE50_THERMAL_WARM] -
+		     (int)tdata->recovery_area))
+			*tdata->temp_level = PE50_THERMAL_NORMAL;
 		else if (tdata->temp >=
 			 tdata->temp_level_def[PE50_THERMAL_VERY_WARM] &&
 			 tdata->curlmt[PE50_THERMAL_VERY_WARM] > 0)
-			*tdata->temp_level = PE50_THERMAL_VERY_WARM;	// >=48
+			*tdata->temp_level = PE50_THERMAL_VERY_WARM;
 		break;
-	case PE50_THERMAL_VERY_WARM:	//48
+	case PE50_THERMAL_VERY_WARM:
 		if (tdata->temp <=
-		    (tdata->temp_level_def[PE50_THERMAL_VERY_WARM] - 0))
-			*tdata->temp_level = PE50_THERMAL_WARM;	// <= 48
+		    (tdata->temp_level_def[PE50_THERMAL_VERY_WARM] -
+		     (int)tdata->recovery_area))
+			*tdata->temp_level = PE50_THERMAL_WARM;
 		else if (tdata->temp >=
 			 tdata->temp_level_def[PE50_THERMAL_HOT] &&
 			 tdata->curlmt[PE50_THERMAL_HOT] > 0)
-			*tdata->temp_level = PE50_THERMAL_HOT;	// >= 58
+			*tdata->temp_level = PE50_THERMAL_HOT;
 		break;
-	case PE50_THERMAL_HOT:	//58
+	case PE50_THERMAL_HOT:
 		if (tdata->temp <=
-		    (tdata->temp_level_def[PE50_THERMAL_HOT] - 0))
-			*tdata->temp_level = PE50_THERMAL_VERY_WARM;	//<=58
+		    (tdata->temp_level_def[PE50_THERMAL_HOT] -
+		     (int)tdata->recovery_area))
+			*tdata->temp_level = PE50_THERMAL_VERY_WARM;
 		break;
 	default:
 		PE50_ERR("NO SUCH STATE\n");
@@ -3552,6 +3591,29 @@ static bool pe50_check_thermal_level(struct pe50_algo_info *info,
  * return false if battery's temperature is over maximum or under minimum
  * otherwise return true
  */
+static bool pe50_check_tpcb_level(struct pe50_algo_info *info,
+				  struct pe50_stop_info *sinfo)
+{
+	struct pe50_algo_data *data = info->data;
+	struct pe50_algo_desc *desc = info->desc;
+	struct thermal_zone_device *tz;
+	int temp_mc = 0;
+	struct pe50_thermal_data tdata = {
+		.name = "tpcb",
+		.temp_level_def = desc->tpcb_level_def,
+		.curlmt = desc->tpcb_curlmt,
+		.temp_level = &data->tpcb_level,
+		.recovery_area = desc->tpcb_recovery_area,
+	};
+
+	tz = thermal_zone_get_zone_by_name("mtktsAP");
+	if (IS_ERR_OR_NULL(tz) || thermal_zone_get_temp(tz, &temp_mc) < 0)
+		return true;
+
+	tdata.temp = temp_mc / 1000;
+	return pe50_check_thermal_level(&tdata);
+}
+
 static bool pe50_check_tbat_level(struct pe50_algo_info *info,
 				  struct pe50_stop_info *sinfo)
 {
@@ -3688,6 +3750,7 @@ static struct pe50_safety_check_fn_desc fn_descs[] = {
 	{pe50_check_vbatovp, true},
 	{pe50_check_ibatocp, true},
 	{pe50_check_tbat_level, false},
+	{pe50_check_tpcb_level, false},
 	{pe50_check_tta_level, false},
 	{pe50_check_tdvchg_level, false},
 	{pe50_check_tswchg_level, true},
@@ -3768,6 +3831,8 @@ static void pe50_algo_data_partial_reset(struct pe50_algo_info *info)
 	data->tta_level = PE50_THERMAL_NORMAL;
 	data->tdvchg_level = PE50_THERMAL_NORMAL;
 	data->tswchg_level = PE50_THERMAL_NORMAL;
+	data->tpcb_level = PE50_THERMAL_NORMAL;
+	data->ffc_stage = 0;
 	mutex_lock(&data->ext_lock);
 	data->input_current_limit = -1;
 	data->cv_limit = -1;
@@ -4602,6 +4667,7 @@ static const struct pe50_dtprop pe50_dtprops_u32[] = {
 	PE50_DT_VALPROP("vta_cap_min", vta_cap_min),
 	PE50_DT_VALPROP("vta_cap_max", vta_cap_max),
 	PE50_DT_VALPROP("ita_cap_min", ita_cap_min),
+	PE50_DT_VALPROP("lcd_on_ita", lcd_on_ita),
 };
 
 static const struct pe50_dtprop pe50_dtprops_u32_array[] = {
@@ -4609,6 +4675,8 @@ static const struct pe50_dtprop pe50_dtprops_u32_array[] = {
 	PE50_DT_VALPROP_ARR("rcable_level", rcable_level, PE50_RCABLE_MAX),
 	PE50_DT_VALPROP_ARR("ita_level_dual", ita_level_dual, PE50_RCABLE_MAX),
 	PE50_DT_VALPROP_ARR("rcable_level_dual", rcable_level_dual, PE50_RCABLE_MAX),
+	PE50_DT_VALPROP_ARR("dv2_ffc_vbat", dv2_ffc_vbat, 5),
+	PE50_DT_VALPROP_ARR("dv2_ffc_ibat", dv2_ffc_ibat, 5),
 };
 
 static const struct pe50_dtprop pe50_dtprops_s32_array[] = {
@@ -4620,6 +4688,8 @@ static const struct pe50_dtprop pe50_dtprops_s32_array[] = {
 	PE50_DT_VALPROP_ARR("tdvchg_curlmt", tdvchg_curlmt, PE50_THERMAL_MAX),
 	PE50_DT_VALPROP_ARR("tswchg_level_def", tswchg_level_def, PE50_THERMAL_MAX),
 	PE50_DT_VALPROP_ARR("tswchg_curlmt", tswchg_curlmt, PE50_THERMAL_MAX),
+	PE50_DT_VALPROP_ARR("tpcb_level_def", tpcb_level_def, PE50_THERMAL_MAX),
+	PE50_DT_VALPROP_ARR("tpcb_curlmt", tpcb_curlmt, PE50_THERMAL_MAX),
 };
 
 static int pe50_parse_dt(struct pe50_algo_info *info)
@@ -4689,6 +4759,38 @@ static int pe50_parse_dt(struct pe50_algo_info *info)
 	return 0;
 }
 
+static void pe50_lcd_on_work_fn(struct work_struct *work)
+{
+	struct pe50_algo_data *data =
+		container_of(work, struct pe50_algo_data, lcd_on_work.work);
+
+	mutex_lock(&data->ext_lock);
+	data->lcd_on = true;
+	mutex_unlock(&data->ext_lock);
+}
+
+static int pe50_disp_notifier_cb(struct notifier_block *nb,
+				 unsigned long event, void *v)
+{
+	struct pe50_algo_data *data =
+		container_of(nb, struct pe50_algo_data, disp_nb);
+	int blank;
+
+	if (!v || event != MTK_DISP_EVENT_BLANK)
+		return NOTIFY_OK;
+
+	blank = *(int *)v;
+	if (blank == MTK_DISP_BLANK_UNBLANK) {
+		schedule_delayed_work(&data->lcd_on_work, msecs_to_jiffies(60000));
+	} else if (blank == MTK_DISP_BLANK_POWERDOWN) {
+		cancel_delayed_work(&data->lcd_on_work);
+		mutex_lock(&data->ext_lock);
+		data->lcd_on = false;
+		mutex_unlock(&data->ext_lock);
+	}
+	return NOTIFY_OK;
+}
+
 static int pe50_probe(struct platform_device *pdev)
 {
 	int ret;
@@ -4743,6 +4845,9 @@ static int pe50_probe(struct platform_device *pdev)
 /*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 start*/
 	INIT_DELAYED_WORK(&info->xm_monitor_flash_chg_statue_work, xm_monitor_flash_chg_statue_work);
 /*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 end*/
+	INIT_DELAYED_WORK(&data->lcd_on_work, pe50_lcd_on_work_fn);
+	data->disp_nb.notifier_call = pe50_disp_notifier_cb;
+	mtk_disp_notifier_register("pe50_disp", &data->disp_nb);
 	dev_info(info->dev, "%s successfully\n", __func__);
 	return 0;
       err:
@@ -4760,6 +4865,8 @@ static int pe50_remove(struct platform_device *pdev)
 
 	if (info) {
 		data = info->data;
+		mtk_disp_notifier_unregister(&data->disp_nb);
+		cancel_delayed_work_sync(&data->lcd_on_work);
 		atomic_set(&data->stop_thread, 1);
 		pe50_wakeup_algo_thread(data);
 		kthread_stop(data->task);

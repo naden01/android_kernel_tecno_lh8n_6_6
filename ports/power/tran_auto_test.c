@@ -7,6 +7,7 @@
 #include <linux/of.h>
 #include <linux/power_supply.h>
 #include <linux/mutex.h>
+#include "mtk_charger_algorithm_class.h"
 
 struct tran_auto_test_data {
 	struct device *dev;
@@ -103,6 +104,32 @@ static const struct power_supply_desc tran_test_psy_desc = {
 	.property_is_writeable = tran_prop_is_writeable,
 };
 
+static ssize_t ta_power_show(struct device *dev,
+			     struct device_attribute *attr, char *buf)
+{
+	struct chg_alg_device *pe5;
+	struct power_supply *usb_sw_psy;
+	union power_supply_propval pval = { 0 };
+	int power = 0;
+
+	pe5 = get_chg_alg_by_name("pe5");
+	if (pe5 && chg_alg_is_algo_running(pe5)) {
+		usb_sw_psy = power_supply_get_by_name("usb_switch");
+		if (usb_sw_psy) {
+			if (power_supply_get_property(usb_sw_psy,
+					POWER_SUPPLY_PROP_ONLINE, &pval) == 0 &&
+			    pval.intval > 0)
+				power = 65;
+			power_supply_put(usb_sw_psy);
+		}
+		if (!power)
+			power = 45;
+	}
+	return sprintf(buf, "%d\n", power);
+}
+
+static DEVICE_ATTR_RO(ta_power);
+
 static int tran_test_probe(struct platform_device *pdev)
 {
 	struct tran_auto_test_data *tat;
@@ -124,6 +151,8 @@ static int tran_test_probe(struct platform_device *pdev)
 		dev_warn(&pdev->dev, "power_supply_register failed: %ld\n",
 			 PTR_ERR(tat->psy));
 		tat->psy = NULL;
+	} else {
+		device_create_file(&tat->psy->dev, &dev_attr_ta_power);
 	}
 
 	dev_info(&pdev->dev, "tran_auto_test probed\n");
@@ -132,6 +161,10 @@ static int tran_test_probe(struct platform_device *pdev)
 
 static int tran_test_remove(struct platform_device *pdev)
 {
+	struct tran_auto_test_data *tat = platform_get_drvdata(pdev);
+
+	if (tat && tat->psy)
+		device_remove_file(&tat->psy->dev, &dev_attr_ta_power);
 	return 0;
 }
 

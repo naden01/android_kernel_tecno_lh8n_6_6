@@ -1089,6 +1089,196 @@ static ssize_t ta_type_show(struct device *dev, struct device_attribute *attr,
 static DEVICE_ATTR_RO(ta_type);
 
 
+static int adapter_capacity_override;
+
+static ssize_t adapter_capacity_show(struct device *dev,
+				     struct device_attribute *attr, char *buf)
+{
+	int i = 0, cap = adapter_capacity_override;
+	struct mtk_charger *pinfo = dev->driver_data;
+	struct chg_alg_device *alg = NULL;
+	struct power_supply *usb_sw_psy;
+	union power_supply_propval pval = { 0 };
+
+	if (!pinfo)
+		return sprintf(buf, "0\n");
+
+	if (!cap) {
+		for (i = 0; i < MAX_ALG_NO; i++) {
+			alg = pinfo->alg[i];
+			if (!alg || !chg_alg_is_algo_running(alg))
+				continue;
+			if (alg->alg_id == PE5_ID || alg->alg_id == PE5P_ID) {
+				usb_sw_psy = power_supply_get_by_name("usb_switch");
+				if (usb_sw_psy) {
+					if (power_supply_get_property(usb_sw_psy,
+							POWER_SUPPLY_PROP_ONLINE, &pval) == 0 &&
+					    pval.intval > 0)
+						cap = 68;
+					power_supply_put(usb_sw_psy);
+				}
+				if (!cap)
+					cap = 45;
+				break;
+			}
+			cap = 18;
+			break;
+		}
+	}
+
+	return sprintf(buf, "%d\n", cap);
+}
+
+static ssize_t adapter_capacity_store(struct device *dev,
+				      struct device_attribute *attr,
+				      const char *buf, size_t size)
+{
+	int val = 0;
+
+	if (kstrtoint(buf, 10, &val) < 0)
+		return -EINVAL;
+	adapter_capacity_override = val;
+	return size;
+}
+
+static DEVICE_ATTR_RW(adapter_capacity);
+
+static ssize_t Charger_Type_show(struct device *dev,
+				 struct device_attribute *attr, char *buf)
+{
+	struct mtk_charger *pinfo = dev->driver_data;
+
+	return sprintf(buf, "%d\n", pinfo ? pinfo->chr_type : 0);
+}
+
+static DEVICE_ATTR_RO(Charger_Type);
+
+static ssize_t pd_type_show(struct device *dev,
+			    struct device_attribute *attr, char *buf)
+{
+	struct mtk_charger *pinfo = dev->driver_data;
+	int type = 0;
+
+	if (pinfo && pinfo->select_adapter)
+		type = adapter_dev_get_property(pinfo->select_adapter, CAP_TYPE);
+	return sprintf(buf, "%d\n", type);
+}
+
+static DEVICE_ATTR_RO(pd_type);
+
+static ssize_t battery_health_level_show(struct device *dev,
+					 struct device_attribute *attr,
+					 char *buf)
+{
+	struct mtk_charger *pinfo = dev->driver_data;
+	union power_supply_propval full = { .intval = 0 };
+	union power_supply_propval design = { .intval = 5000000 };
+	int pct = 100;
+	int level;
+
+	if (pinfo) {
+		if (!pinfo->bat_psy)
+			pinfo->bat_psy = power_supply_get_by_name("battery");
+		if (pinfo->bat_psy) {
+			power_supply_get_property(pinfo->bat_psy,
+				POWER_SUPPLY_PROP_CHARGE_FULL, &full);
+			power_supply_get_property(pinfo->bat_psy,
+				POWER_SUPPLY_PROP_CHARGE_FULL_DESIGN, &design);
+			if (design.intval > 0 && full.intval > 0)
+				pct = clamp_val((int)((s64)full.intval * 100 / design.intval), 0, 100);
+		}
+	}
+	level = (pct >= 80) ? 0 : (pct >= 60 ? 1 : 2);
+	return sprintf(buf, "%d\n", level);
+}
+
+static DEVICE_ATTR_RO(battery_health_level);
+
+static ssize_t ffc_status_cv_show(struct device *dev,
+				  struct device_attribute *attr, char *buf)
+{
+	return sprintf(buf, "0\n");
+}
+
+static DEVICE_ATTR_RO(ffc_status_cv);
+
+static ssize_t sw_ovp_threshold_show(struct device *dev,
+				     struct device_attribute *attr, char *buf)
+{
+	struct mtk_charger *pinfo = dev->driver_data;
+
+	return sprintf(buf, "%d\n", pinfo ? pinfo->data.max_charger_voltage : 0);
+}
+
+static ssize_t sw_ovp_threshold_store(struct device *dev,
+				      struct device_attribute *attr,
+				      const char *buf, size_t size)
+{
+	struct mtk_charger *pinfo = dev->driver_data;
+	int val = 0;
+
+	if (!pinfo || kstrtoint(buf, 10, &val) < 0)
+		return -EINVAL;
+	pinfo->data.max_charger_voltage = val;
+	return size;
+}
+
+static DEVICE_ATTR_RW(sw_ovp_threshold);
+
+static ssize_t tran_aichg_disable_charger_show(struct device *dev,
+					       struct device_attribute *attr,
+					       char *buf)
+{
+	struct mtk_charger *pinfo = dev->driver_data;
+
+	return sprintf(buf, "%d\n", (pinfo && pinfo->disable_charger) ? 1 : 0);
+}
+
+static ssize_t tran_aichg_disable_charger_store(struct device *dev,
+						struct device_attribute *attr,
+						const char *buf, size_t size)
+{
+	struct mtk_charger *pinfo = dev->driver_data;
+	int val = 0;
+
+	if (!pinfo || kstrtoint(buf, 10, &val) < 0)
+		return -EINVAL;
+	pinfo->disable_charger = !!val;
+	_wake_up_charger(pinfo);
+	return size;
+}
+
+static DEVICE_ATTR_RW(tran_aichg_disable_charger);
+
+static bool bypass_charger_en;
+static int mtk_charger_force_disable_power_path(struct mtk_charger *info,
+	int idx, bool disable);
+
+static ssize_t bypass_charger_show(struct device *dev,
+				   struct device_attribute *attr, char *buf)
+{
+	return sprintf(buf, "%d\n", bypass_charger_en ? 1 : 0);
+}
+
+static ssize_t bypass_charger_store(struct device *dev,
+				    struct device_attribute *attr,
+				    const char *buf, size_t size)
+{
+	struct mtk_charger *pinfo = dev->driver_data;
+	int val = 0;
+
+	if (!pinfo || kstrtoint(buf, 10, &val) < 0)
+		return -EINVAL;
+
+	bypass_charger_en = !!val;
+	mtk_charger_force_disable_power_path(pinfo, CHG1_SETTING,
+					     bypass_charger_en);
+	_wake_up_charger(pinfo);
+	return size;
+}
+
+static DEVICE_ATTR_RW(bypass_charger);
+
 static ssize_t Pump_Express_show(struct device *dev,
 				 struct device_attribute *attr, char *buf)
 {
@@ -3705,6 +3895,38 @@ static int mtk_charger_setup_files(struct platform_device *pdev)
 		goto _out;
 
 	ret = device_create_file(&(pdev->dev), &dev_attr_Pump_Express);
+	if (ret)
+		goto _out;
+
+	ret = device_create_file(&(pdev->dev), &dev_attr_adapter_capacity);
+	if (ret)
+		goto _out;
+
+	ret = device_create_file(&(pdev->dev), &dev_attr_bypass_charger);
+	if (ret)
+		goto _out;
+
+	ret = device_create_file(&(pdev->dev), &dev_attr_Charger_Type);
+	if (ret)
+		goto _out;
+
+	ret = device_create_file(&(pdev->dev), &dev_attr_pd_type);
+	if (ret)
+		goto _out;
+
+	ret = device_create_file(&(pdev->dev), &dev_attr_battery_health_level);
+	if (ret)
+		goto _out;
+
+	ret = device_create_file(&(pdev->dev), &dev_attr_ffc_status_cv);
+	if (ret)
+		goto _out;
+
+	ret = device_create_file(&(pdev->dev), &dev_attr_sw_ovp_threshold);
+	if (ret)
+		goto _out;
+
+	ret = device_create_file(&(pdev->dev), &dev_attr_tran_aichg_disable_charger);
 	if (ret)
 		goto _out;
 
