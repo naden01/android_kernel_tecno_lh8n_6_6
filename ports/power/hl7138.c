@@ -148,6 +148,7 @@ struct hl7138_chip {
 	int chip_id;
 	bool force_adc_en;
 	bool stop_thread;
+	bool i2c_trans_locked;
 	u8 sf_regs[5];
 };
 
@@ -244,6 +245,23 @@ static int __hl7138_i2c_write_block(struct hl7138_chip *chip, u8 reg, u8 len, co
 	}
 	dev_err(chip->dev, "%s I2CW[0x%02X] = 0x%02X fail\n",
 		"__hl7138_i2c_write8", reg, data[0]);
+	return ret;
+}
+
+static int __hl7138_i2c_write8_locked(struct hl7138_chip *chip, u8 reg, u8 val)
+{
+	int i, ret = 0;
+
+	for (i = 0; i < 5; i++) {
+		pm_stay_awake(chip->dev);
+		ret = i2c_smbus_write_i2c_block_data(chip->client, reg, 1, &val);
+		pm_relax(chip->dev);
+		if (ret >= 0)
+			return 0;
+		usleep_range(10, 15);
+	}
+	dev_err(chip->dev, "%s I2CW[0x%02X] = 0x%02X fail\n",
+		"__hl7138_i2c_write8", reg, val);
 	return ret;
 }
 
@@ -1052,8 +1070,23 @@ static int hl7138_get_dp_dm(struct charger_device *chg_dev, bool dp)
 static int hl7138_i2c_trans(struct charger_device *chg_dev, bool en)
 {
 	struct hl7138_chip *chip = charger_dev_get_drvdata(chg_dev);
+	u8 val;
+	int ret;
 
-	return hl7138_i2c_write8(chip, HL7138_REG_I2C_TRANS, en ? 0xfe : 0xfa);
+	if (en) {
+		val = hl7138_usb_switch_built_in_ic_half() ? 0xfa : 0xfe;
+		mutex_lock(&chip->io_lock);
+		ret = __hl7138_i2c_write8_locked(chip, HL7138_REG_I2C_TRANS, val);
+		chip->i2c_trans_locked = true;
+	} else {
+		if (!chip->i2c_trans_locked)
+			mutex_lock(&chip->io_lock);
+		ret = __hl7138_i2c_write8_locked(chip, HL7138_REG_I2C_TRANS, 0xfa);
+		chip->i2c_trans_locked = false;
+		mutex_unlock(&chip->io_lock);
+	}
+	udelay(100);
+	return ret;
 }
 
 static int hl7138_kick_wdt(struct charger_device *chg_dev)
