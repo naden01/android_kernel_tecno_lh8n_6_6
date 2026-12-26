@@ -1106,7 +1106,7 @@ static int hl7138_i2c_trans(struct charger_device *chg_dev, bool en)
 	int ret;
 
 	if (en) {
-		val = 0xfe;
+		val = hl7138_usb_switch_built_in_ic_half() ? 0xfa : 0xfe;
 		mutex_lock(&chip->io_lock);
 		ret = __hl7138_i2c_write8_locked(chip, HL7138_REG_I2C_TRANS, val);
 		chip->i2c_trans_locked = true;
