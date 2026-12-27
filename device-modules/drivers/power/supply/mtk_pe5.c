@@ -46,7 +46,7 @@ int pe50_get_log_level(void)
 #define MS_TO_NS(msec)		((msec) * (NSEC_PER_MSEC))
 
 /* Parameters */
-#define PE50_VTA_INIT		5000	/* mV */
+#define PE50_VTA_INIT		5300	/* mV */
 #define PE50_ITA_INIT		3000	/* mA */
 #define PE50_TA_WDT_MIN		10000	/* ms */
 #define PE50_VTA_GAP_MIN	200	/* mV */
@@ -2033,10 +2033,6 @@ static int pe50_algo_init_with_ta_cv(struct pe50_algo_info *info)
 	struct pe50_algo_data *data = info->data;
 	struct pe50_algo_desc *desc = info->desc;
 	struct pe50_ta_auth_data *auth_data = &data->ta_auth_data;
-	u32 rcable_retry_level = (data->is_dvchg_exist[PE50_DVCHG_SLAVE] &&
-				  !data->tried_dual_dvchg) ?
-				  desc->rcable_level_dual[PE50_RCABLE_NORMAL] :
-				  desc->rcable_level[PE50_RCABLE_NORMAL];
 	struct pe50_stop_info sinfo = {
 		.reset_ta = true,
 		.hardreset_ta = false,
@@ -2054,12 +2050,6 @@ static int pe50_algo_init_with_ta_cv(struct pe50_algo_info *info)
 		goto err;
 	}
 
-	ret = pe50_hal_enable_hz(info->alg, CHG1, false);
-	if (ret < 0) {
-		PE50_ERR("disable swchg hz fail(%d)\n", ret);
-		goto err;
-	}
-
 	/* Check VBAT after disabling CHG_EN and before enabling HZ */
 	for (i = 0; i < avg_times; i++) {
 		ret = pe50_get_adc(info, PE50_ADCCHAN_VBAT, &vbat);
@@ -2072,18 +2062,6 @@ static int pe50_algo_init_with_ta_cv(struct pe50_algo_info *info)
 	vbat_avg = precise_div(vbat_avg, avg_times);
 	data->zcv = vbat_avg;
 	PE50_INFO("avg(vbat):(%d)\n", vbat_avg);
-
-	ret = pe50_calculate_rcable_by_swchg(info);
-	if (ret < 0) {
-		PE50_ERR("calculate rcable by swchg fail(%d)\n", ret);
-		goto err;
-	}
-	if (data->r_cable_by_swchg > rcable_retry_level) {
-		PE50_INFO("rcable(%d) is worse than normal(%d)\n",
-			  data->r_cable_by_swchg, rcable_retry_level);
-		if (data->err_retry_cnt < PE50_INIT_RETRY_MAX)
-			goto err;
-	}
 
 	ret = pe50_get_adc(info, PE50_ADCCHAN_VBUS, &vbus);
 	if (ret < 0) {
