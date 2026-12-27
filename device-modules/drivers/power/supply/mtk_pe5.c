@@ -2769,10 +2769,11 @@ static int pe50_algo_ss_dvchg_with_ta_cv(struct pe50_algo_info *info)
 		goto out;
 	}
 
-	/* Turn on slave dvchg if ita_measure >= idvchg_ss_init */
+	/* Turn on slave dvchg if ita_measure >= min(idvchg_ss_init, 2 * idvchg_term) */
 	if (data->is_dvchg_exist[PE50_DVCHG_SLAVE] && !data->tried_dual_dvchg &&
-	    data->ita_measure >= desc->idvchg_ss_init &&
-	    data->idvchg_cc <= pe50_get_ita_lmt(info)) {
+	    !data->is_dvchg_en[PE50_DVCHG_SLAVE] &&
+	    data->ita_measure >= min_t(u32, desc->idvchg_ss_init,
+				       2 * data->idvchg_term)) {
 		PE50_INFO("try dual dvchg\n");
 		data->tried_dual_dvchg = true;
 /*N17 code for HQ-307853 by xm tianye9 at 2023/07/17 start*/
