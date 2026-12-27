@@ -30,7 +30,7 @@
 #define RFC_CMD_WDT		0xb3
 
 #define RFC_CRC8_POLY		0x07
-#define RFC_I2C_RETRIES		10
+#define RFC_I2C_RETRIES		5
 #define RFC_VERIFY_RETRIES	5
 
 static u8 rfc_crc8(const u8 *buf, size_t len)
@@ -120,10 +120,8 @@ static int rfc_ta_read_device(struct rfc_info *ri, u8 cmd, u32 len, void *data)
 			ret = -EINVAL;
 			break;
 		}
-		if (dvchg) {
+		if (dvchg)
 			charger_dev_i2c_trans(dvchg, true);
-			usleep_range(300, 500);
-		}
 
 		tx[0] = cmd;
 		tx[1] = rfc_crc8(tx, 1);
@@ -182,10 +180,8 @@ static int rfc_ta_write_device(struct rfc_info *ri, u8 cmd, u32 len,
 			ret = -EINVAL;
 			break;
 		}
-		if (dvchg) {
+		if (dvchg)
 			charger_dev_i2c_trans(dvchg, true);
-			usleep_range(300, 500);
-		}
 
 		tx[0] = cmd;
 		tx[1] = (u8)len;

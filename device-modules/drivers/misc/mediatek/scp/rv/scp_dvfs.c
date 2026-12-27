@@ -2147,8 +2147,10 @@ static int __init mt_scp_dts_get_cali_hw_regs(struct device_node *node,
 	/* find the version of ulposc calibration algorithm */
 	ret = of_property_read_u32(node, PROPNAME_U2_CALI_ALG_VER,
 		&cali_hw->cali_alg_ver);
-	if (ret)
+	if (ret) {
 		cali_hw->cali_alg_ver = U2_CALI_ALG_V0; /* as default version */
+		ret = 0;
+	}
 	if (cali_hw->cali_alg_ver >= U2_CALI_ALG_MAX) {
 		pr_notice("[%s] Unknown cali algorithm: %u\n",
 				__func__, g_dvfs_dev.ulposc_hw.cali_alg_ver);

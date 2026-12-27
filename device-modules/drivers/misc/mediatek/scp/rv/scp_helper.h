@@ -429,6 +429,8 @@ static inline uint64_t scp_lpm_req_infra(void)
 {
 	struct arm_smccc_res res;
 
+	if (!scpreg.secure_dump)
+		return 0;
 	arm_smccc_smc(MTK_SIP_TINYSYS_SCP_CONTROL,
 			MTK_TINYSYS_SCP_KERNEL_OP_INFRA_REQ,
 			0, 0, 0, 0, 0, 0, &res);
@@ -439,6 +441,8 @@ static inline uint64_t scp_lpm_rel_infra(void)
 {
 	struct arm_smccc_res res;
 
+	if (!scpreg.secure_dump)
+		return 0;
 	arm_smccc_smc(MTK_SIP_TINYSYS_SCP_CONTROL,
 			MTK_TINYSYS_SCP_KERNEL_OP_INFRA_REL,
 			0, 0, 0, 0, 0, 0, &res);
@@ -449,6 +453,8 @@ static inline uint64_t scp_lpm_req_dram(void)
 {
 	struct arm_smccc_res res;
 
+	if (!scpreg.secure_dump)
+		return 0;
 	arm_smccc_smc(MTK_SIP_TINYSYS_SCP_CONTROL,
 			MTK_TINYSYS_SCP_KERNEL_OP_DRAM_REQ,
 			0, 0, 0, 0, 0, 0, &res);
@@ -459,6 +465,8 @@ static inline uint64_t scp_lpm_rel_dram(void)
 {
 	struct arm_smccc_res res;
 
+	if (!scpreg.secure_dump)
+		return 0;
 	arm_smccc_smc(MTK_SIP_TINYSYS_SCP_CONTROL,
 			MTK_TINYSYS_SCP_KERNEL_OP_DRAM_REL,
 			0, 0, 0, 0, 0, 0, &res);
@@ -469,6 +477,8 @@ static inline uint64_t scp_smc_awake_ctrl(uint8_t awakeStatus)
 {
 	struct arm_smccc_res res;
 
+	if (!scpreg.secure_dump)
+		return 0;
 	arm_smccc_smc(MTK_SIP_TINYSYS_SCP_CONTROL,
 			MTK_TINYSYS_SCP_KERNEL_OP_AWAKE_CTRL,
 			awakeStatus, 0, 0, 0, 0, 0, &res);
