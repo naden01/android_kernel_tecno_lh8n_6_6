@@ -3323,7 +3323,7 @@ static bool pe50_check_eoc(struct pe50_algo_info *info,
 static bool pe50_check_ta_status(struct pe50_algo_info *info,
 				 struct pe50_stop_info *sinfo)
 {
-	int ret;
+	int ret = -EIO, retry;
 	struct pe50_ta_status status;
 	struct pe50_algo_data *data = info->data;
 	struct pe50_algo_desc *desc = info->desc;
@@ -3331,7 +3331,12 @@ static bool pe50_check_ta_status(struct pe50_algo_info *info,
 
 	if (!auth_data->support_status)
 		return desc->allow_not_check_ta_status;
-	ret = pe50_hal_get_ta_status(info->alg, &status);
+	for (retry = 0; retry < 3; retry++) {
+		ret = pe50_hal_get_ta_status(info->alg, &status);
+		if (ret >= 0)
+			break;
+		msleep(50);
+	}
 	if (ret < 0) {
 		PE50_ERR("get ta status fail(%d)\n", ret);
 		goto err;
@@ -3653,7 +3658,7 @@ static bool pe50_check_tbat_level(struct pe50_algo_info *info,
 static bool pe50_check_tta_level(struct pe50_algo_info *info,
 				 struct pe50_stop_info *sinfo)
 {
-	int ret;
+	int ret = -EIO, retry;
 	struct pe50_algo_data *data = info->data;
 	struct pe50_algo_desc *desc = info->desc;
 	struct pe50_ta_auth_data *auth_data = &data->ta_auth_data;
@@ -3669,11 +3674,15 @@ static bool pe50_check_tta_level(struct pe50_algo_info *info,
 	if (!auth_data->support_status)
 		return desc->allow_not_check_ta_status;
 
-	ret = pe50_hal_get_ta_status(info->alg, &status);
+	for (retry = 0; retry < 3; retry++) {
+		ret = pe50_hal_get_ta_status(info->alg, &status);
+		if (ret >= 0)
+			break;
+		msleep(50);
+	}
 	if (ret < 0) {
 		PE50_ERR("get tta fail(%d)\n", ret);
-		sinfo->hardreset_ta = true;
-		return false;
+		return true;
 	}
 
 	tdata.temp = status.temperature;
