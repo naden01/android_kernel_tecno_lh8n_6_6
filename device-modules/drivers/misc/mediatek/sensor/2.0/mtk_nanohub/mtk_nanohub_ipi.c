@@ -58,6 +58,8 @@ static int ipi_txrx_bufs(struct ipi_transfer *t)
 			pr_err("IPI_SENSOR send fail\n");
 			return -1;
 		}
+		if (status == SCP_IPI_NOT_READY)
+			return -1;
 		if (status == SCP_IPI_BUSY) {
 			if (retry++ == 1000) {
 				pr_err("IPI_SENSOR send retry fail\n");

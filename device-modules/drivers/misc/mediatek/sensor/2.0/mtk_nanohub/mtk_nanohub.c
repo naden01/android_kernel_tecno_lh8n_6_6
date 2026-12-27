@@ -886,6 +886,8 @@ static int mtk_nanohub_send_timestamp_to_hub(void)
 		pr_err("rtc_compensation_suspend suspend,drop time sync\n");
 		return 0;
 	}
+	if (!is_scp_ready(SCP_A_ID))
+		return 0;
 
 	__pm_stay_awake(device->time_sync_wakeup_src);
 	err = mtk_nanohub_send_timestamp_wake_locked();

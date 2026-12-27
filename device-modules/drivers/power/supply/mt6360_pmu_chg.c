@@ -1525,9 +1525,8 @@ static int mt6360_set_cv(struct charger_device *chg_dev, u32 uV)
 				  data << MT6360_VOREG_SHFT);
 }
 
-static int mt6360_get_cv(struct charger_device *chg_dev, u32 *uV)
+static int __mt6360_get_cv(struct mt6360_chg_info *mci, u32 *uV)
 {
-	struct mt6360_chg_info *mci = charger_get_data(chg_dev);
 	int ret = 0;
 	unsigned int regval, value;
 
@@ -1539,7 +1538,14 @@ static int mt6360_get_cv(struct charger_device *chg_dev, u32 *uV)
 				     regval, &value);
 	if (!ret)
 		*uV = value;
-	return 0;
+	return ret;
+}
+
+static int mt6360_get_cv(struct charger_device *chg_dev, u32 *uV)
+{
+	struct mt6360_chg_info *mci = charger_get_data(chg_dev);
+
+	return __mt6360_get_cv(mci, uV);
 }
 
 static int mt6360_set_aicr(struct charger_device *chg_dev, u32 uA)
@@ -2133,9 +2139,9 @@ static int mt6360_get_tchg(struct charger_device *chg_dev,
 				"%s: failed, ret = %d\n", __func__, ret);
 			return ret;
 		}
-	} while (temp_jc >= 120 && (retry_cnt--) > 0);
+	} while ((temp_jc >= 120 || temp_jc <= -40) && (retry_cnt--) > 0);
 	mutex_lock(&mci->tchg_lock);
-	if (temp_jc >= 120)
+	if (temp_jc >= 120 || temp_jc <= -40)
 		temp_jc = mci->tchg;
 	else
 		mci->tchg = temp_jc;
@@ -3369,6 +3375,14 @@ static int mt6360_charger_get_property(struct power_supply *psy,
 			break;
 		}
 		break;
+	case POWER_SUPPLY_PROP_CONSTANT_CHARGE_VOLTAGE: {
+		u32 cv = 0;
+
+		ret = __mt6360_get_cv(mci, &cv);
+		if (!ret)
+			val->intval = cv;
+		break;
+	}
 	default:
 		ret = -ENODATA;
 	}
@@ -3418,6 +3432,7 @@ static enum power_supply_property mt6360_charger_properties[] = {
 	POWER_SUPPLY_PROP_TYPE,
 	POWER_SUPPLY_PROP_USB_TYPE,
 	POWER_SUPPLY_PROP_CURRENT_MAX,
+	POWER_SUPPLY_PROP_CONSTANT_CHARGE_VOLTAGE,
 };
 
 static const struct power_supply_desc mt6360_charger_desc = {
@@ -3602,7 +3617,7 @@ static int mt6360_pmu_chg_probe(struct platform_device *pdev)
 	mutex_init(&mci->chgdet_lock);
 	mutex_init(&mci->tchg_lock);
 	mutex_init(&mci->ichg_lock);
-	mci->tchg = 0;
+	mci->tchg = 25;
 	mci->ichg = 2000000;
 	mci->ichg_dis_chg = 2000000;
 	mci->attach = false;

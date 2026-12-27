@@ -1308,13 +1308,15 @@ static int bs_psy_get_property(struct power_supply *psy,
 		}
 		if (IS_ERR_OR_NULL(bs_data->chg_psy)) {
 			pr_err("%s Couldn't get chg_psy\n", __func__);
-			ret = 4350;
+			val->intval = 4350000;
+			ret = 0;
 		} else {
 			ret = power_supply_get_property(bs_data->chg_psy,
 				POWER_SUPPLY_PROP_CONSTANT_CHARGE_VOLTAGE, val);
 			if (ret < 0) {
 				pr_err("get CV property fail\n");
-				ret = 4350;
+				val->intval = 4350000;
+				ret = 0;
 			}
 		}
 		break;

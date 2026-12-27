@@ -17,6 +17,14 @@ static int tran_call_state;
 static int pcb_thermal_debug;
 static int tran_cam;
 static int battery_qmax = 5000;
+int g_tran_qmax = 5000;
+EXPORT_SYMBOL(g_tran_qmax);
+
+unsigned long saletoll_get_addtion_time(void)
+{
+	return 0;
+}
+EXPORT_SYMBOL(saletoll_get_addtion_time);
 static int chg_capacity_test;
 static int fg_coulomb;
 

@@ -3611,7 +3611,7 @@ static bool pe50_check_tpcb_level(struct pe50_algo_info *info,
 		return true;
 
 	tdata.temp = temp_mc / 1000;
-	return pe50_check_thermal_level(&tdata);
+	return pe50_check_thermal_level(info, &tdata);
 }
 
 static bool pe50_check_tbat_level(struct pe50_algo_info *info,

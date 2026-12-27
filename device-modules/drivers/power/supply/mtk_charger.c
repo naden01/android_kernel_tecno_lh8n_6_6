@@ -1202,29 +1202,6 @@ static ssize_t ffc_status_cv_show(struct device *dev,
 
 static DEVICE_ATTR_RO(ffc_status_cv);
 
-static ssize_t sw_ovp_threshold_show(struct device *dev,
-				     struct device_attribute *attr, char *buf)
-{
-	struct mtk_charger *pinfo = dev->driver_data;
-
-	return sprintf(buf, "%d\n", pinfo ? pinfo->data.max_charger_voltage : 0);
-}
-
-static ssize_t sw_ovp_threshold_store(struct device *dev,
-				      struct device_attribute *attr,
-				      const char *buf, size_t size)
-{
-	struct mtk_charger *pinfo = dev->driver_data;
-	int val = 0;
-
-	if (!pinfo || kstrtoint(buf, 10, &val) < 0)
-		return -EINVAL;
-	pinfo->data.max_charger_voltage = val;
-	return size;
-}
-
-static DEVICE_ATTR_RW(sw_ovp_threshold);
-
 static ssize_t tran_aichg_disable_charger_show(struct device *dev,
 					       struct device_attribute *attr,
 					       char *buf)
@@ -3919,10 +3896,6 @@ static int mtk_charger_setup_files(struct platform_device *pdev)
 		goto _out;
 
 	ret = device_create_file(&(pdev->dev), &dev_attr_ffc_status_cv);
-	if (ret)
-		goto _out;
-
-	ret = device_create_file(&(pdev->dev), &dev_attr_sw_ovp_threshold);
 	if (ret)
 		goto _out;
 
