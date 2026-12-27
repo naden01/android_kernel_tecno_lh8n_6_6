@@ -1011,7 +1011,8 @@ static inline void pe50_select_vbat_cv(struct pe50_algo_info *info)
 	u32 cv_no_ircmp = desc->vbat_cv;
 
 	mutex_lock(&data->ext_lock);
-	if (data->cv_limit > 0)
+	if (data->cv_limit > 0 &&
+	    !(desc->dv2_ffc_vbat[0] > 0 && data->cv_limit == 4450))
 		cv_no_ircmp = min_t(u32, cv_no_ircmp, data->cv_limit);
 	if (cv_no_ircmp != data->vbat_cv_no_ircmp)
 		data->vbat_cv_no_ircmp = cv_no_ircmp;
@@ -1053,7 +1054,7 @@ static inline int pe50_get_ita_lmt(struct pe50_algo_info *info)
 	struct pe50_algo_data *data = info->data;
 	struct pe50_algo_desc *desc = info->desc;
 	u32 ita = data->ita_lmt;
-	bool dual = data->tried_dual_dvchg;
+	bool dual = data->is_dvchg_en[PE50_DVCHG_SLAVE];
 	bool active = (data->state == PE50_ALGO_SS_DVCHG ||
 		       data->state == PE50_ALGO_CC_CV);
 	int vbat = data->vbat_cached;
@@ -2567,6 +2568,7 @@ static int pe50_check_slave_dvchg_off(struct pe50_algo_info *info)
 	struct pe50_algo_data *data = info->data;
 	struct pe50_algo_desc *desc = info->desc;
 
+	data->tried_dual_dvchg = false;
 	data->idvchg_term = desc->idvchg_term;
 	data->idvchg_cc = desc->ita_level[PE50_RCABLE_NORMAL] -
 			  desc->swchg_aicr;
