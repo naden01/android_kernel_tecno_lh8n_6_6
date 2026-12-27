@@ -2063,6 +2063,12 @@ static int pe50_algo_init_with_ta_cv(struct pe50_algo_info *info)
 	data->zcv = vbat_avg;
 	PE50_INFO("avg(vbat):(%d)\n", vbat_avg);
 
+	ret = pe50_enable_swchg_charging(info, false);
+	if (ret < 0) {
+		PE50_ERR("disable swchg fail(%d)\n", ret);
+		goto err;
+	}
+
 	ret = pe50_get_adc(info, PE50_ADCCHAN_VBUS, &vbus);
 	if (ret < 0) {
 		PE50_ERR("get vbus fail(%d)\n", ret);
