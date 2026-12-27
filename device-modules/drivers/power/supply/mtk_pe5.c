@@ -1054,7 +1054,9 @@ static inline int pe50_get_ita_lmt(struct pe50_algo_info *info)
 	struct pe50_algo_desc *desc = info->desc;
 	u32 ita = data->ita_lmt;
 	bool dual = data->tried_dual_dvchg;
-	int vbat = 0;
+	bool active = (data->state == PE50_ALGO_SS_DVCHG ||
+		       data->state == PE50_ALGO_CC_CV);
+	int vbat = data->vbat_cached;
 
 	mutex_lock(&data->ext_lock);
 	if (data->input_current_limit >= 0)
@@ -1067,10 +1069,16 @@ static inline int pe50_get_ita_lmt(struct pe50_algo_info *info)
 				       desc->tbat_curlmt[data->tbat_level], dual));
 	ita = min(ita, pe50_sub_curlmt(data->ita_lmt,
 				       desc->tdvchg_curlmt[data->tdvchg_level], dual));
-	ita = min(ita, pe50_sub_curlmt(data->ita_lmt,
-				       desc->tpcb_curlmt[data->tpcb_level], dual));
-	if (desc->dv2_ffc_vbat[0] > 0 && desc->dv2_ffc_ibat[0] > 0 &&
-	    pe50_get_adc(info, PE50_ADCCHAN_VBAT, &vbat) == 0 && vbat > 0) {
+	if (active) {
+		u32 tpcb_ita = pe50_sub_curlmt(data->ita_lmt,
+					       desc->tpcb_curlmt[data->tpcb_level],
+					       dual);
+		if (tpcb_ita < 1200)
+			tpcb_ita = 1200;
+		ita = min(ita, tpcb_ita);
+	}
+	if (active && desc->dv2_ffc_vbat[0] > 0 && desc->dv2_ffc_ibat[0] > 0 &&
+	    vbat > 0) {
 		while (data->ffc_stage < 4 &&
 		       desc->dv2_ffc_vbat[data->ffc_stage] > 0 &&
 		       vbat >= (int)desc->dv2_ffc_vbat[data->ffc_stage])
@@ -4059,6 +4067,8 @@ static int pe50_dump_charging_info(struct pe50_algo_info *info)
 	ret = pe50_get_adc(info, PE50_ADCCHAN_VBAT, &vbat);
 	if (ret < 0)
 		PE50_ERR("get vbat fail\n");
+	else if (vbat > 0)
+		data->vbat_cached = vbat;
 	/* ibat */
 	ret = pe50_get_adc(info, PE50_ADCCHAN_IBAT, &ibat);
 	if (ret < 0)

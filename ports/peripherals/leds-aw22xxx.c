@@ -90,6 +90,7 @@ struct aw22xxx {
 	u8 chipid;
 	u8 fw_update;
 	u8 fw_flags;
+	u8 fw_retries;
 	u8 task0;
 	u8 task1;
 	u8 effect;
@@ -260,7 +261,15 @@ static void aw22xxx_fw_loaded(const struct firmware *cont, void *context)
 	u32 pos;
 
 	if (!cont) {
-		dev_err(aw->dev, "failed to read %s\n", AW22XXX_FW_NAME);
+		if (aw->fw_retries < 5) {
+			aw->fw_retries++;
+			dev_info(aw->dev, "%s not ready, retry %u/5 in 5s\n",
+				 AW22XXX_FW_NAME, aw->fw_retries);
+			hrtimer_start(&aw->fw_timer, ms_to_ktime(5000),
+				      HRTIMER_MODE_REL);
+		} else {
+			dev_err(aw->dev, "failed to read %s\n", AW22XXX_FW_NAME);
+		}
 		return;
 	}
 

@@ -186,6 +186,7 @@ struct pe50_algo_data {
 	enum pe50_thermal_level tswchg_level;
 	enum pe50_thermal_level tpcb_level;
 	u32 ffc_stage;
+	int vbat_cached;
 	bool lcd_on;
 	struct notifier_block disp_nb;
 	struct delayed_work lcd_on_work;
