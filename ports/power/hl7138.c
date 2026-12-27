@@ -885,8 +885,24 @@ static int hl7138_is_vbuslowerr(struct charger_device *chg_dev, bool *err)
 static int hl7138_init_chip(struct charger_device *chg_dev)
 {
 	struct hl7138_chip *chip = charger_dev_get_drvdata(chg_dev);
+	u8 val_08 = 0, val_0a = 0, val_14 = 0;
+	int ret;
 
-	return __hl7138_init_chip(chip);
+	ret = hl7138_i2c_read8(chip, HL7138_REG_VBAT_REG, &val_08);
+	if (ret < 0)
+		return ret;
+	ret = hl7138_i2c_read8(chip, HL7138_REG_IBAT_REG, &val_0a);
+	if (ret < 0)
+		return ret;
+	ret = hl7138_i2c_read8(chip, HL7138_REG_CTRL2, &val_14);
+	if (ret < 0)
+		return ret;
+
+	if ((val_14 & 0x07) == 0 || val_08 == 0x22 || val_0a == 0x3d) {
+		dev_err(chip->dev, "%s chip reset happened, reinit\n", __func__);
+		return __hl7138_init_chip(chip);
+	}
+	return 0;
 }
 
 static int hl7138_to_adc_chan(enum adc_channel chan)
